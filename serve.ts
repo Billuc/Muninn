@@ -1,51 +1,71 @@
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import path from "node:path";
+import { createServer, type Server } from "node:http";
+import {
+  NoxtDevServer,
+  type RouteHandlers,
+  type ServerImplementation,
+} from "noxt";
 
 const port = Number(process.env.PORT ?? 3000);
-const root = path.resolve("dist");
 
-const contentTypes: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".svg": "image/svg+xml",
-};
+async function createNodeServer({
+  routes,
+}: {
+  routes: RouteHandlers<any>;
+}): Promise<ServerImplementation> {
+  let server: Server;
 
-async function findFile(urlPath: string): Promise<string | undefined> {
-  const cleanPath = decodeURIComponent(urlPath.split("?")[0]).replace(/^\/+/, "");
-  const candidates = [
-    path.resolve(root, cleanPath),
-    path.resolve(root, cleanPath, "index.html"),
-  ];
+  async function start(nextRoutes: RouteHandlers<any>) {
+    if (server) {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
 
-  for (const candidate of candidates) {
-    if (!candidate.startsWith(root)) continue;
-    try {
-      if ((await stat(candidate)).isFile()) return candidate;
-    } catch {}
+    server = createServer(async (request, response) => {
+      const url = new URL(request.url ?? "/", `http://${request.headers.host ?? "localhost"}`);
+      const handlers = nextRoutes[url.pathname];
+      const handler = handlers?.[request.method ?? "GET"];
+
+      if (!handler) {
+        response.writeHead(404, { "Content-Type": "text/plain" });
+        response.end("Not found");
+        return;
+      }
+
+      const webRequest = new Request(url, {
+        method: request.method,
+        headers: request.headers as HeadersInit,
+      });
+      const webResponse = await handler(webRequest);
+      response.statusCode = webResponse.status;
+      webResponse.headers.forEach((value, key) => response.setHeader(key, value));
+
+      if (webResponse.body) {
+        const reader = webResponse.body.getReader();
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          response.write(chunk.value);
+        }
+      }
+      response.end();
+    });
+
+    await new Promise<void>((resolve) => server.listen(port, resolve));
+    console.log(`Muninn is running at http://localhost:${port}`);
   }
-  return undefined;
+
+  await start(routes);
+
+  return {
+    async reload({ routes: nextRoutes }) {
+      await start(nextRoutes);
+      return this;
+    },
+  };
 }
 
-async function handle(request: IncomingMessage, response: ServerResponse) {
-  const urlPath = request.url ?? "/";
-  const file = await findFile(urlPath);
+const server = new NoxtDevServer(
+  ["node", "--import", "tsx", "build.ts"],
+  createNodeServer,
+);
 
-  if (!file) {
-    response.writeHead(404, { "Content-Type": "text/plain" });
-    response.end("Not found");
-    return;
-  }
-
-  const body = await readFile(file);
-  response.writeHead(200, {
-    "Content-Type": contentTypes[path.extname(file)] ?? "application/octet-stream",
-  });
-  response.end(body);
-}
-
-createServer(handle).listen(port, () => {
-  console.log(`Muninn is running at http://localhost:${port}`);
-});
+await server.start();
