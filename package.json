@@ -4,39 +4,22 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc && vite build",
-    "preview": "vite preview"
+    "dev": "node --import tsx serve.ts",
+    "build": "node --import tsx build.ts",
+    "start": "node --import tsx serve.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
-    "@quasar/extras": "^1.16.9",
-    "axios": "^1.7.4",
-    "date-fns": "^2.30.0",
-    "idb": "^8.0.0",
-    "lodash": "^4.17.21",
-    "pipelineer": "^1.0.1",
-    "quasar": "^2.14.1",
-    "rxjs": "^7.8.1",
-    "short-uuid": "^5.2.0",
-    "sortablejs": "^1.15.2",
-    "tsyringe": "^4.8.0",
-    "uuid": "^9.0.1",
-    "vite-tsconfig-paths": "^4.2.1",
-    "vue": "^3.3.8",
-    "vue-router": "^4.2.5"
+    "@preact/signals": "^2.11.2",
+    "htm": "^3.1.1",
+    "idb-keyval": "^6.2.2",
+    "noxt": "github:Billuc/noxt",
+    "preact": "^10.29.8"
   },
   "devDependencies": {
-    "@quasar/vite-plugin": "^1.6.0",
-    "@rollup/plugin-typescript": "^11.1.5",
-    "@types/lodash": "^4.14.202",
-    "@types/sortablejs": "^1.15.8",
-    "@types/uuid": "^9.0.7",
-    "@vitejs/plugin-vue": "^4.5.0",
-    "reflect-metadata": "^0.1.13",
-    "sass": "^1.33.0",
-    "typescript": "^5.2.2",
-    "vite": "^5.0.0",
-    "vite-plugin-pwa": "^0.17.5",
-    "vue-tsc": "^2.0.29"
+    "@types/node": "^24.10.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }
