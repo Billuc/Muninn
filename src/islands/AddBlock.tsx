@@ -14,6 +14,7 @@ export default function AddBlock({ boardId }: { boardId: string }) {
   const revision = sharedSignal("muninn:boardRevision", 0);
 
   async function add() {
+    if (!resolvedBoardId) return;
     const board = await getBoard(resolvedBoardId);
     if (!board) return;
     let block: Block;
@@ -24,6 +25,8 @@ export default function AddBlock({ boardId }: { boardId: string }) {
     } else {
       block = { id: createId(), type: "note", text: "" };
     }
+
+    if (!resolvedBoardId) return null;
     await saveBoard({ ...board, blocks: [...board.blocks, block] });
     revision.value += 1;
   }

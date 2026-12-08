@@ -29,6 +29,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
     setEditing(false);
   }
 
+  if (!resolvedBoardId) return <h1>Select a board</h1>;
   if (!board) return <h1>Board not found</h1>;
 
   return (

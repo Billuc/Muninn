@@ -17,9 +17,11 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const revision = sharedSignal("muninn:boardRevision", 0);
 
   useEffect(() => {
+    if (!resolvedBoardId) return;
     getBoard(resolvedBoardId).then(setBoard);
   }, [resolvedBoardId, revision.value]);
 
+  if (!resolvedBoardId) return <p>No board selected. Choose a board from the board list.</p>;
   if (!board) return <p>Loading blocks...</p>;
 
   return (
