@@ -17,6 +17,11 @@ import {
   generateStaticPages,
   generateServiceWorker,
 } from "noxt";
+import { Fragment, h } from "preact";
+
+(globalThis as typeof globalThis & {
+  React: { createElement: typeof h; Fragment: typeof Fragment };
+}).React = { createElement: h, Fragment };
 
 const base = process.env.NOXT_BASE ?? "";
 
