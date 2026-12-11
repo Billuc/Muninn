@@ -15,28 +15,5 @@ const onClick = () =>
 </script>
 
 <template>
-  <QBtn
-    icon="mdi-arrow-left-drop-circle"
-    label="Back"
-    @click="onClick"
-    flat
-    no-wrap
-    class="back-button"
-  />
+  <button class="btn btn-ghost" @click="onClick">Back</button>
 </template>
-
-<style>
-@media screen and (max-width: 600px) {
-  .back-button {
-    padding: 4px;
-  }
-
-  .back-button .q-btn__content span {
-    display: none !important;
-  }
-
-  .back-button .q-btn__content i {
-    margin: 0;
-  }
-}
-</style>

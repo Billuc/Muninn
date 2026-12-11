@@ -10,9 +10,6 @@ interface SelectProps {
   modelValue: any | null;
   label?: string;
   options: SelectItem[];
-  standout?: boolean;
-  bgColor?: string;
-  color?: string;
 }
 
 const props = defineProps<SelectProps>();
@@ -22,41 +19,18 @@ const value = computed(() =>
   props.options.find((op) => op.value == props.modelValue)
 );
 
-const onUpdate = (v: SelectItem | null) => emit("update:model-value", v?.value);
+const onUpdate = (ev: Event) =>
+  emit("update:model-value", (ev.target as HTMLSelectElement).value);
 </script>
 
 <template>
-  <QSelect
-    :filled="!props.standout"
-    :standout="!!props.standout"
-    dense
-    hide-bottom-space
-    :label="props.label"
-    :model-value="value"
-    :options="props.options"
-    @update:model-value="onUpdate"
-    :bg-color="props.bgColor"
-    :color="props.color"
-  >
-    <template #option="{ index, itemProps, opt, selected }">
-      <QItem v-bind="itemProps">
-        <slot name="option" :index="index" :option="opt" :selected="selected">
-          <QItemSection>
-            <QItemLabel>{{ opt.label }}</QItemLabel>
-          </QItemSection>
-        </slot>
-      </QItem>
-    </template>
-    <template #selected>
-      <slot name="selected" :option="value">
-        {{ value?.label }}
-      </slot>
-    </template>
-  </QSelect>
+  <select class="select" @input="onUpdate" :value="value?.value">
+    <option
+      v-for="(opt, index) in props.options"
+      :key="index"
+      :value="opt.value"
+    >
+      {{ opt == value ? "> " + opt.label + " <" : opt.label }}
+    </option>
+  </select>
 </template>
-
-<style>
-.q-field__native {
-  color: inherit;
-}
-</style>

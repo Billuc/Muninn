@@ -5,7 +5,9 @@ import BoardsView from '@/views/BoardsView.vue';
 import BoardTagsView from '@/views/BoardTagsView.vue';
 import BoardView from '@/views/BoardView.vue';
 import ConfigView from '@/views/ConfigView.vue';
+import DesignSystemView from '@/views/DesignSystemView.vue';
 import HomeView from '@/views/HomeView.vue';
+import IconsView from '@/views/IconsView.vue';
 
 // import LoadingView from "@/views/LoadingView.vue";
 
@@ -30,6 +32,18 @@ const routes: RouteRecordRaw[] = [
     path: "/i/:id",
     component: BoardImportView,
     name: "board-import",
+    meta: { swipeIgnore: true },
+  },
+  {
+    path: "/icons",
+    component: IconsView,
+    name: "icons",
+    meta: { swipeIgnore: true },
+  },
+  {
+    path: "/design-system",
+    component: DesignSystemView,
+    name: "design-system",
     meta: { swipeIgnore: true },
   },
 ];

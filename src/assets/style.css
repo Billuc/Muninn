@@ -1,4 +1,7 @@
-html,
+@import "tailwindcss";
+@plugin "daisyui";
+
+/* html,
 body,
 #app {
   width: 100%;
@@ -79,4 +82,4 @@ body::before {
   .content-display {
     width: 66%;
   }
-}
+} */

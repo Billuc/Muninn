@@ -2,16 +2,18 @@ import path from "path";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
+// import { quasar, transformAssetUrls } from "@quasar/vite-plugin";
 import typescript from "@rollup/plugin-typescript";
+import tailwindcss from "@tailwindcss/vite";
 import vue from "@vitejs/plugin-vue";
 
 // https://vitejs.dev/config/
 /** @type {import('vite').UserConfig} */
 export default defineConfig({
   plugins: [
-    vue({ template: { transformAssetUrls } }),
+    vue(),
     typescript(),
+    tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
       devOptions: { enabled: true },
@@ -43,10 +45,10 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,svg,ico,tff}"],
       },
     }),
-    quasar({
-      autoImportComponentCase: "pascal",
-      sassVariables: "src/assets/quasar-variables.sass",
-    }),
+    // quasar({
+    //   autoImportComponentCase: "pascal",
+    //   sassVariables: "src/assets/quasar-variables.sass",
+    // }),
   ],
   resolve: {
     alias: {

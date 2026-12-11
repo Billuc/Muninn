@@ -1,5 +1,5 @@
 <script setup lang="ts"></script>
 
 <template>
-  <QBtn outline class="neon"><slot></slot></QBtn>
+  <button class="btn"><slot></slot></button>
 </template>
