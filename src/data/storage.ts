@@ -1,37 +1,31 @@
-import { createStore, del, get, set, values } from "idb-keyval";
-import { boardMigrations } from "./boardMigrations";
-import { MigrationPipeline, type StorageValue } from "./migrations";
+import { openMuninnDB } from "./schema";
+
 import type { Block, Board, MediaRecord } from "./models";
-
-const boardStore = createStore("muninn-db", "boards");
-const mediaStore = createStore("muninn-db", "media");
-
-const mediaMigrations = new MigrationPipeline((value: StorageValue<any>) =>
-  value.data,
-);
 
 export function createId(): string {
   return crypto.randomUUID();
 }
 
+async function boardsTable() {
+  const db = await openMuninnDB();
+  return db.table<Board>("boards");
+}
+
+async function mediaTable() {
+  const db = await openMuninnDB();
+  return db.table<MediaRecord>("media");
+}
+
 export async function getBoards(): Promise<Board[]> {
-  await migrateBoards();
-  const stored = await values<StorageValue<Board> | Board>(boardStore);
-  return stored.map((value) => boardMigrations.run(value));
+  return (await boardsTable()).getAll();
 }
 
 export async function getBoard(id: string): Promise<Board | undefined> {
-  await migrateBoards();
-  const value = await get<StorageValue<Board> | Board>(id, boardStore);
-  return value ? boardMigrations.run(value) : undefined;
+  return (await boardsTable()).get(id);
 }
 
 export async function saveBoard(board: Board): Promise<void> {
-  const value: StorageValue<Board> = {
-    version: boardMigrations.version + 1,
-    data: { ...board, updatedAt: Date.now() },
-  };
-  await set(board.id, value, boardStore);
+  await (await boardsTable()).put({ ...board, updatedAt: Date.now() });
 }
 
 export async function deleteBoard(id: string): Promise<void> {
@@ -43,7 +37,7 @@ export async function deleteBoard(id: string): Promise<void> {
       }
     }
   }
-  await del(id, boardStore);
+  await (await boardsTable()).delete(id);
 }
 
 export async function updateBlock(
@@ -91,55 +85,13 @@ export async function deleteBlock(
 }
 
 export async function saveMedia(media: MediaRecord): Promise<void> {
-  await set(media.id, { version: mediaMigrations.version + 1, data: media }, mediaStore);
+  await (await mediaTable()).put(media);
 }
 
 export async function getMedia(id: string): Promise<MediaRecord | undefined> {
-  await migrateMedia();
-  const value = await get<StorageValue<MediaRecord> | MediaRecord>(id, mediaStore);
-  if (!value) return undefined;
-  return "data" in value ? value.data : value;
+  return (await mediaTable()).get(id);
 }
 
 export async function deleteMedia(id: string): Promise<void> {
-  await del(id, mediaStore);
-}
-
-async function migrateBoards(): Promise<void> {
-  const stored = await values<StorageValue<Board> | Board>(boardStore);
-  await Promise.all(
-    stored.map(async (value) => {
-      const migrated = boardMigrations.run(value);
-      const id = migrated.id;
-      const isCurrent =
-        typeof value === "object" &&
-        "version" in value &&
-        value.version === boardMigrations.version + 1;
-      if (!isCurrent) {
-        await set(id, {
-          version: boardMigrations.version + 1,
-          data: migrated,
-        } as StorageValue<Board>, boardStore);
-      }
-    }),
-  );
-}
-
-async function migrateMedia(): Promise<void> {
-  const stored = await values<StorageValue<MediaRecord> | MediaRecord>(mediaStore);
-  await Promise.all(
-    stored.map(async (value) => {
-      const migrated = mediaMigrations.run(value);
-      const isCurrent =
-        typeof value === "object" &&
-        "version" in value &&
-        value.version === mediaMigrations.version + 1;
-      if (!isCurrent) {
-        await set(migrated.id, {
-          version: mediaMigrations.version + 1,
-          data: migrated,
-        } as StorageValue<MediaRecord>, mediaStore);
-      }
-    }),
-  );
+  await (await mediaTable()).delete(id);
 }
