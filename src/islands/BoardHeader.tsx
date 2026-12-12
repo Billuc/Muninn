@@ -18,7 +18,6 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
   useEffect(() => {
     getBoard(resolvedBoardId).then((value) => {
       setBoard(value);
-      setTitle(value?.title ?? "");
     });
   }, [boardId, revision.value]);
 
@@ -47,7 +46,15 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
       ) : (
         <>
           <h1>{board.title}</h1>
-          <button class="button button-secondary" onClick={() => setEditing(true)}>Rename</button>
+          <button
+            class="button button-secondary"
+            onClick={() => {
+              setTitle(board?.title ?? "");
+              setEditing(true);
+            }}
+          >
+            Rename
+          </button>
         </>
       )}
     </div>

@@ -17,6 +17,7 @@ export default function MediaBlock({
   last: boolean;
 }) {
   const [media, setMedia] = useState<MediaRecord[]>([]);
+  const [urls, setUrls] = useState<Record<string, string>>({});
   const revision = sharedSignal("muninn:boardRevision", 0);
 
   useEffect(() => {
@@ -28,6 +29,19 @@ export default function MediaBlock({
       active = false;
     };
   }, [block.mediaIds.join(",")]);
+
+  // One object URL per media record, revoked when the record disappears or
+  // the component unmounts.
+  useEffect(() => {
+    const next: Record<string, string> = {};
+    for (const record of media) {
+      next[record.id] = URL.createObjectURL(record.blob);
+    }
+    setUrls(next);
+    return () => {
+      for (const url of Object.values(next)) URL.revokeObjectURL(url);
+    };
+  }, [media]);
 
   async function upload(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -70,7 +84,7 @@ export default function MediaBlock({
       <div class="media-grid">
         {media.map((record) => (
           <figure key={record.id}>
-            <img src={URL.createObjectURL(record.blob)} alt={record.name} />
+            {urls[record.id] && <img src={urls[record.id]} alt={record.name} />}
             <figcaption>
               <span>{record.name}</span>
               <button class="icon-button icon-button-danger" onClick={() => remove(record.id)}>

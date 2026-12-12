@@ -39,13 +39,29 @@ export default function NoteBlock({
           />
           <div class="row">
             <button class="button" onClick={save}>Save</button>
-            <button class="button button-secondary" onClick={() => setEditing(false)}>Cancel</button>
+            <button
+              class="button button-secondary"
+              onClick={() => {
+                setText(block.text);
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </button>
           </div>
         </div>
       ) : (
         <div>
-          <p class="note-text">{text || "Empty note"}</p>
-          <button class="button button-secondary" onClick={() => setEditing(true)}>Edit</button>
+          <p class="note-text">{block.text || "Empty note"}</p>
+          <button
+            class="button button-secondary"
+            onClick={() => {
+              setText(block.text);
+              setEditing(true);
+            }}
+          >
+            Edit
+          </button>
         </div>
       )}
     </article>
