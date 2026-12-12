@@ -14,6 +14,8 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Install and Build 🔧 # This example project is built using yarn and outputs the result to the '.output/public' folder. Replace with the commands required to build your project, or remove this step entirely if your site is pre-built.
+        env:
+          NOXT_BASE: /Muninn
         run: |
           npm install
           npm run build
