@@ -58,6 +58,28 @@ body {
 .board-card a {
   color: inherit;
   text-decoration: none;
+  flex: 1;
+  min-width: 0;
+}
+
+.board-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.star-button {
+  line-height: 1;
+  min-width: 2rem;
+  color: #666;
+}
+
+.star-button.is-favorite {
+  border-color: #b8860b;
+  background: #fff8e1;
+  color: #8a6d00;
+  font-weight: bold;
 }
 
 .block-card {

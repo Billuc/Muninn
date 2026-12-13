@@ -22,6 +22,17 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       media: declareStore("id", "name", "type", "createdAt", "~blob"),
     },
   })
+  .migrate({
+    stores: {
+      boards: declareStore("id", "title", "createdAt", "updatedAt", "~favorite", "~blocks"),
+      media: declareStore("id", "name", "type", "createdAt", "~blob"),
+    },
+    upgrade: (tx) => {
+      void tx.table<Board>("boards").each((board, cursor) => {
+        cursor.update({ ...board, favorite: false });
+      });
+    },
+  })
   .build();
 
 let dbPromise: Promise<Database> | null = null;

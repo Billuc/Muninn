@@ -1,7 +1,7 @@
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
-import { getBoard, saveBoard } from "../data/storage";
+import { getBoard, saveBoard, setFavorite } from "../data/storage";
 import type { Board } from "../data/models";
 
 export default function BoardHeader({ boardId }: { boardId: string }) {
@@ -14,6 +14,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
   const revision = sharedSignal("muninn:boardRevision", 0);
+  const boardsRevision = sharedSignal("muninn:boardsRevision", 0);
 
   useEffect(() => {
     getBoard(resolvedBoardId).then((value) => {
@@ -26,6 +27,13 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
     await saveBoard({ ...board, title: title.trim() });
     revision.value += 1;
     setEditing(false);
+  }
+
+  async function toggleFavorite() {
+    if (!board) return;
+    await setFavorite(board.id, !board.favorite);
+    revision.value += 1;
+    boardsRevision.value += 1;
   }
 
   if (!resolvedBoardId) return <h1>Select a board</h1>;
@@ -54,6 +62,14 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
             }}
           >
             Rename
+          </button>
+          <button
+            class={`icon-button star-button${board.favorite ? " is-favorite" : ""}`}
+            aria-label={board.favorite ? "Unfavorite" : "Favorite"}
+            aria-pressed={board.favorite}
+            onClick={toggleFavorite}
+          >
+            {board.favorite ? "★" : "☆"}
           </button>
         </>
       )}

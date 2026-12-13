@@ -1,7 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
-import { deleteBoard, getBoards } from "../data/storage";
+import { deleteBoard, getBoards, setFavorite, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
 
 export default function BoardList() {
@@ -10,11 +10,16 @@ export default function BoardList() {
   const { page } = useUtilsContext();
 
   useEffect(() => {
-    getBoards().then(setBoards);
+    getBoards().then((value) => setBoards(sortBoards(value)));
   }, [revision.value]);
 
   async function remove(id: string) {
     await deleteBoard(id);
+    revision.value += 1;
+  }
+
+  async function toggleFavorite(board: Board) {
+    await setFavorite(board.id, !board.favorite);
     revision.value += 1;
   }
 
@@ -27,9 +32,19 @@ export default function BoardList() {
             <h2>{board.title}</h2>
             <small>{board.blocks.length} block(s)</small>
           </a>
-          <button class="button button-danger" onClick={() => remove(board.id)}>
-            Delete
-          </button>
+          <div class="board-card-actions">
+            <button
+              class={`icon-button star-button${board.favorite ? " is-favorite" : ""}`}
+              aria-label={board.favorite ? "Unfavorite" : "Favorite"}
+              aria-pressed={board.favorite}
+              onClick={() => toggleFavorite(board)}
+            >
+              {board.favorite ? "★" : "☆"}
+            </button>
+            <button class="button button-danger" onClick={() => remove(board.id)}>
+              Delete
+            </button>
+          </div>
         </article>
       ))}
     </div>
