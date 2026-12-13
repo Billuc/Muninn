@@ -60,6 +60,25 @@ body {
   text-decoration: none;
 }
 
+.board-card-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.star-button {
+  line-height: 1;
+  min-width: 2rem;
+  color: #666;
+}
+
+.star-button.is-favorite {
+  border-color: #b8860b;
+  background: #fff8e1;
+  color: #8a6d00;
+  font-weight: bold;
+}
+
 .block-card {
   position: relative;
   padding: 16px;

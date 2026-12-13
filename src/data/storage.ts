@@ -28,6 +28,40 @@ export async function saveBoard(board: Board): Promise<void> {
   await (await boardsTable()).put({ ...board, updatedAt: Date.now() });
 }
 
+/**
+ * Orders boards for display: favorites first, then everything else, each group
+ * by most recently updated. The store returns rows in key order, so this is the
+ * only ordering the UI gets.
+ */
+export function sortBoards(boards: Board[]): Board[] {
+  return [...boards].sort((a, b) => {
+    const favorite = a.favorite === true;
+    const otherFavorite = b.favorite === true;
+    if (favorite !== otherFavorite) return favorite ? -1 : 1;
+    return b.updatedAt - a.updatedAt;
+  });
+}
+
+/**
+ * Sets the favorite flag without going through saveBoard(): that stamps
+ * updatedAt, which would reorder the board list on every toggle.
+ */
+export async function setFavorite(
+  boardId: string,
+  favorite: boolean,
+): Promise<Board | undefined> {
+  const board = await getBoard(boardId);
+  if (!board) return undefined;
+  const updated: Board = { ...board };
+  if (favorite) {
+    updated.favorite = true;
+  } else {
+    delete updated.favorite;
+  }
+  await (await boardsTable()).put(updated);
+  return updated;
+}
+
 export async function deleteBoard(id: string): Promise<void> {
   const board = await getBoard(id);
   if (board) {

@@ -6,6 +6,7 @@ export interface Board {
   blocks: Block[];
   createdAt: number;
   updatedAt: number;
+  favorite?: boolean;
 }
 
 export interface NoteBlock {
