@@ -18,6 +18,7 @@ export default function CreateBoard() {
       blocks: [],
       createdAt: now,
       updatedAt: now,
+      favorite: false,
     });
     setTitle("");
     boardsRevision.value += 1;

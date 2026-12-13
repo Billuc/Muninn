@@ -35,16 +35,14 @@ export async function saveBoard(board: Board): Promise<void> {
  */
 export function sortBoards(boards: Board[]): Board[] {
   return [...boards].sort((a, b) => {
-    const favorite = a.favorite === true;
-    const otherFavorite = b.favorite === true;
-    if (favorite !== otherFavorite) return favorite ? -1 : 1;
+    if (a.favorite !== b.favorite) return a.favorite ? -1 : 1;
     return b.updatedAt - a.updatedAt;
   });
 }
 
 /**
- * Sets the favorite flag without going through saveBoard(): that stamps
- * updatedAt, which would reorder the board list on every toggle.
+ * Sets the favorite flag. Going through saveBoard() stamps updatedAt, so
+ * starring a board also counts as activity for the recency ordering.
  */
 export async function setFavorite(
   boardId: string,
@@ -52,13 +50,8 @@ export async function setFavorite(
 ): Promise<Board | undefined> {
   const board = await getBoard(boardId);
   if (!board) return undefined;
-  const updated: Board = { ...board };
-  if (favorite) {
-    updated.favorite = true;
-  } else {
-    delete updated.favorite;
-  }
-  await (await boardsTable()).put(updated);
+  const updated = { ...board, favorite };
+  await saveBoard(updated);
   return updated;
 }
 

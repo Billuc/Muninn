@@ -19,7 +19,7 @@ export default function BoardList() {
   }
 
   async function toggleFavorite(board: Board) {
-    await setFavorite(board.id, board.favorite !== true);
+    await setFavorite(board.id, !board.favorite);
     revision.value += 1;
   }
 
@@ -36,7 +36,7 @@ export default function BoardList() {
             <button
               class={`icon-button star-button${board.favorite ? " is-favorite" : ""}`}
               aria-label={board.favorite ? "Unfavorite" : "Favorite"}
-              aria-pressed={board.favorite === true}
+              aria-pressed={board.favorite}
               onClick={() => toggleFavorite(board)}
             >
               {board.favorite ? "★" : "☆"}

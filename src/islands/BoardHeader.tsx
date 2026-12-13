@@ -31,7 +31,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
 
   async function toggleFavorite() {
     if (!board) return;
-    await setFavorite(board.id, board.favorite !== true);
+    await setFavorite(board.id, !board.favorite);
     revision.value += 1;
     boardsRevision.value += 1;
   }
@@ -66,7 +66,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
           <button
             class={`icon-button star-button${board.favorite ? " is-favorite" : ""}`}
             aria-label={board.favorite ? "Unfavorite" : "Favorite"}
-            aria-pressed={board.favorite === true}
+            aria-pressed={board.favorite}
             onClick={toggleFavorite}
           >
             {board.favorite ? "★" : "☆"}

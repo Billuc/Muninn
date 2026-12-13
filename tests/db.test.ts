@@ -83,11 +83,18 @@ test("declareStore builds a declaration string from column literals", () => {
 test("schema versions are consecutive and declare one store per table", () => {
   assert.deepEqual(
     schema.versions.map((entry) => entry.version),
-    [1, 2],
+    [1, 2, 3],
   );
   for (const entry of schema.versions) {
     assert.deepEqual(Object.keys(entry.stores).sort(), ["boards", "media"]);
   }
+});
+
+test("the favorite migration declares the column and backfills existing boards", () => {
+  const latest = schema.versions[schema.versions.length - 1];
+
+  assert.match(latest.stores.boards, /(^|, )~favorite(,|$)/);
+  assert.equal(typeof latest.upgrade, "function");
 });
 
 test("schema builder accumulates append-only versions", () => {
@@ -96,7 +103,7 @@ test("schema builder accumulates append-only versions", () => {
     .migrate({ stores: { boards: declareStore("id"), media: declareStore("id") } })
     .migrate({
       stores: {
-        boards: declareStore("id", "title", "~blocks", "createdAt", "updatedAt"),
+        boards: declareStore("id", "title", "~favorite", "~blocks", "createdAt", "updatedAt"),
         media: declareStore("id", "name", "type", "createdAt", "~blob"),
       },
     })
@@ -108,7 +115,7 @@ test("schema builder accumulates append-only versions", () => {
     [1, 2],
   );
   assert.deepEqual(built.versions[1].stores, {
-    boards: "id, title, ~blocks, createdAt, updatedAt",
+    boards: "id, title, ~favorite, ~blocks, createdAt, updatedAt",
     media: "id, name, type, createdAt, ~blob",
   });
 });

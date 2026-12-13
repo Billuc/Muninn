@@ -55,16 +55,10 @@ export function declareStore<C extends string[]>(...columns: C): StoreDecl<RowOf
 }
 
 /**
- * The columns a schema must declare for each table: every required property of
- * the row, typed unknown, so a schema built from inferred (unknown-typed) rows
- * can be compared to it. Optional row properties are left out: they live on the
- * document without being part of the declared shape.
+ * Converts a Tables map to the same shape with every property unknown, so a
+ * schema built from inferred (unknown-typed) rows can be compared to it.
  */
-export type DeclaredColumns<T> = {
-  [K in keyof T]: {
-    [P in keyof T[K] as undefined extends T[K][P] ? never : P]: unknown;
-  };
-};
+export type Unknownify<T> = { [K in keyof T]: { [P in keyof T[K]]: unknown } };
 
 /**
  * Maps a stores declaration to the table map it describes:
@@ -112,7 +106,7 @@ export class SchemaBuilder<
   }
 
   build(
-    ...mismatch: Equals<TCurrent, DeclaredColumns<TTarget>> extends true
+    ...mismatch: Equals<TCurrent, Unknownify<TTarget>> extends true
       ? []
       : [error: "final schema does not match the target Tables type"]
   ): SchemaDefinition {

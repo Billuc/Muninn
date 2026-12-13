@@ -6,14 +6,14 @@ import { sortBoards } from "../src/data/storage";
 
 import type { Board } from "../src/data/models";
 
-function board(id: string, updatedAt: number, favorite?: boolean): Board {
+function board(id: string, updatedAt: number, favorite = false): Board {
   return {
     id,
     title: id,
     blocks: [],
     createdAt: updatedAt,
     updatedAt,
-    ...(favorite === undefined ? {} : { favorite }),
+    favorite,
   };
 }
 
@@ -32,12 +32,12 @@ test("sortBoards puts favorites first, then the rest, each by updatedAt descendi
   );
 });
 
-test("sortBoards treats a missing favorite flag as not favorite", () => {
-  const boards = [board("plain", 200), board("explicit-false", 300, false), board("starred", 100, true)];
+test("sortBoards treats an explicit false favorite as not favorite", () => {
+  const boards = [board("plain", 200, false), board("starred", 100, true)];
 
   assert.deepEqual(
     sortBoards(boards).map((item) => item.id),
-    ["starred", "explicit-false", "plain"],
+    ["starred", "plain"],
   );
 });
 
