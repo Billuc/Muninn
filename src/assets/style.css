@@ -288,7 +288,7 @@ nav a + a {
 }
 
 .calendar-week .calendar-day {
-  min-height: 160px;
+  min-height: 240px;
 }
 
 .calendar-day.is-outside {
