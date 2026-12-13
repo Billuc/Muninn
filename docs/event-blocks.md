@@ -25,6 +25,10 @@ interface EventBlock {
 adds each step on the wall clock of that zone, so a 09:00 Paris event is still 09:00 Paris after
 the clocks change, and a viewer elsewhere still sees the same instant.
 
+The editor suggests every zone the runtime reports, through
+`Intl.supportedValuesOf("timeZone")` (418 entries on current engines, with a short fallback list
+for engines that do not implement it), and refuses to save a zone it cannot format.
+
 ## Recurrence rules
 
 `src/data/recurrence.ts` expands a rule over an optional range.

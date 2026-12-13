@@ -227,6 +227,12 @@ nav a + a {
   color: #5f6368;
 }
 
+.field-error {
+  margin: 0;
+  color: #b44;
+  font-size: 0.85rem;
+}
+
 .row .field {
   flex: 1;
 }

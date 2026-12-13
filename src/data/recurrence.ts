@@ -71,6 +71,69 @@ export function localTimeZone(): string {
   }
 }
 
+/**
+ * Zones offered by the event editor when the runtime cannot enumerate them:
+ * `Intl.supportedValuesOf("timeZone")` is the full IANA set on any current
+ * engine, but older ones only implement a subset of `Intl`.
+ */
+const FALLBACK_TIME_ZONES = [
+  "UTC",
+  "Europe/London",
+  "Europe/Paris",
+  "Europe/Berlin",
+  "Europe/Madrid",
+  "Europe/Rome",
+  "Europe/Amsterdam",
+  "Europe/Warsaw",
+  "Europe/Moscow",
+  "Africa/Cairo",
+  "Africa/Lagos",
+  "Africa/Johannesburg",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Los_Angeles",
+  "America/Sao_Paulo",
+  "America/Mexico_City",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Asia/Shanghai",
+  "Asia/Tokyo",
+  "Asia/Singapore",
+  "Australia/Sydney",
+  "Pacific/Auckland",
+];
+
+let cachedTimeZones: string[] | null = null;
+
+/** Every IANA zone the runtime knows, for the event editor's suggestions. */
+export function supportedTimeZones(): string[] {
+  cachedTimeZones ??= readSupportedTimeZones();
+  return cachedTimeZones;
+}
+
+function readSupportedTimeZones(): string[] {
+  try {
+    const zones = Intl.supportedValuesOf?.("timeZone");
+    if (zones && zones.length > 0) return zones;
+  } catch {
+    // Engines without Intl.supportedValuesOf fall back to the short list.
+  }
+  return FALLBACK_TIME_ZONES;
+}
+
+/** Whether `value` names a zone this runtime can format with. */
+export function isTimeZone(value: string): boolean {
+  const timeZone = value.trim();
+  if (!timeZone) return false;
+  try {
+    formatterFor(timeZone);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The wall clock of `timeZone` at `instant`. */
 export function zonedParts(instant: number, timeZone: string): ZonedParts {
   const values: Record<string, string> = {};

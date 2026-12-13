@@ -13,8 +13,10 @@ import {
   expandEvent,
   formatRecurrence,
   formatZoneDateTime,
+  isTimeZone,
   localTimeZone,
   occurrenceKeys,
+  supportedTimeZones,
   zonedParts,
   zonedToInstant,
 } from "../data/recurrence";
@@ -126,6 +128,7 @@ export default function EventBlock({
   }
 
   async function save() {
+    if (!isTimeZone(draft.timeZone)) return;
     await updateBlock(boardId, blockOf(draft, block));
     revision.value += 1;
     setEditing(false);
@@ -161,9 +164,12 @@ export default function EventBlock({
     );
   }
 
-  const preview = blockOf(draft, block);
+  // An unparsable zone would throw inside the zone conversion, so the preview
+  // and the save button wait for a zone the runtime accepts.
+  const timeZoneValid = isTimeZone(draft.timeZone);
+  const preview = timeZoneValid ? blockOf(draft, block) : null;
   const upcoming =
-    draft.frequency === "none"
+    !preview || draft.frequency === "none"
       ? []
       : expandEvent(preview, { start: Date.now(), end: Date.now() + PREVIEW_WINDOW_MS }).slice(
           0,
@@ -223,23 +229,16 @@ export default function EventBlock({
           <input
             class="input"
             list="muninn-time-zones"
+            aria-invalid={!timeZoneValid}
             value={draft.timeZone}
             onInput={(event) => update({ timeZone: (event.target as HTMLInputElement).value })}
           />
         </label>
+        {timeZoneValid ? null : (
+          <p class="field-error">Unknown time zone. Pick one from the list.</p>
+        )}
         <datalist id="muninn-time-zones">
-          {[
-            "UTC",
-            "Europe/London",
-            "Europe/Paris",
-            "Europe/Berlin",
-            "America/New_York",
-            "America/Chicago",
-            "America/Los_Angeles",
-            "Asia/Tokyo",
-            "Asia/Kolkata",
-            "Australia/Sydney",
-          ].map((zone) => (
+          {supportedTimeZones().map((zone) => (
             <option key={zone} value={zone} />
           ))}
         </datalist>
@@ -359,7 +358,7 @@ export default function EventBlock({
         ) : null}
       </div>
       <div class="row">
-        <button class="button" onClick={save}>
+        <button class="button" disabled={!timeZoneValid} onClick={save}>
           Save
         </button>
         <button class="button button-secondary" onClick={cancel}>

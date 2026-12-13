@@ -5,7 +5,9 @@ import test from "node:test";
 import {
   expandEvent,
   formatRecurrence,
+  isTimeZone,
   occurrenceKeys,
+  supportedTimeZones,
   timeZoneDateKey,
   zonedParts,
   zonedToInstant,
@@ -261,6 +263,23 @@ test("zonedToInstant round-trips a wall clock through a DST transition", () => {
 
   assert.equal(new Date(before).toISOString(), "2026-03-28T08:00:00.000Z");
   assert.equal(new Date(after).toISOString(), "2026-03-30T07:00:00.000Z");
+});
+
+test("supportedTimeZones offers the runtime's zones and is cached", () => {
+  const zones = supportedTimeZones();
+
+  assert.ok(zones.length > 100, `expected the full IANA set, got ${zones.length}`);
+  assert.ok(zones.includes("Europe/Paris"));
+  assert.equal(supportedTimeZones(), zones);
+});
+
+test("isTimeZone accepts known zones and rejects the rest", () => {
+  assert.equal(isTimeZone("Europe/Paris"), true);
+  assert.equal(isTimeZone(" Europe/Paris "), true);
+  assert.equal(isTimeZone("UTC"), true);
+  assert.equal(isTimeZone("Europe/Nowhere"), false);
+  assert.equal(isTimeZone("Euro"), false);
+  assert.equal(isTimeZone(""), false);
 });
 
 test("formatRecurrence describes the rule", () => {
