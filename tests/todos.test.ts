@@ -1,0 +1,44 @@
+import assert from "node:assert/strict";
+
+import test from "node:test";
+
+import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../src/data/todos";
+
+import type { TodoItem } from "../src/data/models";
+
+const items: TodoItem[] = [
+  { id: "a", text: "buy milk", completed: false },
+  { id: "b", text: "ship issue 5", completed: true },
+  { id: "c", text: "walk dog", completed: false },
+  { id: "d", text: "old task", completed: true },
+];
+
+test("visibleTodos returns every item when completed ones are not hidden", () => {
+  assert.deepEqual(visibleTodos(items, false), items);
+});
+
+test("visibleTodos drops only completed items when hiding", () => {
+  assert.deepEqual(visibleTodos(items, true).map((item) => item.id), ["a", "c"]);
+});
+
+test("withoutCompleted deletes completed items and leaves the rest intact", () => {
+  assert.deepEqual(withoutCompleted(items).map((item) => item.id), ["a", "c"]);
+  assert.deepEqual(withoutCompleted(items)[0], { id: "a", text: "buy milk", completed: false });
+  assert.equal(items.length, 4, "clearing must not mutate the original list");
+});
+
+test("withoutCompleted returns an empty list when everything is completed", () => {
+  const done = items.filter((item) => item.completed);
+  assert.deepEqual(withoutCompleted(done), []);
+});
+
+test("completedCount counts checked items", () => {
+  assert.equal(completedCount(items), 2);
+  assert.equal(completedCount(withoutCompleted(items)), 0);
+});
+
+test("todoEmptyText explains an empty block, a fully hidden block and a bare one", () => {
+  assert.equal(todoEmptyText([], false), "No to-do items yet.");
+  assert.equal(todoEmptyText(items.filter((item) => item.completed), true), "All items are checked and hidden.");
+  assert.equal(todoEmptyText(items, false), "No items to show.");
+});

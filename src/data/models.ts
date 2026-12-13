@@ -24,6 +24,7 @@ export interface TodoBlock {
   id: string;
   type: "todo";
   items: TodoItem[];
+  hideCompleted?: boolean;
 }
 
 export interface MediaBlock {
