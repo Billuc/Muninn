@@ -5,7 +5,7 @@ import CreateBoard from "../islands/CreateBoard";
 import { useUtilsContext } from "noxt/runtime";
 
 export default function HomePage() {
-  const { asset } = useUtilsContext();
+  const { asset, page } = useUtilsContext();
   return (
     <html>
       <head>
@@ -19,6 +19,7 @@ export default function HomePage() {
         <main class="container">
           <header class="page-header">
             <h1>Muninn</h1>
+            <a href={page("/calendar")}>Calendar</a>
           </header>
           <Island component={CreateBoard} props={{}} />
           <Island component={BoardList} props={{}} />

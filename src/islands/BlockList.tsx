@@ -6,6 +6,7 @@ import { getBoard } from "../data/storage";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
+import EventBlock from "./EventBlock";
 
 export default function BlockList({ boardId }: { boardId: string }) {
   const resolvedBoardId =
@@ -37,6 +38,9 @@ export default function BlockList({ boardId }: { boardId: string }) {
         }
         if (block.type === "todo") {
           return <TodoBlock key={block.id} {...props} block={block} />;
+        }
+        if (block.type === "event") {
+          return <EventBlock key={block.id} {...props} block={block} />;
         }
         return <MediaBlock key={block.id} {...props} block={block} />;
       })}
