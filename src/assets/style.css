@@ -58,11 +58,14 @@ body {
 .board-card a {
   color: inherit;
   text-decoration: none;
+  flex: 1;
+  min-width: 0;
 }
 
 .board-card-actions {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 6px;
 }
 
