@@ -32,6 +32,7 @@ function rule(overrides: Partial<RecurrenceRule> = {}): RecurrenceRule {
   return {
     frequency: "daily",
     interval: 1,
+    byWeekday: [],
     end: { kind: "never" },
     exceptions: [],
     ...overrides,
@@ -280,6 +281,170 @@ test("isTimeZone accepts known zones and rejects the rest", () => {
   assert.equal(isTimeZone("Europe/Nowhere"), false);
   assert.equal(isTimeZone("Euro"), false);
   assert.equal(isTimeZone(""), false);
+});
+
+test("weekly recurrence without weekdays repeats on the start weekday", () => {
+  const occurrences = expandEvent(
+    event({ recurrence: rule({ frequency: "weekly", end: { kind: "count", count: 3 } }) }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-02T09:00",
+    "2026-03-09T09:00",
+    "2026-03-16T09:00",
+  ]);
+});
+
+test("a weekly rule with weekdays repeats on each of them", () => {
+  // 2 March 2026 is a Monday.
+  const occurrences = expandEvent(
+    event({
+      recurrence: rule({
+        frequency: "weekly",
+        byWeekday: [1, 3, 5],
+        end: { kind: "count", count: 6 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-02T09:00",
+    "2026-03-04T09:00",
+    "2026-03-06T09:00",
+    "2026-03-09T09:00",
+    "2026-03-11T09:00",
+    "2026-03-13T09:00",
+  ]);
+});
+
+test("a weekly rule with weekdays and an interval skips whole weeks", () => {
+  const occurrences = expandEvent(
+    event({
+      recurrence: rule({
+        frequency: "weekly",
+        interval: 2,
+        byWeekday: [1, 5],
+        end: { kind: "count", count: 4 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-02T09:00",
+    "2026-03-06T09:00",
+    "2026-03-16T09:00",
+    "2026-03-20T09:00",
+  ]);
+});
+
+test("a weekly rule ignores weekdays that fall before the start date", () => {
+  // Started on a Friday, only Mondays selected.
+  const occurrences = expandEvent(
+    event({
+      startsAt: "2026-03-06T08:00:00.000Z",
+      recurrence: rule({
+        frequency: "weekly",
+        byWeekday: [1],
+        end: { kind: "count", count: 2 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), ["2026-03-09T09:00", "2026-03-16T09:00"]);
+});
+
+test("a daily rule keeps only the selected weekdays", () => {
+  const occurrences = expandEvent(
+    event({
+      recurrence: rule({
+        frequency: "daily",
+        byWeekday: [1, 3, 5],
+        end: { kind: "count", count: 4 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-02T09:00",
+    "2026-03-04T09:00",
+    "2026-03-06T09:00",
+    "2026-03-09T09:00",
+  ]);
+});
+
+test("weekdays are normalised: deduplicated, sorted and range-checked", () => {
+  const occurrences = expandEvent(
+    event({
+      recurrence: rule({
+        frequency: "weekly",
+        byWeekday: [5, 1, 1, 9, 0, -3],
+        end: { kind: "count", count: 4 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-02T09:00",
+    "2026-03-06T09:00",
+    "2026-03-09T09:00",
+    "2026-03-13T09:00",
+  ]);
+});
+
+test("weekly weekdays keep the wall clock across a DST boundary", () => {
+  // Sundays at 09:00 Paris, across the spring-forward transition on 29 March.
+  const occurrences = expandEvent(
+    event({
+      startsAt: "2026-03-22T08:00:00.000Z",
+      recurrence: rule({
+        frequency: "weekly",
+        byWeekday: [7],
+        end: { kind: "count", count: 3 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-03-22T09:00",
+    "2026-03-29T09:00",
+    "2026-04-05T09:00",
+  ]);
+  assert.equal(occurrences[1].start, "2026-03-29T07:00:00.000Z");
+});
+
+test("months and years ignore weekdays", () => {
+  const occurrences = expandEvent(
+    event({
+      startsAt: "2026-01-15T09:00:00.000Z",
+      timeZone: "UTC",
+      recurrence: rule({
+        frequency: "monthly",
+        byWeekday: [1],
+        end: { kind: "count", count: 3 },
+      }),
+    }),
+  );
+
+  assert.deepEqual(occurrences.map(wallClock), [
+    "2026-01-15T09:00",
+    "2026-02-15T09:00",
+    "2026-03-15T09:00",
+  ]);
+});
+
+test("formatRecurrence describes the weekdays", () => {
+  assert.equal(
+    formatRecurrence(rule({ frequency: "weekly", byWeekday: [1, 3, 5] })),
+    "Every week on Mon, Wed, Fri",
+  );
+  assert.equal(
+    formatRecurrence(rule({ frequency: "daily", byWeekday: [6, 7], end: { kind: "never" } })),
+    "Every day on Sat, Sun",
+  );
+  assert.equal(
+    formatRecurrence(rule({ frequency: "monthly", byWeekday: [1] })),
+    "Every month",
+  );
 });
 
 test("formatRecurrence describes the rule", () => {

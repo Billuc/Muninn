@@ -15,7 +15,6 @@ import {
   formatZoneDateTime,
   isTimeZone,
   localTimeZone,
-  occurrenceKeys,
   supportedTimeZones,
   zonedParts,
   zonedToInstant,
@@ -33,6 +32,8 @@ interface Draft {
   durationMinutes: string;
   frequency: Frequency;
   interval: string;
+  /** ISO weekdays, 1 is Monday. */
+  weekdays: number[];
   endKind: EndKind;
   until: string;
   count: string;
@@ -41,6 +42,15 @@ interface Draft {
 
 const PREVIEW_WINDOW_MS = 400 * 86_400_000;
 const PREVIEW_LIMIT = 5;
+const WEEKDAY_OPTIONS = [
+  { iso: 1, label: "Mon" },
+  { iso: 2, label: "Tue" },
+  { iso: 3, label: "Wed" },
+  { iso: 4, label: "Thu" },
+  { iso: 5, label: "Fri" },
+  { iso: 6, label: "Sat" },
+  { iso: 7, label: "Sun" },
+];
 
 function pad(value: number): string {
   return String(value).padStart(2, "0");
@@ -59,6 +69,7 @@ function draftOf(block: EventBlockData): Draft {
     durationMinutes: String(block.durationMinutes),
     frequency: rule?.frequency ?? "none",
     interval: String(rule?.interval ?? 1),
+    weekdays: rule?.byWeekday ?? [],
     endKind: rule?.end.kind ?? "never",
     until: rule?.end.kind === "until" ? rule.end.date.slice(0, 10) : "",
     count: rule?.end.kind === "count" ? String(rule.end.count) : "10",
@@ -93,6 +104,10 @@ function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
     recurrence = {
       frequency: draft.frequency,
       interval: Math.max(1, Math.floor(Number(draft.interval) || 1)),
+      byWeekday:
+        draft.frequency === "daily" || draft.frequency === "weekly"
+          ? [...new Set(draft.weekdays)].sort((left, right) => left - right)
+          : [],
       end,
       exceptions: draft.exceptions,
     };
@@ -139,12 +154,6 @@ export default function EventBlock({
     setEditing(false);
   }
 
-  function skip(start: string) {
-    const key = occurrenceKeys(Date.parse(start), draft.timeZone)[2];
-    if (draft.exceptions.includes(key)) return;
-    update({ exceptions: [...draft.exceptions, key] });
-  }
-
   if (!editing) {
     return (
       <article class="card block-card">
@@ -180,7 +189,7 @@ export default function EventBlock({
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
       <p class="event-hint">
-        Editing applies to the whole series. Use skipped occurrences to drop a single date.
+        Editing applies to the whole series.
       </p>
       <div class="event-editor">
         <label class="field">
@@ -313,6 +322,39 @@ export default function EventBlock({
           ) : null}
         </div>
 
+        {draft.frequency === "daily" || draft.frequency === "weekly" ? (
+          <div class="event-weekdays">
+            <span class="field-label">Days</span>
+            <div class="weekday-picker">
+              {WEEKDAY_OPTIONS.map(({ iso, label }) => {
+                const selected = draft.weekdays.includes(iso);
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    class={selected ? "weekday-button is-selected" : "weekday-button"}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      update({
+                        weekdays: selected
+                          ? draft.weekdays.filter((day) => day !== iso)
+                          : [...draft.weekdays, iso],
+                      })
+                    }
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p class="event-hint">
+              {draft.frequency === "weekly"
+                ? "Weekly series repeat on every selected day. Leave all days off to repeat on the weekday of the date above."
+                : "Daily series only run on the selected days. Leave all days off to repeat every day."}
+            </p>
+          </div>
+        ) : null}
+
         {upcoming.length > 0 ? (
           <div class="event-occurrences">
             <span class="field-label">Next occurrences</span>
@@ -320,37 +362,6 @@ export default function EventBlock({
               {upcoming.map((occurrence) => (
                 <li key={occurrence.start}>
                   <span>{formatZoneDateTime(occurrence.start, draft.timeZone)}</span>
-                  <button
-                    class="icon-button"
-                    aria-label="Skip this occurrence"
-                    onClick={() => skip(occurrence.start)}
-                  >
-                    Skip
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        {draft.exceptions.length > 0 ? (
-          <div class="event-occurrences">
-            <span class="field-label">Skipped occurrences</span>
-            <ul class="plain-list">
-              {draft.exceptions.map((exception) => (
-                <li key={exception}>
-                  <span>{exception}</span>
-                  <button
-                    class="icon-button icon-button-danger"
-                    aria-label="Restore this occurrence"
-                    onClick={() =>
-                      update({
-                        exceptions: draft.exceptions.filter((entry) => entry !== exception),
-                      })
-                    }
-                  >
-                    ×
-                  </button>
                 </li>
               ))}
             </ul>

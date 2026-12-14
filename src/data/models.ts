@@ -43,6 +43,13 @@ export interface RecurrenceRule {
   frequency: RecurrenceFrequency;
   /** Every N days, weeks, months or years. At least 1. */
   interval: number;
+  /**
+   * Days the series runs on, as ISO weekdays: 1 is Monday, 7 is Sunday. A
+   * weekly rule repeats on each listed day; a daily rule keeps only those days.
+   * An empty list means no weekday constraint. Ignored by monthly and yearly
+   * rules.
+   */
+  byWeekday: number[];
   end: RecurrenceEnd;
   /**
    * Occurrences to skip. An entry matches an occurrence by ISO instant, by the

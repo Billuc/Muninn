@@ -94,24 +94,52 @@ export function weekGrid(key: string): CalendarDay[] {
   });
 }
 
-/** Occurrences grouped by the day they start on. */
+export interface DayOccurrence {
+  occurrence: Occurrence;
+  /** The occurrence started before this day. */
+  continued: boolean;
+  /** The occurrence runs past the end of this day. */
+  continues: boolean;
+}
+
+/** Longest span a single occurrence is spread over, as a guard on bad data. */
+const MAX_SPAN_DAYS = 366;
+
+function dayKeyOfInstant(instant: number, timeZone?: string): string {
+  return timeZone ? timeZoneDateKey(instant, timeZone) : localDayKey(new Date(instant));
+}
+
+/**
+ * Occurrences grouped by every day they cover, not only the day they start on,
+ * so a three-day event shows on all three days.
+ */
 export function groupOccurrencesByDay(
   occurrences: Occurrence[],
   timeZone?: string,
-): Map<string, Occurrence[]> {
-  const groups = new Map<string, Occurrence[]>();
+): Map<string, DayOccurrence[]> {
+  const groups = new Map<string, DayOccurrence[]>();
   for (const occurrence of occurrences) {
     const start = Date.parse(occurrence.start);
     if (Number.isNaN(start)) continue;
-    const key = timeZone
-      ? timeZoneDateKey(start, timeZone)
-      : localDayKey(new Date(start));
-    const day = groups.get(key);
-    if (day) day.push(occurrence);
-    else groups.set(key, [occurrence]);
+    const end = Date.parse(occurrence.end);
+    const firstKey = dayKeyOfInstant(start, timeZone);
+    // An occurrence ending exactly at midnight does not fill the next day.
+    const lastKey =
+      Number.isNaN(end) || end <= start ? firstKey : dayKeyOfInstant(end - 1, timeZone);
+
+    let key = firstKey;
+    for (let day = 0; day < MAX_SPAN_DAYS; day += 1) {
+      const last = key === lastKey;
+      const entry: DayOccurrence = { occurrence, continued: day > 0, continues: !last };
+      const existing = groups.get(key);
+      if (existing) existing.push(entry);
+      else groups.set(key, [entry]);
+      if (last) break;
+      key = shiftDayKey(key, 1);
+    }
   }
   for (const day of groups.values()) {
-    day.sort((left, right) => Date.parse(left.start) - Date.parse(right.start));
+    day.sort((left, right) => Date.parse(left.occurrence.start) - Date.parse(right.occurrence.start));
   }
   return groups;
 }

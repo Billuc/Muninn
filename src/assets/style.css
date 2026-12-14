@@ -242,6 +242,33 @@ nav a + a {
   gap: 4px;
 }
 
+.event-weekdays {
+  display: grid;
+  gap: 6px;
+}
+
+.weekday-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weekday-button {
+  font: inherit;
+  min-width: 52px;
+  padding: 6px 10px;
+  border: 1px solid #bbb;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+
+.weekday-button.is-selected {
+  border-color: #3b5bdb;
+  background: #eef2fb;
+  color: #2b47b8;
+}
+
 .plain-list {
   display: grid;
   gap: 4px;
@@ -338,12 +365,27 @@ nav a + a {
   font-variant-numeric: tabular-nums;
 }
 
+.calendar-event.is-continued {
+  border-left-color: #9db2e8;
+  border-left-style: dashed;
+  background: #f4f7fd;
+}
+
+.calendar-event.is-continued .calendar-event-time {
+  color: #8798cf;
+}
+
 .calendar-event-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.calendar-event-more {
+  color: #8798cf;
+  flex: none;
 }
 
 .calendar-event-board {

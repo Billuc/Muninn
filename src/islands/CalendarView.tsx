@@ -20,6 +20,9 @@ type ViewMode = "month" | "week";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+/** How far before the grid an occurrence may start and still reach into it. */
+const LOOKBACK_MS = 31 * 86_400_000;
+
 function formatMonthLabel(year: number, month: number): string {
   return new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(
     new Date(year, month - 1, 1),
@@ -55,7 +58,11 @@ export default function CalendarView() {
   const grid = view === "month" ? monthGrid(anchorParts.year, anchorParts.month) : weekGrid(anchor);
   const first = grid[0].key;
   const last = grid[grid.length - 1].key;
-  const range = { start: dayStart(first), end: dayStart(shiftDayKey(last, 1)) };
+  // Multi-day events that started before the grid still reach into it.
+  const range = {
+    start: dayStart(first) - LOOKBACK_MS,
+    end: dayStart(shiftDayKey(last, 1)),
+  };
 
   const occurrences: Occurrence[] = [];
   const boardTitles = new Map<string, string>();
@@ -137,12 +144,22 @@ export default function CalendarView() {
             <div class={classes.join(" ")} key={day.key}>
               <span class="calendar-day-number">{day.dayOfMonth}</span>
               <ul class="calendar-events">
-                {dayOccurrences.map((occurrence) => (
-                  <li class="calendar-event" key={`${occurrence.blockId}-${occurrence.start}`}>
-                    <span class="calendar-event-time">{formatTime(occurrence.start)}</span>
+                {dayOccurrences.map(({ occurrence, continued, continues }) => (
+                  <li
+                    class={
+                      continued
+                        ? "calendar-event is-continued"
+                        : "calendar-event"
+                    }
+                    key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
+                  >
+                    <span class="calendar-event-time">
+                      {continued ? "…" : formatTime(occurrence.start)}
+                    </span>
                     <span class="calendar-event-title">
                       {occurrence.title || "Untitled event"}
                     </span>
+                    {continues ? <span class="calendar-event-more">→</span> : null}
                     {boardId === "all" ? (
                       <span class="calendar-event-board">{boardTitles.get(occurrence.blockId)}</span>
                     ) : null}

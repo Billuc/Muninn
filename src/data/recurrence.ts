@@ -12,6 +12,12 @@ import type { EventBlock, RecurrenceRule } from "./models";
 /** Upper bound on generated occurrences, so a bad rule cannot loop forever. */
 const MAX_OCCURRENCES = 1000;
 
+/** Upper bound on steps walked, on top of the occurrence bound. */
+const MAX_STEPS = 10_000;
+
+/** Monday-first names, matching the Monday-based weekday offsets. */
+const WEEKDAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
 const DAY_MS = 86_400_000;
 
 export interface ZonedParts {
@@ -258,17 +264,60 @@ function stepDate(
   return { year, month: base.month, day: Math.min(base.day, daysInMonth(year, base.month)) };
 }
 
-function occurrenceInstant(
+/** Monday-based weekday offsets (0 = Monday) of `byWeekday`, deduplicated. */
+function weekdayOffsets(rule: RecurrenceRule): number[] {
+  const offsets = new Set<number>();
+  for (const day of rule.byWeekday ?? []) {
+    const weekday = Math.floor(day);
+    if (weekday >= 1 && weekday <= 7) offsets.add(weekday - 1);
+  }
+  return [...offsets].sort((left, right) => left - right);
+}
+
+/** Monday-based weekday offset of a calendar date, 0 for Monday. */
+function weekdayOffsetOf(date: { year: number; month: number; day: number }): number {
+  return (new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() + 6) % 7;
+}
+
+function instantOfDate(
+  date: { year: number; month: number; day: number },
   base: ZonedParts,
-  rule: RecurrenceRule,
-  step: number,
   timeZone: string,
 ): number {
-  const date = stepDate(base, rule, step);
   return zonedToInstant(
     { ...date, hour: base.hour, minute: base.minute, second: base.second },
     timeZone,
   );
+}
+
+/**
+ * Instants the rule produces on `step`, in ascending order. A weekly rule with
+ * weekdays produces one per listed day inside that week; a daily rule produces
+ * one only when the day is listed; everything else produces a single instant.
+ */
+function startsForStep(
+  base: ZonedParts,
+  rule: RecurrenceRule,
+  timeZone: string,
+  step: number,
+): number[] {
+  const offsets = weekdayOffsets(rule);
+  if (rule.frequency === "weekly" && offsets.length > 0) {
+    const weekStart = shiftDate(
+      base.year,
+      base.month,
+      base.day,
+      step * intervalOf(rule) * 7 - weekdayOffsetOf(base),
+    );
+    return offsets.map((offset) =>
+      instantOfDate(shiftDate(weekStart.year, weekStart.month, weekStart.day, offset), base, timeZone),
+    );
+  }
+  const date = stepDate(base, rule, step);
+  if (rule.frequency === "daily" && offsets.length > 0) {
+    if (!offsets.includes(weekdayOffsetOf(date))) return [];
+  }
+  return [instantOfDate(date, base, timeZone)];
 }
 
 /**
@@ -322,8 +371,9 @@ function untilInstant(date: string, timeZone: string): number {
 
 /**
  * Occurrences of `event` starting inside `range`, or every occurrence the rule
- * generates when no range is given. `exceptions` are removed after the rule has
- * counted its occurrences, like an iCalendar EXDATE.
+ * generates when no range is given. `byWeekday` is applied by the rule itself;
+ * `exceptions` are removed after the rule has counted its occurrences, like an
+ * iCalendar EXDATE.
  */
 export function expandEvent(event: EventBlock, range?: OccurrenceRange): Occurrence[] {
   const startsAt = Date.parse(event.startsAt);
@@ -332,31 +382,64 @@ export function expandEvent(event: EventBlock, range?: OccurrenceRange): Occurre
   const timeZone = event.timeZone || "UTC";
   const duration = Math.max(0, event.durationMinutes) * 60_000;
   const rule = event.recurrence;
+  if (!rule) {
+    if (range && (startsAt < range.start || startsAt >= range.end)) return [];
+    return [occurrenceOf(event, startsAt, duration, timeZone)];
+  }
+
   const base = zonedParts(startsAt, timeZone);
-  const exceptions = new Set(rule?.exceptions ?? []);
-  const until = rule?.end.kind === "until" ? untilInstant(rule.end.date, timeZone) : null;
-  const counted = rule?.end.kind === "count" ? Math.floor(rule.end.count) : null;
-  const total = rule ? Math.min(Math.max(0, counted ?? MAX_OCCURRENCES), MAX_OCCURRENCES) : 1;
+  const exceptions = new Set(rule.exceptions ?? []);
+  const until = rule.end.kind === "until" ? untilInstant(rule.end.date, timeZone) : null;
+  const counted = rule.end.kind === "count" ? Math.max(0, Math.floor(rule.end.count)) : null;
+  const limit = Math.min(counted ?? MAX_OCCURRENCES, MAX_OCCURRENCES);
+  // A counted series is short, so it is walked from the first occurrence and
+  // `count` stays exact. An open one fast-forwards to the viewed range instead.
+  const firstStep =
+    range && counted === null ? Math.max(0, estimatedStep(base, rule, timeZone, range.start) - 2) : 0;
 
   const occurrences: Occurrence[] = [];
-  const firstStep =
-    rule && range ? Math.max(0, estimatedStep(base, rule, timeZone, range.start) - 2) : 0;
-  for (let step = firstStep; step < total; step += 1) {
-    const start = rule && step > 0 ? occurrenceInstant(base, rule, step, timeZone) : startsAt;
-    if (until !== null && start > until) break;
-    if (range && start >= range.end) break;
-    if (range && start < range.start) continue;
-    if (occurrenceKeys(start, timeZone).some((key) => exceptions.has(key))) continue;
-    occurrences.push({
-      blockId: event.id,
-      title: event.title,
-      start: new Date(start).toISOString(),
-      end: new Date(start + duration).toISOString(),
-      timeZone,
-      durationMinutes: event.durationMinutes,
-    });
+  let emitted = 0;
+  for (let step = firstStep; emitted < limit; step += 1) {
+    if (step - firstStep > MAX_STEPS) break;
+    let finished = false;
+    for (const start of startsForStep(base, rule, timeZone, step)) {
+      if (start < startsAt) continue;
+      if (until !== null && start > until) {
+        finished = true;
+        break;
+      }
+      if (range && start >= range.end) {
+        finished = true;
+        break;
+      }
+      if (emitted >= limit) {
+        finished = true;
+        break;
+      }
+      emitted += 1;
+      if (range && start < range.start) continue;
+      if (occurrenceKeys(start, timeZone).some((key) => exceptions.has(key))) continue;
+      occurrences.push(occurrenceOf(event, start, duration, timeZone));
+    }
+    if (finished) break;
   }
   return occurrences;
+}
+
+function occurrenceOf(
+  event: EventBlock,
+  start: number,
+  duration: number,
+  timeZone: string,
+): Occurrence {
+  return {
+    blockId: event.id,
+    title: event.title,
+    start: new Date(start).toISOString(),
+    end: new Date(start + duration).toISOString(),
+    timeZone,
+    durationMinutes: event.durationMinutes,
+  };
 }
 
 /** Human-readable summary of a rule, for the block editor and the calendar. */
@@ -367,10 +450,16 @@ export function formatRecurrence(rule: RecurrenceRule | null): string {
     rule.frequency
   ];
   const base = interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
-  if (rule.end.kind === "never") return base;
-  if (rule.end.kind === "until") return `${base} until ${rule.end.date}`;
+  const offsets = weekdayOffsets(rule);
+  const days =
+    offsets.length > 0 && (rule.frequency === "daily" || rule.frequency === "weekly")
+      ? ` on ${offsets.map((offset) => WEEKDAY_NAMES[offset]).join(", ")}`
+      : "";
+  const summary = `${base}${days}`;
+  if (rule.end.kind === "never") return summary;
+  if (rule.end.kind === "until") return `${summary} until ${rule.end.date}`;
   const count = Math.floor(rule.end.count);
-  return `${base}, ${count} occurrence${count === 1 ? "" : "s"}`;
+  return `${summary}, ${count} occurrence${count === 1 ? "" : "s"}`;
 }
 
 /** One instant rendered on the wall clock of `timeZone`. */

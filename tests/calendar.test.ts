@@ -111,8 +111,55 @@ test("occurrences are grouped by the day they start on", () => {
   assert.deepEqual([...groups.keys()], ["2026-03-02", "2026-03-03"]);
   assert.equal(groups.get("2026-03-02")?.length, 2);
   assert.deepEqual(
-    groups.get("2026-03-02")?.map((item) => item.blockId),
+    groups.get("2026-03-02")?.map((entry) => entry.occurrence.blockId),
     ["event-1", "event-2"],
+  );
+  assert.ok(groups.get("2026-03-02")?.every((entry) => !entry.continued && !entry.continues));
+});
+
+test("a multi-day occurrence lands on every day it covers", () => {
+  const offsite: Occurrence = {
+    ...occurrence("2026-12-15T09:00:00.000Z"),
+    end: "2026-12-17T09:00:00.000Z",
+    durationMinutes: 60 * 48,
+  };
+  const groups = groupOccurrencesByDay([offsite], "Europe/Paris");
+
+  assert.deepEqual([...groups.keys()], ["2026-12-15", "2026-12-16", "2026-12-17"]);
+  assert.deepEqual(
+    [...groups.values()].map(([entry]) => [entry.continued, entry.continues]),
+    [
+      [false, true],
+      [true, true],
+      [true, false],
+    ],
+  );
+});
+
+test("an occurrence ending at midnight does not fill the next day", () => {
+  const evening: Occurrence = {
+    ...occurrence("2026-12-15T10:00:00.000Z"),
+    end: "2026-12-16T00:00:00.000Z",
+    durationMinutes: 14 * 60,
+  };
+  const groups = groupOccurrencesByDay([evening], "UTC");
+
+  assert.deepEqual([...groups.keys()], ["2026-12-15"]);
+  assert.equal(groups.get("2026-12-15")?.[0].continues, false);
+});
+
+test("a zero-length occurrence stays on its own day", () => {
+  const instant: Occurrence = {
+    ...occurrence("2026-12-15T10:00:00.000Z"),
+    end: "2026-12-15T10:00:00.000Z",
+    durationMinutes: 0,
+  };
+  const groups = groupOccurrencesByDay([instant], "UTC");
+
+  assert.deepEqual([...groups.keys()], ["2026-12-15"]);
+  assert.deepEqual(
+    groups.get("2026-12-15")?.map((entry) => [entry.continued, entry.continues]),
+    [[false, false]],
   );
 });
 
