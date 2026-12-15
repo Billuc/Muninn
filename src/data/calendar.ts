@@ -49,7 +49,11 @@ export function shiftDayKey(key: string, days: number): string {
   return dayKeyOf(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate());
 }
 
-export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+export function shiftMonth(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
   const total = year * 12 + (month - 1) + delta;
   const nextYear = Math.floor(total / 12);
   return { year: nextYear, month: total - nextYear * 12 + 1 };
@@ -65,10 +69,7 @@ function weekdayIndex(key: string): number {
 export function dayStart(key: string, timeZone?: string): number {
   const parts = parseDayKey(key);
   if (!timeZone) return new Date(parts.year, parts.month - 1, parts.day).getTime();
-  return zonedToInstant(
-    { ...parts, hour: 0, minute: 0, second: 0 },
-    timeZone,
-  );
+  return zonedToInstant({ ...parts, hour: 0, minute: 0, second: 0 }, timeZone);
 }
 
 /**
@@ -139,8 +140,9 @@ export function groupOccurrencesByDay(
     }
   }
   for (const day of groups.values()) {
-    day.sort((left, right) => Date.parse(left.occurrence.start) - Date.parse(right.occurrence.start));
+    day.sort(
+      (left, right) => Date.parse(left.occurrence.start) - Date.parse(right.occurrence.start),
+    );
   }
   return groups;
 }
-

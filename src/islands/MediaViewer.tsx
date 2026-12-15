@@ -14,19 +14,21 @@ export interface MediaViewerImage {
  * owned by the caller so the viewer never creates or revokes object URLs of
  * its own.
  */
+type MediaViewerProps = {
+  images: MediaViewerImage[];
+  index: number;
+  onNavigate: (direction: -1 | 1) => void;
+  onDelete: (mediaId: string) => void;
+  onClose: () => void;
+};
+
 export default function MediaViewer({
   images,
   index,
   onNavigate,
   onDelete,
   onClose,
-}: {
-  images: MediaViewerImage[];
-  index: number;
-  onNavigate: (direction: -1 | 1) => void;
-  onDelete: (mediaId: string) => void;
-  onClose: () => void;
-}) {
+}: MediaViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const current = images[index];
 
@@ -60,11 +62,7 @@ export default function MediaViewer({
             <a class="button button-secondary" href={current.url} download={current.name}>
               Download
             </a>
-            <button
-              class="button button-danger"
-              type="button"
-              onClick={() => onDelete(current.id)}
-            >
+            <button class="button button-danger" type="button" onClick={() => onDelete(current.id)}>
               Delete
             </button>
             <button

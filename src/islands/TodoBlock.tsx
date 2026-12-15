@@ -6,17 +6,14 @@ import { createId, updateBlock } from "../data/storage";
 import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../data/todos";
 import BlockActions from "./BlockActions";
 
-export default function TodoBlock({
-  boardId,
-  block,
-  first,
-  last,
-}: {
+type TodoBlockProps = {
   boardId: string;
   block: TodoBlockData;
   first: boolean;
   last: boolean;
-}) {
+};
+
+export default function TodoBlock({ boardId, block, first, last }: TodoBlockProps) {
   const [items, setItems] = useState(block.items);
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
   const [text, setText] = useState("");
@@ -64,7 +61,9 @@ export default function TodoBlock({
           value={text}
           onInput={(event) => setText((event.target as HTMLInputElement).value)}
         />
-        <button class="button" type="submit">Add</button>
+        <button class="button" type="submit">
+          Add
+        </button>
       </form>
       <div class="todo-controls">
         <label class="todo-toggle">
@@ -89,22 +88,26 @@ export default function TodoBlock({
               <input
                 type="checkbox"
                 checked={item.completed}
-                onChange={() => persist({
-                  items: items.map((entry) =>
-                    entry.id === item.id ? { ...entry, completed: !entry.completed } : entry,
-                  ),
-                })}
+                onChange={() =>
+                  persist({
+                    items: items.map((entry) =>
+                      entry.id === item.id ? { ...entry, completed: !entry.completed } : entry,
+                    ),
+                  })
+                }
               />
               <input
                 class="input todo-text"
                 value={item.text}
-                onInput={(event) => persist({
-                  items: items.map((entry) =>
-                    entry.id === item.id
-                      ? { ...entry, text: (event.target as HTMLInputElement).value }
-                      : entry,
-                  ),
-                })}
+                onInput={(event) =>
+                  persist({
+                    items: items.map((entry) =>
+                      entry.id === item.id
+                        ? { ...entry, text: (event.target as HTMLInputElement).value }
+                        : entry,
+                    ),
+                  })
+                }
               />
               <button
                 class="icon-button icon-button-danger"

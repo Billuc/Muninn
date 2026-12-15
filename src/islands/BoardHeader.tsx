@@ -9,7 +9,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
     boardId ||
     (typeof window === "undefined"
       ? ""
-      : new URLSearchParams(window.location.search).get("id") ?? "");
+      : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
@@ -48,8 +48,12 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
             value={title}
             onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
           />
-          <button class="button" onClick={save}>Save</button>
-          <button class="button button-secondary" onClick={() => setEditing(false)}>Cancel</button>
+          <button class="button" onClick={save}>
+            Save
+          </button>
+          <button class="button button-secondary" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
         </>
       ) : (
         <>

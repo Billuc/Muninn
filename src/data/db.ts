@@ -68,9 +68,8 @@ export type TablesOf<S extends Record<string, StoreDecl<any>>> = {
   [K in keyof S]: S[K] extends StoreDecl<infer R> ? R : never;
 };
 
-type Equals<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2
-  ? true
-  : false;
+type Equals<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 
 export interface SchemaDefinition {
   name: string;
@@ -106,7 +105,7 @@ export class SchemaBuilder<
   }
 
   build(
-    ...mismatch: Equals<TCurrent, Unknownify<TTarget>> extends true
+    ..._mismatch: Equals<TCurrent, Unknownify<TTarget>> extends true
       ? []
       : [error: "final schema does not match the target Tables type"]
   ): SchemaDefinition {
@@ -321,9 +320,10 @@ export interface Database {
   close(): void;
 }
 
-export async function openDB<
-  TTables extends Record<string, unknown> = Record<string, unknown>,
->(name: string, versions: DatabaseVersion<TTables>[]): Promise<Database> {
+export async function openDB<TTables extends Record<string, unknown> = Record<string, unknown>>(
+  name: string,
+  versions: DatabaseVersion<TTables>[],
+): Promise<Database> {
   if (versions.length === 0) {
     throw new Error("openDB requires at least one schema version");
   }

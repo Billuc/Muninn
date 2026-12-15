@@ -58,9 +58,7 @@ test("diffSchemas recreates the store when the keyPath changes", () => {
 test("diffSchemas recreates the index when uniqueness changes", () => {
   const ops = diffSchemas({ boards: "id, slug" }, { boards: "id, &slug" });
 
-  assert.deepEqual(ops, [
-    { op: "recreateIndex", store: "boards", name: "slug", unique: true },
-  ]);
+  assert.deepEqual(ops, [{ op: "recreateIndex", store: "boards", name: "slug", unique: true }]);
 });
 
 test("diffSchemas returns no ops for identical schemas", () => {
@@ -123,7 +121,9 @@ test("schema builder accumulates append-only versions", () => {
 test("schema builder rejects a final schema that does not match the target", () => {
   type TestTables = { boards: Board; media: MediaRecord };
   schemaBuilder<TestTables>("test-db")
-    .migrate({ stores: { boards: declareStore("id", "title", "~blocks", "createdAt", "updatedAt") } })
+    .migrate({
+      stores: { boards: declareStore("id", "title", "~blocks", "createdAt", "updatedAt") },
+    })
     // @ts-expect-error the media table is missing from the final schema
     .build();
 });

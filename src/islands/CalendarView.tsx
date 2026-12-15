@@ -129,7 +129,9 @@ export default function CalendarView() {
         </select>
       </div>
 
-      <div class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}>
+      <div
+        class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}
+      >
         {WEEKDAYS.map((weekday) => (
           <div class="calendar-weekday" key={weekday}>
             {weekday}
@@ -146,22 +148,18 @@ export default function CalendarView() {
               <ul class="calendar-events">
                 {dayOccurrences.map(({ occurrence, continued, continues }) => (
                   <li
-                    class={
-                      continued
-                        ? "calendar-event is-continued"
-                        : "calendar-event"
-                    }
+                    class={continued ? "calendar-event is-continued" : "calendar-event"}
                     key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
                   >
                     <span class="calendar-event-time">
                       {continued ? "…" : formatTime(occurrence.start)}
                     </span>
-                    <span class="calendar-event-title">
-                      {occurrence.title || "Untitled event"}
-                    </span>
+                    <span class="calendar-event-title">{occurrence.title || "Untitled event"}</span>
                     {continues ? <span class="calendar-event-more">→</span> : null}
                     {boardId === "all" ? (
-                      <span class="calendar-event-board">{boardTitles.get(occurrence.blockId)}</span>
+                      <span class="calendar-event-board">
+                        {boardTitles.get(occurrence.blockId)}
+                      </span>
                     ) : null}
                   </li>
                 ))}

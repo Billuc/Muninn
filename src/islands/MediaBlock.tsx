@@ -8,17 +8,26 @@ import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
 import MediaViewer from "./MediaViewer";
 
-export default function MediaBlock({
-  boardId,
-  block,
-  first,
-  last,
-}: {
+function imageFilesOf(input: HTMLInputElement): File[] {
+  return Array.from(input.files ?? []).filter((file) => file.type.startsWith("image/"));
+}
+
+function mediaRecordFromFile(file: File): MediaRecord {
+  return { id: createId(), blob: file, name: file.name, type: file.type, createdAt: Date.now() };
+}
+
+function mediaIdsWithout(ids: string[], mediaId: string): string[] {
+  return ids.filter((id) => id !== mediaId);
+}
+
+type MediaBlockProps = {
   boardId: string;
   block: MediaBlockData;
   first: boolean;
   last: boolean;
-}) {
+};
+
+export default function MediaBlock({ boardId, block, first, last }: MediaBlockProps) {
   const [media, setMedia] = useState<MediaRecord[]>([]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const urls = useObjectUrls(media);
@@ -44,15 +53,7 @@ export default function MediaBlock({
   }, [viewerIndex]);
 
   async function upload(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []).filter((file) => file.type.startsWith("image/"));
-    const records = await Promise.all(files.map(async (file) => ({
-      id: createId(),
-      blob: file,
-      name: file.name,
-      type: file.type,
-      createdAt: Date.now(),
-    })));
+    const records = imageFilesOf(event.target as HTMLInputElement).map(mediaRecordFromFile);
     await Promise.all(records.map(saveMedia));
     await updateBlock(boardId, {
       ...block,
@@ -68,10 +69,7 @@ export default function MediaBlock({
       setViewerIndex(mediaIndexAfterDelete(viewerIndex, next.length));
     }
     await deleteMedia(mediaId);
-    await updateBlock(boardId, {
-      ...block,
-      mediaIds: block.mediaIds.filter((id) => id !== mediaId),
-    });
+    await updateBlock(boardId, { ...block, mediaIds: mediaIdsWithout(block.mediaIds, mediaId) });
     revision.value += 1;
   }
 
@@ -80,9 +78,8 @@ export default function MediaBlock({
     setViewerIndex(index);
   }
 
-  const currentIndex = viewerIndex === null || media.length === 0
-    ? null
-    : Math.min(viewerIndex, media.length - 1);
+  const currentIndex =
+    viewerIndex === null || media.length === 0 ? null : Math.min(viewerIndex, media.length - 1);
 
   return (
     <article class="card block-card">
@@ -128,7 +125,9 @@ export default function MediaBlock({
             url: urls[record.id] ?? "",
           }))}
           index={currentIndex}
-          onNavigate={(direction) => setViewerIndex(stepMediaIndex(currentIndex, direction, media.length))}
+          onNavigate={(direction) =>
+            setViewerIndex(stepMediaIndex(currentIndex, direction, media.length))
+          }
           onDelete={remove}
           onClose={() => setViewerIndex(null)}
         />

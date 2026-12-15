@@ -33,7 +33,9 @@ export default function CreateBoard() {
         value={title}
         onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
       />
-      <button class="button" type="submit">Create board</button>
+      <button class="button" type="submit">
+        Create board
+      </button>
     </form>
   );
 }

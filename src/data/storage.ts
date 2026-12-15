@@ -44,10 +44,7 @@ export function sortBoards(boards: Board[]): Board[] {
  * Sets the favorite flag. Going through saveBoard() stamps updatedAt, so
  * starring a board also counts as activity for the recency ordering.
  */
-export async function setFavorite(
-  boardId: string,
-  favorite: boolean,
-): Promise<Board | undefined> {
+export async function setFavorite(boardId: string, favorite: boolean): Promise<Board | undefined> {
   const board = await getBoard(boardId);
   if (!board) return undefined;
   const updated = { ...board, favorite };
@@ -67,10 +64,7 @@ export async function deleteBoard(id: string): Promise<void> {
   await (await boardsTable()).delete(id);
 }
 
-export async function updateBlock(
-  boardId: string,
-  block: Block,
-): Promise<Board | undefined> {
+export async function updateBlock(boardId: string, block: Block): Promise<Board | undefined> {
   const board = await getBoard(boardId);
   if (!board) return undefined;
   const blocks = board.blocks.map((item) => (item.id === block.id ? block : item));
@@ -96,10 +90,7 @@ export async function moveBlock(
   return updated;
 }
 
-export async function deleteBlock(
-  boardId: string,
-  blockId: string,
-): Promise<Board | undefined> {
+export async function deleteBlock(boardId: string, blockId: string): Promise<Board | undefined> {
   const board = await getBoard(boardId);
   if (!board) return undefined;
   const block = board.blocks.find((item) => item.id === blockId);

@@ -13,7 +13,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
     boardId ||
     (typeof window === "undefined"
       ? ""
-      : new URLSearchParams(window.location.search).get("id") ?? "");
+      : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
   const revision = sharedSignal("muninn:boardRevision", 0);
 

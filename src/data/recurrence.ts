@@ -209,11 +209,7 @@ export function timeZoneDateKey(instant: number, timeZone: string): string {
 export function occurrenceKeys(instant: number, timeZone: string): string[] {
   const parts = zonedParts(instant, timeZone);
   const date = dateKeyOf(parts);
-  return [
-    new Date(instant).toISOString(),
-    date,
-    `${date}T${pad(parts.hour)}:${pad(parts.minute)}`,
-  ];
+  return [new Date(instant).toISOString(), date, `${date}T${pad(parts.hour)}:${pad(parts.minute)}`];
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -310,7 +306,11 @@ function startsForStep(
       step * intervalOf(rule) * 7 - weekdayOffsetOf(base),
     );
     return offsets.map((offset) =>
-      instantOfDate(shiftDate(weekStart.year, weekStart.month, weekStart.day, offset), base, timeZone),
+      instantOfDate(
+        shiftDate(weekStart.year, weekStart.month, weekStart.day, offset),
+        base,
+        timeZone,
+      ),
     );
   }
   const date = stepDate(base, rule, step);
@@ -395,7 +395,9 @@ export function expandEvent(event: EventBlock, range?: OccurrenceRange): Occurre
   // A counted series is short, so it is walked from the first occurrence and
   // `count` stays exact. An open one fast-forwards to the viewed range instead.
   const firstStep =
-    range && counted === null ? Math.max(0, estimatedStep(base, rule, timeZone, range.start) - 2) : 0;
+    range && counted === null
+      ? Math.max(0, estimatedStep(base, rule, timeZone, range.start) - 2)
+      : 0;
 
   const occurrences: Occurrence[] = [];
   let emitted = 0;
@@ -446,9 +448,7 @@ function occurrenceOf(
 export function formatRecurrence(rule: RecurrenceRule | null): string {
   if (!rule) return "One-off";
   const interval = intervalOf(rule);
-  const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[
-    rule.frequency
-  ];
+  const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[rule.frequency];
   const base = interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
   const offsets = weekdayOffsets(rule);
   const days =

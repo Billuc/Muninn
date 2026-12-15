@@ -1,16 +1,7 @@
-import {
-  createServer,
-  type IncomingMessage,
-  type Server,
-  type ServerResponse,
-} from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 
-import {
-  NoxtDevServer,
-  type RouteHandlers,
-  type ServerImplementation,
-} from "noxt";
+import { NoxtDevServer, type RouteHandlers, type ServerImplementation } from "noxt";
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -93,9 +84,6 @@ async function createNodeServer({
 // Run the "build" script's command directly instead of `npm run build`:
 // NoxtDevServer spawns the build command without a shell, and `npm` cannot be
 // spawned that way on Windows (npm.cmd is rejected without shell: true).
-const server = new NoxtDevServer(
-  ["node", "--import", "tsx", "build.ts"],
-  createNodeServer,
-);
+const server = new NoxtDevServer(["node", "--import", "tsx", "build.ts"], createNodeServer);
 
 await server.start();
