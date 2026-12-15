@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Muninn is a Noxt project that I want to use to better organize my day-to-day life.
+Muninn is a noxt project that I want to use to better organize my day-to-day life.
 It should help me take simple notes, make lists including todos, remember important events,
 create wiki-like pages to remember stuff and allow me to jot some code that I will use later.
 It is thought to be a local app, but I may add data sync with a server later.
@@ -34,7 +34,7 @@ Commands:
 
 ## Code style guidelines
 
-The project follows Noxt's project organization. Noxt is a Preact-based fullstack
+The project follows noxt's project organization. noxt is a Preact-based fullstack
 framework that aims to ship only small payloads to the browser by prerendering as much as
 possible and incorporating islands of interactivity only where needed. In that sense, this project
 is not your standard React app that renders the whole page from a React root. Rather it is advised to
@@ -45,7 +45,7 @@ The organization of the project is the following:
 ```
 src
 -> assets : static assets like images and stylesheets
--> components : Preact component that are shared between islands or pages or components used in islands that aren't islands
+-> components : component that are shared between islands or pages or components used in islands that aren't islands
 -> data : data-related sources
 -> islands : Preact-components to be rendered on the client-side
 -> media : media-related sources
@@ -57,7 +57,7 @@ serve.ts : the script that starts the dev server
 
 Here are coding guidelines to follow:
 
-- Make sure every file is formatted.
+- Make sure every file is formatted by running `npm run fmt`.
 - Make sure to keep functions clean and simple. No function should be longer than 60 lines after formatting. The rule doesn't apply to components.
 - Components should always follow the same pattern: context, state, signals, effects, action functions, render.
 - Props should have their dedicated type if there are more than 3 elements.
