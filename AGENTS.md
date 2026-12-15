@@ -1,0 +1,74 @@
+# AGENTS.md
+
+## Project overview
+
+Muninn is a Noxt project that I want to use to better organize my day-to-day life.
+It should help me take simple notes, make lists including todos, remember important events,
+create wiki-like pages to remember stuff and allow me to jot some code that I will use later.
+It is thought to be a local app, but I may add data sync with a server later.
+
+It is centered around 2 simple concepts: boards and blocks. Boards are a page about a topic that
+contains blocks. Blocks are of different types and represent data linked to the board's topic.
+For instance, I could create a "Trip to Paris" board with event blocks for the trip in itself as well
+as the flights' dates and times, then a todo list with things to visit and a media block for the
+photos we took there.
+
+I want this project to be simple enough that it can serve multiple purposes like a blog, a wiki, a trip
+planner, a weekly planner, a project management helper.
+
+## Build and test commands
+
+Prerequisites:
+
+- Node + npm or Bun
+- Dependencies installed using `npm install`
+
+Commands:
+
+- Build the project: `npm run build`
+- Start the dev server: `npm run dev`
+- Run all tests: `npm test`
+- Typecheck the project: `npm run typecheck`
+- Lint the project: `npm run lint`
+- Format the project: `npm run fmt`
+
+## Code style guidelines
+
+The project follows Noxt's project organization. Noxt is a Preact-based fullstack
+framework that aims to ship only small payloads to the browser by prerendering as much as
+possible and incorporating islands of interactivity only where needed. In that sense, this project
+is not your standard React app that renders the whole page from a React root. Rather it is advised to
+make islands small and have them share data using signals.
+
+The organization of the project is the following:
+
+```
+src
+-> assets : static assets like images and stylesheets
+-> components : Preact component that are shared between islands or pages or components used in islands that aren't islands
+-> data : data-related sources
+-> islands : Preact-components to be rendered on the client-side
+-> media : media-related sources
+-> pages : Preact-components defining the pages of the application
+tests : node:test tests
+build.ts : the build script that prerenders the pages and bundles the islands
+serve.ts : the script that starts the dev server
+```
+
+Here are coding guidelines to follow:
+
+- Make sure every file is formatted.
+- Make sure to keep functions clean and simple. No function should be longer than 60 lines after formatting. The rule doesn't apply to components.
+- Components should always follow the same pattern: context, state, signals, effects, action functions, render.
+- Props should have their dedicated type if there are more than 3 elements.
+- Define only one component per file.
+- Keep effects short and easy to understand. Use helper functions if needed.
+- Keep action functions short too. Extract the pure part into a separate function if it takes more than 10 lines.
+- Use JSX to write the render part of components. Each component should be in a .tsx file. The JSX factory is the "h" function from the preact library.
+- If the render part of a component has more than 15 elements, extract a coherent section of it into a new component.
+- The tsconfig is kept very strict to catch as many bugs as early as possible. Make sure to type your functions well.
+- Type imports must use the "import type" syntax.
+- Don't edit .cache, dist, dev-dist or their contents. These folders and their contents are generated during build time and used for serving the project.
+- Test files should test only one feature and be named \*.test.ts .
+- Commits use conventional names. They are prefixed with a type ("feat:", "chore:", "fix:", ...) and followed by a short description of the commit content. Add more details in the commit description.
+- A commit should be about one thing only. A second feature deserves a second commit. Same goes for a second fix.
