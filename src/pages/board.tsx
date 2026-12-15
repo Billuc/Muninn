@@ -18,7 +18,10 @@ export default function BoardPage() {
       </head>
       <body>
         <main class="container">
-          <nav><a href={page("/")}>Muninn</a></nav>
+          <nav>
+            <a href={page("/")}>Muninn</a>
+            <a href={page("/calendar")}>Calendar</a>
+          </nav>
           <Island component={BoardHeader} props={{ boardId: "" }} />
           <Island component={AddBlock} props={{ boardId: "" }} />
           <Island component={BlockList} props={{ boardId: "" }} />
