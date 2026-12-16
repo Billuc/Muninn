@@ -39,9 +39,27 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
 
 4. **Screenshots when the interface changes.** If the fix changes anything
    visible in the UI (new/changed components, pages, layouts, styles):
-   - Capture screenshots of the changed interface (before/after when useful).
-   - Save them in `docs/screenshots/` with descriptive kebab-case names,
-     e.g. `docs/screenshots/board-card-hover-state.png`.
+   - Start the dev server in the background and open the app in the in-app
+     Browser tab, then drive the UI with the browser tools:
+
+     ```bash
+     npm run dev   # serves http://localhost:3000 (override with PORT)
+     ```
+
+     Open `http://localhost:3000` with `desktop.open_tab` / `browser.open`,
+     then use `browser.navigate`, `browser.snapshot`, `browser.click`,
+     `browser.scroll`, and `browser.wait_for` to reach the changed UI.
+     Note: the browser tools cannot capture screenshots themselves.
+   - Capture the screen from the shell (Windows, saves a full-screen PNG):
+
+     ```bash
+     powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$s=[System.Windows.Forms.Screen]::PrimaryScreen; \$b=New-Object System.Drawing.Bitmap \$s.Bounds.Width,\$s.Bounds.Height; \$g=[System.Drawing.Graphics]::FromImage(\$b); \$g.CopyFromScreen(0,0,0,0,\$b.Size); \$b.Save('docs/screenshots/<name>.png',[System.Drawing.Imaging.ImageFormat]::Png); \$g.Dispose(); \$b.Dispose()"
+     ```
+
+     On macOS use `screencapture -x docs/screenshots/<name>.png` instead.
+   - Save screenshots in `docs/screenshots/` with descriptive kebab-case
+     names, e.g. `docs/screenshots/board-card-hover-state.png`. Capture
+     before/after when useful.
    - Commit them together with the code change.
 
 5. **Push and file the PR.**
