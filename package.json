@@ -1,14 +1,18 @@
 {
   "name": "muninn",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "node --import tsx serve.ts",
     "build": "node --import tsx build.ts",
     "start": "node --import tsx serve.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\""
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "dependencies": {
     "@preact/signals": "^2.11.2",
@@ -17,6 +21,8 @@
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }

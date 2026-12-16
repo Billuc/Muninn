@@ -231,10 +231,10 @@ test("an exception matches on the ISO instant, the local date and the local time
 });
 
 test("a range limits expansion without materialising the whole series", () => {
-  const occurrences = expandEvent(
-    event({ recurrence: rule({ frequency: "weekly" }) }),
-    { start: Date.parse("2026-04-01T00:00:00.000Z"), end: Date.parse("2026-05-01T00:00:00.000Z") },
-  );
+  const occurrences = expandEvent(event({ recurrence: rule({ frequency: "weekly" }) }), {
+    start: Date.parse("2026-04-01T00:00:00.000Z"),
+    end: Date.parse("2026-05-01T00:00:00.000Z"),
+  });
 
   assert.deepEqual(occurrences.map(wallClock), [
     "2026-04-06T09:00",
@@ -441,10 +441,7 @@ test("formatRecurrence describes the weekdays", () => {
     formatRecurrence(rule({ frequency: "daily", byWeekday: [6, 7], end: { kind: "never" } })),
     "Every day on Sat, Sun",
   );
-  assert.equal(
-    formatRecurrence(rule({ frequency: "monthly", byWeekday: [1] })),
-    "Every month",
-  );
+  assert.equal(formatRecurrence(rule({ frequency: "monthly", byWeekday: [1] })), "Every month");
 });
 
 test("formatRecurrence describes the rule", () => {

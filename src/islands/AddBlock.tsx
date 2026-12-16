@@ -10,7 +10,7 @@ export default function AddBlock({ boardId }: { boardId: string }) {
     boardId ||
     (typeof window === "undefined"
       ? ""
-      : new URLSearchParams(window.location.search).get("id") ?? "");
+      : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [type, setType] = useState<"note" | "todo" | "media" | "event">("note");
   const revision = sharedSignal("muninn:boardRevision", 0);
 
@@ -54,7 +54,9 @@ export default function AddBlock({ boardId }: { boardId: string }) {
         <option value="media">Media</option>
         <option value="event">Event</option>
       </select>
-      <button class="button" onClick={add}>Add block</button>
+      <button class="button" onClick={add}>
+        Add block
+      </button>
     </div>
   );
 }

@@ -5,17 +5,14 @@ import type { NoteBlock as NoteBlockData } from "../data/models";
 import { updateBlock } from "../data/storage";
 import BlockActions from "./BlockActions";
 
-export default function NoteBlock({
-  boardId,
-  block,
-  first,
-  last,
-}: {
+type NoteBlockProps = {
   boardId: string;
   block: NoteBlockData;
   first: boolean;
   last: boolean;
-}) {
+};
+
+export default function NoteBlock({ boardId, block, first, last }: NoteBlockProps) {
   const [text, setText] = useState(block.text);
   const [editing, setEditing] = useState(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
@@ -38,7 +35,9 @@ export default function NoteBlock({
             onInput={(event) => setText((event.target as HTMLTextAreaElement).value)}
           />
           <div class="row">
-            <button class="button" onClick={save}>Save</button>
+            <button class="button" onClick={save}>
+              Save
+            </button>
             <button
               class="button button-secondary"
               onClick={() => {

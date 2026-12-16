@@ -18,11 +18,17 @@ test("visibleTodos returns every item when completed ones are not hidden", () =>
 });
 
 test("visibleTodos drops only completed items when hiding", () => {
-  assert.deepEqual(visibleTodos(items, true).map((item) => item.id), ["a", "c"]);
+  assert.deepEqual(
+    visibleTodos(items, true).map((item) => item.id),
+    ["a", "c"],
+  );
 });
 
 test("withoutCompleted deletes completed items and leaves the rest intact", () => {
-  assert.deepEqual(withoutCompleted(items).map((item) => item.id), ["a", "c"]);
+  assert.deepEqual(
+    withoutCompleted(items).map((item) => item.id),
+    ["a", "c"],
+  );
   assert.deepEqual(withoutCompleted(items)[0], { id: "a", text: "buy milk", completed: false });
   assert.equal(items.length, 4, "clearing must not mutate the original list");
 });
@@ -39,6 +45,12 @@ test("completedCount counts checked items", () => {
 
 test("todoEmptyText explains an empty block, a fully hidden block and a bare one", () => {
   assert.equal(todoEmptyText([], false), "No to-do items yet.");
-  assert.equal(todoEmptyText(items.filter((item) => item.completed), true), "All items are checked and hidden.");
+  assert.equal(
+    todoEmptyText(
+      items.filter((item) => item.completed),
+      true,
+    ),
+    "All items are checked and hidden.",
+  );
   assert.equal(todoEmptyText(items, false), "No items to show.");
 });

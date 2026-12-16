@@ -1,18 +1,44 @@
-# Vue 3 + TypeScript + Vite
+# Muninn
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Muninn is a personal organization app built with **Preact**, **TypeScript**, and the
+[**noxt**](https://github.com/Billuc/noxt) framework. It is centered around two concepts:
+**boards** (pages about a topic) and **blocks** (typed pieces of content on a board —
+notes, todos, events, media, and more).
 
-## Recommended IDE Setup
+Noxt prerenders pages on the server and ships small "islands" of interactivity to the
+browser, so pages stay lightweight. Shared client-side state uses
+[@preact/signals](https://github.com/preactjs/signals).
 
-- [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+## Commands
 
-## Type Support For `.vue` Imports in TS
+Prerequisites: Node.js + npm (or Bun), then `npm install`.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin) to make the TypeScript language service aware of `.vue` types.
+- `npm run dev` — start the dev server (default port 3000)
+- `npm run build` — prerender pages and bundle islands for production
+- `npm test` — run all tests (Node's built-in test runner)
+- `npm run typecheck` — type-check with `tsc --noEmit`
 
-If the standalone TypeScript plugin doesn't feel fast enough to you, Volar has also implemented a [Take Over Mode](https://github.com/johnsoncodehk/volar/discussions/471#discussioncomment-1361669) that is more performant. You can enable it by the following steps:
+## Project structure
 
-1. Disable the built-in TypeScript Extension
-   1. Run `Extensions: Show Built-in Extensions` from VSCode's command palette
-   2. Find `TypeScript and JavaScript Language Features`, right click and select `Disable (Workspace)`
-2. Reload the VSCode window by running `Developer: Reload Window` from the command palette.
+```
+src/
+  assets/     static assets (images, stylesheets)
+  data/       data layer: models, storage, recurrence, todos
+  islands/    client-side interactive Preact components
+  media/      media handling (object URLs, viewer)
+  pages/      page components (file-based routes)
+tests/        node:test tests, one file per module
+build.ts      production build script
+serve.ts      dev server script
+docs/         feature docs and screenshots
+```
+
+See [AGENTS.md](AGENTS.md) for coding guidelines and conventions.
+
+## Recommended IDE setup
+
+- [VS Code](https://code.visualstudio.com/) with the
+  [Preact DevTools](https://preactjs.com/guide/v10/debugging/) browser extension for
+  debugging islands.
+- Type checking works out of the box with `npm run typecheck`. The JSX factory is
+  `h`/`Fragment` from Preact (configured in `tsconfig.json`).
