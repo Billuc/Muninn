@@ -50,12 +50,16 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
      screenshot:
 
      ```bash
-     msedge --headless=new --disable-gpu \
+     "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
+       --headless=new --disable-gpu \
        --screenshot=docs/screenshots/<name>.png \
        --window-size=1440,900 \
        --virtual-time-budget=5000 \
        "http://localhost:3000/<route>"
      ```
+
+     (`msedge` is not on the Git Bash PATH; use the full install path above,
+     or plain `msedge` from PowerShell/cmd where it is on PATH.)
 
      `--virtual-time-budget=5000` lets client-side rendering settle before
      the shot is taken. Use the in-app Browser tab (`desktop.open_tab` /
