@@ -1,7 +1,7 @@
 import { h } from "preact";
 import { Island } from "noxt";
-import BoardList from "../islands/BoardList";
-import CreateBoard from "../islands/CreateBoard";
+import UpcomingEvents from "../islands/UpcomingEvents";
+import FavoriteBoards from "../islands/FavoriteBoards";
 import { useUtilsContext } from "noxt/runtime";
 
 export default function HomePage() {
@@ -20,12 +20,17 @@ export default function HomePage() {
       </head>
       <body>
         <main class="container">
+          <nav>
+            <a href={page("/boards")}>Boards</a>
+            <a href={page("/calendar")}>Calendar</a>
+          </nav>
           <header class="page-header">
             <h1>Muninn</h1>
-            <a href={page("/calendar")}>Calendar</a>
           </header>
-          <Island component={CreateBoard} props={{}} />
-          <Island component={BoardList} props={{}} />
+          <div class="dashboard">
+            <Island component={UpcomingEvents} props={{}} />
+            <Island component={FavoriteBoards} props={{}} />
+          </div>
         </main>
       </body>
     </html>

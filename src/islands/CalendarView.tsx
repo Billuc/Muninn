@@ -174,7 +174,7 @@ export default function CalendarView() {
         narrow the view. Add and edit events as blocks on a board.
       </p>
       <p>
-        <a href={page("/")}>All boards</a>
+        <a href={page("/boards")}>All boards</a>
       </p>
     </section>
   );

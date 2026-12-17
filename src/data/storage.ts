@@ -1,6 +1,8 @@
 import { openMuninnDB } from "./schema";
+import { expandEvent } from "./recurrence";
 
 import type { Block, Board, MediaRecord } from "./models";
+import type { Occurrence } from "./recurrence";
 
 export function createId(): string {
   return crypto.randomUUID();
@@ -112,4 +114,45 @@ export async function getMedia(id: string): Promise<MediaRecord | undefined> {
 
 export async function deleteMedia(id: string): Promise<void> {
   await (await mediaTable()).delete(id);
+}
+
+/** An occurrence enriched with the board it belongs to, for dashboard widgets. */
+export interface UpcomingEvent extends Occurrence {
+  boardId: string;
+  boardTitle: string;
+}
+
+/**
+ * The next `limit` event occurrences across the given boards, starting within
+ * the next `windowDays` days from `now`, soonest first. Recurrences are
+ * expanded on read via `expandEvent`, so a recurring event contributes each of
+ * its upcoming occurrences rather than just its first date.
+ */
+export function collectUpcomingEvents(
+  boards: Board[],
+  limit: number,
+  windowDays: number,
+  now: number,
+): UpcomingEvent[] {
+  const range = { start: now, end: now + windowDays * 86_400_000 };
+  const events: UpcomingEvent[] = [];
+  for (const board of boards) {
+    for (const block of board.blocks) {
+      if (block.type !== "event") continue;
+      for (const occurrence of expandEvent(block, range)) {
+        events.push({ ...occurrence, boardId: board.id, boardTitle: board.title });
+      }
+    }
+  }
+  events.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  return events.slice(0, limit);
+}
+
+/** The next upcoming events across all stored boards; see `collectUpcomingEvents`. */
+export async function getUpcomingEvents(
+  limit: number,
+  windowDays: number,
+  now: number = Date.now(),
+): Promise<UpcomingEvent[]> {
+  return collectUpcomingEvents(await getBoards(), limit, windowDays, now);
 }
