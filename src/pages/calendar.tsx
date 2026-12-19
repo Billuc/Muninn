@@ -21,6 +21,7 @@ export default function CalendarPage() {
         <main class="container">
           <nav>
             <a href={page("/")}>Muninn</a>
+            <a href={page("/boards")}>Boards</a>
           </nav>
           <Island component={CalendarView} props={{}} />
         </main>
