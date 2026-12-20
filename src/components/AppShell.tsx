@@ -20,6 +20,7 @@ export type AppShellProps = {
   currentPath: string;
   children: preact.ComponentChildren;
   headerActions?: preact.ComponentChildren;
+  hideHeader?: boolean;
 };
 
 function isActive(item: NavItem, currentPath: string): boolean {
@@ -27,18 +28,24 @@ function isActive(item: NavItem, currentPath: string): boolean {
   return currentPath.startsWith(item.match);
 }
 
-export default function AppShell({ title, currentPath, children, headerActions }: AppShellProps) {
+export default function AppShell({
+  title,
+  currentPath,
+  children,
+  headerActions,
+  hideHeader = false,
+}: AppShellProps) {
   const { asset, page } = useUtilsContext();
 
   return (
-    <html data-theme="ember">
+    <html data-theme="dusk">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
         <link
           rel="icon"
-          href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23c2541d%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22white%22/></svg>"
+          href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e08a3c%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%231a1714%22/></svg>"
         />
         <link rel="stylesheet" href={asset("/assets/style.css")} />
         <script
@@ -46,7 +53,7 @@ export default function AppShell({ title, currentPath, children, headerActions }
             __html: `
               (function() {
                 var params = new URLSearchParams(location.search);
-                var theme = params.get('theme') || localStorage.getItem('muninn-theme') || 'ember';
+                var theme = params.get('theme') || localStorage.getItem('muninn-theme') || 'dusk';
                 document.documentElement.setAttribute('data-theme', theme);
               })();
             `,
@@ -133,10 +140,12 @@ export default function AppShell({ title, currentPath, children, headerActions }
 
           <div class="app-main">
             <main class="app-content">
-              <header class="page-header">
-                <h1>{title}</h1>
-                {headerActions ? <div class="page-header-actions">{headerActions}</div> : null}
-              </header>
+              {hideHeader ? null : (
+                <header class="page-header">
+                  <h1>{title}</h1>
+                  {headerActions ? <div class="page-header-actions">{headerActions}</div> : null}
+                </header>
+              )}
               {children}
             </main>
           </div>
