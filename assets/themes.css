@@ -25,6 +25,13 @@
   --color-star: #d97706;
   --color-star-soft: #fef3e2;
   --shadow-color: 43 33 24;
+  --color-token-keyword: #c2541d;
+  --color-token-string: #2d7d46;
+  --color-token-comment: #8a7a6a;
+  --color-token-number: #b45309;
+  --color-token-function: #1d4ed8;
+  --color-token-operator: #b3372e;
+  --color-token-punctuation: #6b5d4f;
 }
 
 /* ---- Theme: Tide ---- */
@@ -49,6 +56,13 @@
   --color-star: #b8860b;
   --color-star-soft: #fdf6e3;
   --shadow-color: 28 43 51;
+  --color-token-keyword: #0e7c86;
+  --color-token-string: #2d7d46;
+  --color-token-comment: #6b7f8a;
+  --color-token-number: #b45309;
+  --color-token-function: #1d4ed8;
+  --color-token-operator: #c0392b;
+  --color-token-punctuation: #4a5f6a;
 }
 
 /* ---- Theme: Dusk ---- */
@@ -73,4 +87,11 @@
   --color-star: #e0a83c;
   --color-star-soft: #3a2f1e;
   --shadow-color: 0 0 0;
+  --color-token-keyword: #e08a3c;
+  --color-token-string: #7ec699;
+  --color-token-comment: #9a8f7d;
+  --color-token-number: #e0a83c;
+  --color-token-function: #82aaff;
+  --color-token-operator: #e06c5e;
+  --color-token-punctuation: #b8ab98;
 }
