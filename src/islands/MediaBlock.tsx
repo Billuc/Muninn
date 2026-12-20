@@ -7,6 +7,7 @@ import { useObjectUrls } from "../media/objectUrls";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
 import MediaViewer from "./MediaViewer";
+import IconButton from "../components/ui/IconButton";
 
 function imageFilesOf(input: HTMLInputElement): File[] {
   return Array.from(input.files ?? []).filter((file) => file.type.startsWith("image/"));
@@ -44,8 +45,6 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
     };
   }, [block.mediaIds.join(",")]);
 
-  // The viewer closes on Esc, on its close button, and when its last image is
-  // deleted; in every case focus goes back to the thumbnail that opened it.
   useEffect(() => {
     if (viewerIndex !== null) return;
     openerRef.current?.focus();
@@ -105,14 +104,14 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
             </button>
             <figcaption>
               <span>{record.name}</span>
-              <button
-                class="icon-button icon-button-danger"
-                type="button"
-                aria-label={`Delete ${record.name}`}
+              <IconButton
+                label={`Delete ${record.name}`}
+                size="sm"
+                danger
                 onClick={() => remove(record.id)}
               >
                 ×
-              </button>
+              </IconButton>
             </figcaption>
           </figure>
         ))}

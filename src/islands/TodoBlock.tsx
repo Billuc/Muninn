@@ -5,6 +5,9 @@ import type { TodoBlock as TodoBlockData, TodoItem } from "../data/models";
 import { createId, updateBlock } from "../data/storage";
 import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../data/todos";
 import BlockActions from "./BlockActions";
+import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
+import Input from "../components/ui/Input";
 
 type TodoBlockProps = {
   boardId: string;
@@ -54,39 +57,44 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
       <form class="row" onSubmit={addItem}>
-        <input
-          class="input"
-          aria-label="To-do item"
+        <Input
+          ariaLabel="To-do item"
           placeholder="New to-do"
           value={text}
           onInput={(event) => setText((event.target as HTMLInputElement).value)}
         />
-        <button class="button" type="submit">
+        <Button type="submit" variant="primary" size="sm">
           Add
-        </button>
+        </Button>
       </form>
       <div class="todo-controls">
         <label class="todo-toggle">
-          <input type="checkbox" checked={hideCompleted} onChange={toggleHideCompleted} />
+          <input
+            type="checkbox"
+            class="checkbox"
+            checked={hideCompleted}
+            onChange={toggleHideCompleted}
+          />
           Hide checked
         </label>
-        <button
-          class="button button-secondary button-danger"
-          type="button"
+        <Button
+          variant="danger"
+          size="sm"
           disabled={completedCount(items) === 0}
           onClick={clearCompleted}
         >
           Clear checked
-        </button>
+        </Button>
       </div>
       {shown.length === 0 ? (
         <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
       ) : (
         <ul class="todo-list">
           {shown.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} class={item.completed ? "todo-item-done" : ""}>
               <input
                 type="checkbox"
+                class="checkbox"
                 checked={item.completed}
                 onChange={() =>
                   persist({
@@ -96,9 +104,9 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
                   })
                 }
               />
-              <input
-                class="input todo-text"
+              <Input
                 value={item.text}
+                class="todo-text"
                 onInput={(event) =>
                   persist({
                     items: items.map((entry) =>
@@ -109,13 +117,14 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
                   })
                 }
               />
-              <button
-                class="icon-button icon-button-danger"
-                aria-label="Remove to-do"
+              <IconButton
+                label="Remove to-do"
+                size="sm"
+                danger
                 onClick={() => persist({ items: items.filter((entry) => entry.id !== item.id) })}
               >
                 ×
-              </button>
+              </IconButton>
             </li>
           ))}
         </ul>

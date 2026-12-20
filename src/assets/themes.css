@@ -1,0 +1,76 @@
+/* Theme propositions. Apply via data-theme on <html>.
+   Each theme defines: background, surface, surface-hover, text, text-muted,
+   primary, primary-hover, primary-text, danger, border, accent (for highlights). */
+
+/* ---- Theme: Ember (default) ---- */
+/* Warm paper notebook feel: cream background, ink text, burnt orange accent. */
+:root,
+[data-theme="ember"] {
+  color-scheme: light;
+  --color-bg: #faf6f0;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f5efe6;
+  --color-surface-active: #ede4d3;
+  --color-text: #2b2118;
+  --color-text-muted: #8a7a6a;
+  --color-primary: #c2541d;
+  --color-primary-hover: #a84316;
+  --color-primary-soft: #fbeee4;
+  --color-primary-text: #ffffff;
+  --color-danger: #b3372e;
+  --color-danger-soft: #fbeae8;
+  --color-border: #e5dccf;
+  --color-border-strong: #d4c7b5;
+  --color-accent: #c2541d;
+  --color-star: #d97706;
+  --color-star-soft: #fef3e2;
+  --shadow-color: 43 33 24;
+}
+
+/* ---- Theme: Tide ---- */
+/* Cool, calm focus: off-white background, deep slate text, teal accent. */
+[data-theme="tide"] {
+  color-scheme: light;
+  --color-bg: #f4f7f8;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eaf0f2;
+  --color-surface-active: #dde8eb;
+  --color-text: #1c2b33;
+  --color-text-muted: #6b7f8a;
+  --color-primary: #0e7c86;
+  --color-primary-hover: #0a626a;
+  --color-primary-soft: #e0f0f1;
+  --color-primary-text: #ffffff;
+  --color-danger: #c0392b;
+  --color-danger-soft: #fbeae8;
+  --color-border: #d8e2e6;
+  --color-border-strong: #bcccd3;
+  --color-accent: #0e7c86;
+  --color-star: #b8860b;
+  --color-star-soft: #fdf6e3;
+  --shadow-color: 28 43 51;
+}
+
+/* ---- Theme: Dusk ---- */
+/* Dark, easy on the eyes for evening use: deep charcoal, warm amber accent. */
+[data-theme="dusk"] {
+  color-scheme: dark;
+  --color-bg: #1a1714;
+  --color-surface: #252019;
+  --color-surface-hover: #2e2820;
+  --color-surface-active: #3a3228;
+  --color-text: #ede6da;
+  --color-text-muted: #9a8f7d;
+  --color-primary: #e08a3c;
+  --color-primary-hover: #ec9e55;
+  --color-primary-soft: #3a2d1e;
+  --color-primary-text: #1a1714;
+  --color-danger: #e06c5e;
+  --color-danger-soft: #3a2320;
+  --color-border: #3a3228;
+  --color-border-strong: #4d4336;
+  --color-accent: #e08a3c;
+  --color-star: #e0a83c;
+  --color-star-soft: #3a2f1e;
+  --shadow-color: 0 0 0;
+}

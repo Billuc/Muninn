@@ -3,6 +3,8 @@ import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { deleteBoard, getBoards, setFavorite, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
+import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
@@ -23,27 +25,32 @@ export default function BoardList() {
     revision.value += 1;
   }
 
+  if (boards.length === 0) {
+    return <p class="empty-state">No boards yet. Create one above to get started.</p>;
+  }
+
   return (
-    <div class="board-grid">
-      {boards.length === 0 ? <p>No boards yet.</p> : null}
+    <div class="board-grid" style={{ marginTop: "var(--space-5)" }}>
       {boards.map((board) => (
         <article class="card board-card" key={board.id}>
-          <a href={page("/board", { id: board.id })}>
-            <h2>{board.title}</h2>
-            <small>{board.blocks.length} block(s)</small>
+          <a href={page("/board", { id: board.id })} class="board-card-link">
+            <h2 class="board-card-title">{board.title}</h2>
+            <span class="board-card-meta">
+              {board.blocks.length} block{board.blocks.length === 1 ? "" : "s"}
+            </span>
           </a>
           <div class="board-card-actions">
-            <button
-              class={`icon-button star-button${board.favorite ? " is-favorite" : ""}`}
-              aria-label={board.favorite ? "Unfavorite" : "Favorite"}
-              aria-pressed={board.favorite}
+            <IconButton
+              label={board.favorite ? "Unfavorite" : "Favorite"}
+              active={board.favorite}
               onClick={() => toggleFavorite(board)}
+              class="star-button"
             >
               {board.favorite ? "★" : "☆"}
-            </button>
-            <button class="button button-danger" onClick={() => remove(board.id)}>
+            </IconButton>
+            <Button variant="danger" size="sm" onClick={() => remove(board.id)}>
               Delete
-            </button>
+            </Button>
           </div>
         </article>
       ))}

@@ -4,6 +4,7 @@ import { sharedSignal } from "noxt/runtime";
 import type { NoteBlock as NoteBlockData } from "../data/models";
 import { updateBlock } from "../data/storage";
 import BlockActions from "./BlockActions";
+import Button from "../components/ui/Button";
 
 type NoteBlockProps = {
   boardId: string;
@@ -29,38 +30,40 @@ export default function NoteBlock({ boardId, block, first, last }: NoteBlockProp
       {editing ? (
         <div>
           <textarea
-            class="input textarea"
+            class="input"
             aria-label="Note text"
             value={text}
             onInput={(event) => setText((event.target as HTMLTextAreaElement).value)}
           />
-          <div class="row">
-            <button class="button" onClick={save}>
+          <div class="row" style={{ marginTop: "var(--space-3)" }}>
+            <Button variant="primary" size="sm" onClick={save}>
               Save
-            </button>
-            <button
-              class="button button-secondary"
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setText(block.text);
                 setEditing(false);
               }}
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
         <div>
           <p class="note-text">{block.text || "Empty note"}</p>
-          <button
-            class="button button-secondary"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => {
               setText(block.text);
               setEditing(true);
             }}
           >
             Edit
-          </button>
+          </Button>
         </div>
       )}
     </article>

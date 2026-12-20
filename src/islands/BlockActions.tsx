@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { sharedSignal } from "noxt/runtime";
 import { deleteBlock, moveBlock } from "../data/storage";
+import IconButton from "../components/ui/IconButton";
 
 type BlockActionsProps = {
   boardId: string;
@@ -24,25 +25,15 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
 
   return (
     <div class="block-actions">
-      <button
-        class="icon-button"
-        disabled={first}
-        aria-label="Move block up"
-        onClick={() => move(-1)}
-      >
+      <IconButton label="Move block up" size="sm" disabled={first} onClick={() => move(-1)}>
         ↑
-      </button>
-      <button
-        class="icon-button"
-        disabled={last}
-        aria-label="Move block down"
-        onClick={() => move(1)}
-      >
+      </IconButton>
+      <IconButton label="Move block down" size="sm" disabled={last} onClick={() => move(1)}>
         ↓
-      </button>
-      <button class="icon-button icon-button-danger" aria-label="Delete block" onClick={remove}>
+      </IconButton>
+      <IconButton label="Delete block" size="sm" danger onClick={remove}>
         ×
-      </button>
+      </IconButton>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { sharedSignal } from "noxt/runtime";
 import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
 import { expandEvent, type Occurrence } from "../data/recurrence";
@@ -15,12 +15,13 @@ import {
   shiftMonth,
   weekGrid,
 } from "../data/calendar";
+import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
 
 type ViewMode = "month" | "week";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-/** How far before the grid an occurrence may start and still reach into it. */
 const LOOKBACK_MS = 31 * 86_400_000;
 
 function formatMonthLabel(year: number, month: number): string {
@@ -48,7 +49,6 @@ export default function CalendarView() {
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
   const revision = sharedSignal("muninn:boardsRevision", 0);
-  const { page } = useUtilsContext();
 
   useEffect(() => {
     getBoards().then(setBoards);
@@ -58,7 +58,6 @@ export default function CalendarView() {
   const grid = view === "month" ? monthGrid(anchorParts.year, anchorParts.month) : weekGrid(anchor);
   const first = grid[0].key;
   const last = grid[grid.length - 1].key;
-  // Multi-day events that started before the grid still reach into it.
   const range = {
     start: dayStart(first) - LOOKBACK_MS,
     end: dayStart(shiftDayKey(last, 1)),
@@ -94,19 +93,20 @@ export default function CalendarView() {
 
   return (
     <section class="calendar">
-      <div class="row calendar-toolbar">
-        <button class="icon-button" aria-label="Previous" onClick={() => move(-1)}>
+      <div class="row row-wrap calendar-toolbar">
+        <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
           ‹
-        </button>
+        </IconButton>
         <h2 class="calendar-label">{label}</h2>
-        <button class="icon-button" aria-label="Next" onClick={() => move(1)}>
+        <IconButton label="Next" size="sm" onClick={() => move(1)}>
           ›
-        </button>
-        <button class="button button-secondary" onClick={() => setAnchor(localDayKey(new Date()))}>
+        </IconButton>
+        <Button variant="secondary" size="sm" onClick={() => setAnchor(localDayKey(new Date()))}>
           Today
-        </button>
+        </Button>
         <select
           class="input"
+          style={{ width: "auto" }}
           aria-label="View"
           value={view}
           onChange={(event) => setView((event.target as HTMLSelectElement).value as ViewMode)}
@@ -116,6 +116,7 @@ export default function CalendarView() {
         </select>
         <select
           class="input"
+          style={{ width: "auto" }}
           aria-label="Board"
           value={boardId}
           onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
@@ -172,9 +173,6 @@ export default function CalendarView() {
       <p class="calendar-hint">
         Events from every board are shown, each labelled with its board; use the board picker to
         narrow the view. Add and edit events as blocks on a board.
-      </p>
-      <p>
-        <a href={page("/boards")}>All boards</a>
       </p>
     </section>
   );

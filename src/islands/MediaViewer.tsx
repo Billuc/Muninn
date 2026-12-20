@@ -1,5 +1,7 @@
 import { Fragment, h } from "preact";
 import { useEffect, useRef } from "preact/hooks";
+import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
 
 export interface MediaViewerImage {
   id: string;
@@ -7,13 +9,6 @@ export interface MediaViewerImage {
   url: string;
 }
 
-/**
- * Full-size media viewer. It renders a native modal <dialog>, which provides
- * the focus trap, Esc handling and backdrop; navigation is clamped at the ends
- * (prev is disabled on the first image, next on the last). Image URLs are
- * owned by the caller so the viewer never creates or revokes object URLs of
- * its own.
- */
 type MediaViewerProps = {
   images: MediaViewerImage[];
   index: number;
@@ -32,9 +27,6 @@ export default function MediaViewer({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const current = images[index];
 
-  // showModal() is client-only and has no declarative equivalent, so the
-  // dialog is opened from an effect. Closing it before it leaves the DOM lets
-  // the browser restore focus to the thumbnail that opened it.
   useEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();
@@ -56,23 +48,18 @@ export default function MediaViewer({
       onKeyDown={handleKeyDown}
     >
       {current && (
-        <>
+        <Fragment>
           <div class="media-viewer-bar">
             <span class="media-viewer-name">{current.name}</span>
-            <a class="button button-secondary" href={current.url} download={current.name}>
+            <a class="button button-secondary button-sm" href={current.url} download={current.name}>
               Download
             </a>
-            <button class="button button-danger" type="button" onClick={() => onDelete(current.id)}>
+            <Button variant="danger" size="sm" onClick={() => onDelete(current.id)}>
               Delete
-            </button>
-            <button
-              class="icon-button"
-              type="button"
-              aria-label="Close viewer"
-              onClick={() => dialogRef.current?.close()}
-            >
+            </Button>
+            <IconButton label="Close viewer" size="sm" onClick={() => dialogRef.current?.close()}>
               ×
-            </button>
+            </IconButton>
           </div>
           <div class="media-viewer-stage">
             <button
@@ -95,7 +82,7 @@ export default function MediaViewer({
               ›
             </button>
           </div>
-        </>
+        </Fragment>
       )}
     </dialog>
   );
