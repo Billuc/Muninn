@@ -207,6 +207,7 @@
 .block-card {
   position: relative;
   padding: var(--space-4);
+  min-width: 0;
 }
 
 .block-actions {
