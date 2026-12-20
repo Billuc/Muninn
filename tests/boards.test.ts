@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { sortBoards } from "../src/data/storage";
+import { boardDeletionMessage, sortBoards } from "../src/data/storage";
 
 import type { Board } from "../src/data/models";
 
@@ -50,4 +50,60 @@ test("sortBoards leaves the input array untouched", () => {
     boards.map((item) => item.id),
     ["a", "b"],
   );
+});
+
+test("boardDeletionMessage names the board and warns it cannot be undone", () => {
+  assert.equal(
+    boardDeletionMessage(board("trip", 100)),
+    'Delete board "trip"? This cannot be undone.',
+  );
+});
+
+test("boardDeletionMessage does not mention media when the board has none", () => {
+  const withBlocks = {
+    ...board("notes", 100),
+    blocks: [
+      { id: "b1", type: "note" as const, text: "hello" },
+      { id: "b2", type: "todo" as const, items: [] },
+    ],
+  };
+
+  assert.equal(boardDeletionMessage(withBlocks), 'Delete board "notes"? This cannot be undone.');
+});
+
+test("boardDeletionMessage mentions a single media file", () => {
+  const withMedia = {
+    ...board("trip", 100),
+    blocks: [{ id: "b1", type: "media" as const, mediaIds: ["m1"] }],
+  };
+
+  assert.equal(
+    boardDeletionMessage(withMedia),
+    'Delete board "trip" and its media file? This cannot be undone.',
+  );
+});
+
+test("boardDeletionMessage counts media files across several media blocks", () => {
+  const withMedia = {
+    ...board("trip", 100),
+    blocks: [
+      { id: "b1", type: "media" as const, mediaIds: ["m1", "m2"] },
+      { id: "b2", type: "note" as const, text: "hello" },
+      { id: "b3", type: "media" as const, mediaIds: ["m3"] },
+    ],
+  };
+
+  assert.equal(
+    boardDeletionMessage(withMedia),
+    'Delete board "trip" and its 3 media files? This cannot be undone.',
+  );
+});
+
+test("boardDeletionMessage ignores empty media blocks", () => {
+  const withEmptyMedia = {
+    ...board("trip", 100),
+    blocks: [{ id: "b1", type: "media" as const, mediaIds: [] }],
+  };
+
+  assert.equal(boardDeletionMessage(withEmptyMedia), 'Delete board "trip"? This cannot be undone.');
 });
