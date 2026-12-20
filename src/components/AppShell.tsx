@@ -52,6 +52,63 @@ export default function AppShell({ title, currentPath, children, headerActions }
             `,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var params = new URLSearchParams(location.search);
+                if (params.get('seed') !== 'demo') return;
+                var req = indexedDB.open('muninn', 3);
+                req.onupgradeneeded = function(e) {
+                  var db = e.target.result;
+                  if (!db.objectStoreNames.contains('boards')) {
+                    db.createObjectStore('boards', { keyPath: 'id' });
+                  }
+                  if (!db.objectStoreNames.contains('media')) {
+                    db.createObjectStore('media', { keyPath: 'id' });
+                  }
+                };
+                req.onsuccess = function(e) {
+                  var db = e.target.result;
+                  var tx = db.transaction('boards', 'readwrite');
+                  var store = tx.objectStore('boards');
+                  var check = store.getAll();
+                  check.onsuccess = function() {
+                    if (check.result.length > 0) {
+                      location.href = '/board?id=' + check.result[0].id;
+                      return;
+                    }
+                    var now = Date.now();
+                    var board = {
+                      id: 'demo-board-1',
+                      title: 'Trip to Paris',
+                      favorite: true,
+                      createdAt: now,
+                      updatedAt: now,
+                      blocks: [
+                        { id: 'b1', type: 'note', text: 'Flight AF1234 departs at 08:30 from CDG Terminal 2E. Remember to check in online 24h before.' },
+                        { id: 'b2', type: 'todo', items: [
+                          { id: 't1', text: 'Book hotel near Eiffel Tower', completed: true },
+                          { id: 't2', text: 'Reserve Louvre museum tickets', completed: true },
+                          { id: 't3', text: 'Make dinner reservation for Friday', completed: false },
+                          { id: 't4', text: 'Buy metro card on arrival', completed: false },
+                          { id: 't5', text: 'Pack power adapter for EU outlets', completed: false }
+                        ]},
+                        { id: 'b3', type: 'event', title: 'Flight to Paris', startsAt: new Date(now + 86400000).toISOString(), timeZone: 'Europe/Paris', durationMinutes: 120, recurrence: null },
+                        { id: 'b4', type: 'event', title: 'Eiffel Tower visit', startsAt: new Date(now + 2*86400000).toISOString(), timeZone: 'Europe/Paris', durationMinutes: 90, recurrence: null },
+                        { id: 'b5', type: 'note', text: 'Restaurant recommendations:\\n- Le Petit Bistrot (French onion soup)\\n- Cafe de Flore (hot chocolate)\\n- Maison Kayser (croissants)' }
+                      ]
+                    };
+                    store.put(board);
+                    tx.oncomplete = function() {
+                      location.href = '/board?id=demo-board-1';
+                    };
+                  };
+                };
+              })();
+            `,
+          }}
+        />
       </head>
       <body>
         <div class="app-shell">
