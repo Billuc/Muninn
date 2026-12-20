@@ -20,6 +20,7 @@ import {
 } from "../data/recurrence";
 import BlockActions from "./BlockActions";
 import EventEditor from "../components/EventEditor";
+import Button from "../components/ui/Button";
 
 type Frequency = "none" | RecurrenceFrequency;
 type EndKind = RecurrenceEnd["kind"];
@@ -154,9 +155,9 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
           </p>
           <p class="event-recurrence">{formatRecurrence(block.recurrence)}</p>
         </div>
-        <button class="button button-secondary" onClick={() => setEditing(true)}>
+        <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
           Edit
-        </button>
+        </Button>
       </article>
     );
   }
@@ -184,12 +185,12 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
         onUpdate={update}
       />
       <div class="row">
-        <button class="button" disabled={!timeZoneValid} onClick={save}>
+        <Button variant="primary" size="sm" disabled={!timeZoneValid} onClick={save}>
           Save
-        </button>
-        <button class="button button-secondary" onClick={cancel}>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={cancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </article>
   );

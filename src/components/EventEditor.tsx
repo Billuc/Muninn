@@ -2,6 +2,8 @@ import { h } from "preact";
 import type { Occurrence } from "../data/recurrence";
 import { formatZoneDateTime, supportedTimeZones } from "../data/recurrence";
 import type { Draft } from "../islands/EventBlock";
+import Field from "./ui/Field";
+import Input from "./ui/Input";
 
 type EventEditorProps = {
   draft: Draft;
@@ -28,37 +30,29 @@ export default function EventEditor({
 }: EventEditorProps) {
   return (
     <div class="event-editor">
-      <label class="field">
-        <span>Title</span>
-        <input
-          class="input"
+      <Field label="Title">
+        <Input
           value={draft.title}
           onInput={(event) => onUpdate({ title: (event.target as HTMLInputElement).value })}
         />
-      </label>
-      <div class="row">
-        <label class="field">
-          <span>Date</span>
-          <input
-            class="input"
+      </Field>
+      <div class="row row-wrap">
+        <Field label="Date">
+          <Input
             type="date"
             value={draft.date}
             onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
           />
-        </label>
-        <label class="field">
-          <span>Time</span>
-          <input
-            class="input"
+        </Field>
+        <Field label="Time">
+          <Input
             type="time"
             value={draft.time}
             onInput={(event) => onUpdate({ time: (event.target as HTMLInputElement).value })}
           />
-        </label>
-        <label class="field">
-          <span>Duration (minutes)</span>
-          <input
-            class="input"
+        </Field>
+        <Field label="Duration (min)">
+          <Input
             type="number"
             min="0"
             step="5"
@@ -67,28 +61,27 @@ export default function EventEditor({
               onUpdate({ durationMinutes: (event.target as HTMLInputElement).value })
             }
           />
-        </label>
+        </Field>
       </div>
-      <label class="field">
-        <span>Time zone</span>
-        <input
-          class="input"
+      <Field
+        label="Time zone"
+        error={timeZoneValid ? undefined : "Unknown time zone. Pick one from the list."}
+      >
+        <Input
           list="muninn-time-zones"
-          aria-invalid={!timeZoneValid}
+          invalid={!timeZoneValid}
           value={draft.timeZone}
           onInput={(event) => onUpdate({ timeZone: (event.target as HTMLInputElement).value })}
         />
-      </label>
-      {timeZoneValid ? null : <p class="field-error">Unknown time zone. Pick one from the list.</p>}
+      </Field>
       <datalist id="muninn-time-zones">
         {supportedTimeZones().map((zone) => (
           <option key={zone} value={zone} />
         ))}
       </datalist>
 
-      <div class="row">
-        <label class="field">
-          <span>Repeats</span>
+      <div class="row row-wrap">
+        <Field label="Repeats">
           <select
             class="input"
             value={draft.frequency}
@@ -104,22 +97,19 @@ export default function EventEditor({
             <option value="monthly">Monthly</option>
             <option value="yearly">Yearly</option>
           </select>
-        </label>
+        </Field>
         {draft.frequency === "none" ? null : (
-          <label class="field">
-            <span>Every N</span>
-            <input
-              class="input"
+          <Field label="Every N">
+            <Input
               type="number"
               min="1"
               value={draft.interval}
               onInput={(event) => onUpdate({ interval: (event.target as HTMLInputElement).value })}
             />
-          </label>
+          </Field>
         )}
         {draft.frequency === "none" ? null : (
-          <label class="field">
-            <span>Ends</span>
+          <Field label="Ends">
             <select
               class="input"
               value={draft.endKind}
@@ -131,30 +121,26 @@ export default function EventEditor({
               <option value="until">On a date</option>
               <option value="count">After N occurrences</option>
             </select>
-          </label>
+          </Field>
         )}
         {draft.frequency !== "none" && draft.endKind === "until" ? (
-          <label class="field">
-            <span>Until</span>
-            <input
-              class="input"
+          <Field label="Until">
+            <Input
               type="date"
               value={draft.until}
               onInput={(event) => onUpdate({ until: (event.target as HTMLInputElement).value })}
             />
-          </label>
+          </Field>
         ) : null}
         {draft.frequency !== "none" && draft.endKind === "count" ? (
-          <label class="field">
-            <span>Occurrences</span>
-            <input
-              class="input"
+          <Field label="Occurrences">
+            <Input
               type="number"
               min="1"
               value={draft.count}
               onInput={(event) => onUpdate({ count: (event.target as HTMLInputElement).value })}
             />
-          </label>
+          </Field>
         ) : null}
       </div>
 

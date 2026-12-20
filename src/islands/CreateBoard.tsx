@@ -2,6 +2,8 @@ import { h } from "preact";
 import { useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import { createId, saveBoard } from "../data/storage";
+import Button from "../components/ui/Button";
+import Input from "../components/ui/Input";
 
 export default function CreateBoard() {
   const [title, setTitle] = useState("");
@@ -26,16 +28,15 @@ export default function CreateBoard() {
 
   return (
     <form class="row" onSubmit={submit}>
-      <input
-        class="input"
-        aria-label="Board title"
-        placeholder="New board"
+      <Input
+        ariaLabel="Board title"
+        placeholder="New board name"
         value={title}
         onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
       />
-      <button class="button" type="submit">
+      <Button type="submit" variant="primary">
         Create board
-      </button>
+      </Button>
     </form>
   );
 }

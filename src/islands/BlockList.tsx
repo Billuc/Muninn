@@ -22,8 +22,13 @@ export default function BlockList({ boardId }: { boardId: string }) {
     getBoard(resolvedBoardId).then(setBoard);
   }, [resolvedBoardId, revision.value]);
 
-  if (!resolvedBoardId) return <p>No board selected. Choose a board from the board list.</p>;
-  if (!board) return <p>Loading blocks...</p>;
+  if (!resolvedBoardId)
+    return <p class="empty-state">No board selected. Choose a board from the board list.</p>;
+  if (!board) return <p class="empty-state">Loading blocks...</p>;
+
+  if (board.blocks.length === 0) {
+    return <p class="empty-state">No blocks yet. Add one above to get started.</p>;
+  }
 
   return (
     <div class="block-list">

@@ -1,6 +1,8 @@
 ---
 name: tackle-issue
-description: Load this skill when the user wants to work on a GitHub issue end to end — fetch the issue by number, implement a fix on a new branch, and file a pull request (with screenshots in a PR comment when the interface changes).
+description: Load this skill when the user wants to work on a GitHub issue end to
+  end — fetch the issue by number, implement a fix on a new branch, and file a pull
+  request (with screenshots embedded in the PR body when the interface changes).
 ---
 
 # Tackle Issue
@@ -39,37 +41,52 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
 
 4. **Screenshots when the interface changes.** If the fix changes anything
    visible in the UI (new/changed components, pages, layouts, styles):
-   - Start the dev server in the background (the browser tools cannot
-     capture screenshots, so use a headless browser instead):
+
+   - Start the dev server in the background:
 
      ```bash
      npm run dev   # serves http://localhost:3000 (override with PORT)
      ```
 
-   - Capture each changed view with headless Edge, one command per
-     screenshot:
+   - Capture screenshots with `agent-browser` (install once with
+     `npm i -g agent-browser && agent-browser install`). It drives a real
+     browser over CDP and does not conflict with running browser instances.
+     Get a session name first, then pass `--session <name>` on every command:
 
      ```bash
-     "/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" \
-       --headless=new --disable-gpu \
-       --screenshot=docs/screenshots/<name>.png \
-       --window-size=1440,900 \
-       --virtual-time-budget=5000 \
-       "http://localhost:3000/<route>"
+     agent-browser session id --scope worktree --prefix <issue-number>
+     agent-browser open "http://localhost:3000/<route>" --session <name>
+     agent-browser set viewport 1440 900 --session <name>   # desktop
+     agent-browser set viewport 390 844 --session <name>    # mobile
+     agent-browser screenshot docs/screenshots/<name>.png --session <name>
+     agent-browser close --session <name>                    # when done
      ```
 
-     (`msedge` is not on the Git Bash PATH; use the full install path above,
-     or plain `msedge` from PowerShell/cmd where it is on PATH.)
+     The browser stays running between commands, so batch multiple
+     screenshots in one shell invocation: open a URL, screenshot, open the
+     next URL, screenshot, and so on. Switch viewport with
+     `set viewport <width> <height>` between desktop and mobile captures.
+     Use `agent-browser snapshot -i --session <name>` to inspect the page
+     and verify content loaded before screenshotting.
 
-     `--virtual-time-budget=5000` lets client-side rendering settle before
-     the shot is taken. Use the in-app Browser tab (`desktop.open_tab` /
-     `browser.open` plus `browser.navigate` / `browser.click` /
-     `browser.snapshot`) to explore the changed UI and find the
-     routes/states to capture.
+     **Never use `--full` for responsive verification.** Viewport-only
+     screenshots are the point: they reveal horizontal overflow (content
+     cut on the right) and vertical cutoff (content hidden below the
+     fold). `--full` captures the entire scrollable page and masks these
+     issues. If a mobile screenshot shows content cut on the right, the
+     app has a responsiveness bug — fix the CSS, don't hide it with
+     `--full`.
+
+     Use the in-app Browser tab (`desktop.open_tab` / `browser.open` plus
+     `browser.navigate` / `browser.click` / `browser.snapshot`) to explore
+     the changed UI and find the routes/states to capture.
+
    - Save screenshots in `docs/screenshots/` with descriptive kebab-case
      names, e.g. `docs/screenshots/board-card-hover-state.png`. Capture
      before/after when useful (check out `main`, screenshot, return to the
-     branch, screenshot again).
+     branch, screenshot again). Cover every changed page, not just one,
+     on both desktop (1440x900) and mobile (390x844) viewports.
+
    - Commit them together with the code change.
 
 5. **Push and file the PR.**
@@ -83,21 +100,41 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
      --body "Closes #<number>\n\n<summary of the change>"
    ```
 
-6. **Comment with screenshots when applicable.** If screenshots were added
-   in step 4, post a PR comment embedding them so reviewers can see the
-   interface change without checking out the branch:
+6. **Embed screenshots in the PR body.** If screenshots were added in step 4,
+   update the PR body to embed them as inline images so reviewers see the
+   interface change without checking out the branch.
 
-   ```bash
-   gh pr comment <pr-number> --repo Billuc/Muninn --body "Interface changes:
+   Use `raw.githubusercontent.com` URLs — NOT `github.com/.../blob/...` URLs,
+   which render as HTML pages instead of images:
 
-   ![description](https://github.com/Billuc/Muninn/blob/vibe/implement-issue-<number>/docs/screenshots/<file>.png)"
+   ```markdown
+   ![description](https://raw.githubusercontent.com/Billuc/Muninn/vibe/implement-issue-<number>/docs/screenshots/<file>.png)
    ```
 
-   Reference every screenshot file added in `docs/screenshots/`.
+   Organize screenshots by page or feature with `###` headings. Use markdown
+   tables to show variants (desktop/mobile, before/after, theme options)
+   side-by-side:
+
+   ```markdown
+   ### Home page
+
+   | Desktop                                                                                                                     | Mobile                                                                                                                    |
+   | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+   | ![desktop](https://raw.githubusercontent.com/Billuc/Muninn/vibe/implement-issue-<number>/docs/screenshots/home-desktop.png) | ![mobile](https://raw.githubusercontent.com/Billuc/Muninn/vibe/implement-issue-<number>/docs/screenshots/home-mobile.png) |
+   ```
+
+   Reference every screenshot file added in `docs/screenshots/`. Write the
+   full PR body to a temporary file, then update and clean up:
+
+   ```bash
+   gh pr edit <pr-number> --repo Billuc/Muninn --body-file docs/pr-body.md
+   rm docs/pr-body.md
+   ```
 
 ## Done criteria
 
 - The branch builds (`npm run build`) and all checks from step 3 pass.
 - The PR is open against `main` and references the issue (`Closes #<number>`).
 - If the UI changed, screenshots are committed in `docs/screenshots/` and
-  embedded in a PR comment.
+  embedded as inline images in the PR body using `raw.githubusercontent.com`
+  URLs.
