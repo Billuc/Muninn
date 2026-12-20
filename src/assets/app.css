@@ -307,6 +307,78 @@
   gap: var(--space-1);
 }
 
+/* ---- Code block ---- */
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.code-display {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.code-display code {
+  font-family: inherit;
+}
+
+.code-textarea {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  min-height: 200px;
+  tab-size: 2;
+}
+
+.code-editor {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.token-keyword {
+  color: var(--color-token-keyword);
+  font-weight: var(--weight-medium);
+}
+
+.token-string {
+  color: var(--color-token-string);
+}
+
+.token-comment {
+  color: var(--color-token-comment);
+  font-style: italic;
+}
+
+.token-number {
+  color: var(--color-token-number);
+}
+
+.token-function {
+  color: var(--color-token-function);
+}
+
+.token-operator {
+  color: var(--color-token-operator);
+}
+
+.token-punctuation {
+  color: var(--color-token-punctuation);
+}
+
+.token-plain {
+  color: var(--color-text);
+}
+
 /* ---- Media block ---- */
 .media-grid {
   display: grid;

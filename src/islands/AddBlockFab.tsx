@@ -5,19 +5,21 @@ import { createId, getBoard, saveBoard } from "../data/storage";
 import type { Block } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
 
-type BlockType = "note" | "todo" | "media" | "event";
+type BlockType = "note" | "todo" | "media" | "event" | "code";
 
 const BLOCK_TYPES: { type: BlockType; label: string; icon: string }[] = [
   { type: "note", label: "Note", icon: "✎" },
   { type: "todo", label: "To-do list", icon: "☑" },
   { type: "media", label: "Media", icon: "▧" },
   { type: "event", label: "Event", icon: "▦" },
+  { type: "code", label: "Code", icon: "</>" },
 ];
 
 function createBlock(type: BlockType): Block {
   const id = createId();
   if (type === "todo") return { id, type: "todo", items: [] };
   if (type === "media") return { id, type: "media", mediaIds: [] };
+  if (type === "code") return { id, type: "code", language: "plain", code: "" };
   if (type === "event") {
     return {
       id,

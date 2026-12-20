@@ -1,4 +1,4 @@
-export type Block = NoteBlock | TodoBlock | MediaBlock | EventBlock;
+export type Block = NoteBlock | TodoBlock | MediaBlock | EventBlock | CodeBlock;
 
 export interface Board {
   id: string;
@@ -71,6 +71,13 @@ export interface EventBlock {
   timeZone: string;
   durationMinutes: number;
   recurrence: RecurrenceRule | null;
+}
+
+export interface CodeBlock {
+  id: string;
+  type: "code";
+  language: string;
+  code: string;
 }
 
 export interface MediaRecord {
