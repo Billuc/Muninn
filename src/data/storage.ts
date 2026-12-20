@@ -54,6 +54,24 @@ export async function setFavorite(boardId: string, favorite: boolean): Promise<B
   return updated;
 }
 
+/**
+ * Confirmation prompt for deleting a board. Mentions the media files that
+ * deleteBoard() would remove along with the board, when any exist.
+ */
+export function boardDeletionMessage(board: Board): string {
+  const mediaCount = board.blocks.reduce(
+    (sum, block) => (block.type === "media" ? sum + block.mediaIds.length : sum),
+    0,
+  );
+  const media =
+    mediaCount === 0
+      ? ""
+      : mediaCount === 1
+        ? " and its media file"
+        : ` and its ${mediaCount} media files`;
+  return `Delete board "${board.title}"${media}? This cannot be undone.`;
+}
+
 export async function deleteBoard(id: string): Promise<void> {
   const board = await getBoard(id);
   if (board) {

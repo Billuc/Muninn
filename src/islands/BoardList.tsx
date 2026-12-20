@@ -1,7 +1,13 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
-import { deleteBoard, getBoards, setFavorite, sortBoards } from "../data/storage";
+import {
+  boardDeletionMessage,
+  deleteBoard,
+  getBoards,
+  setFavorite,
+  sortBoards,
+} from "../data/storage";
 import type { Board } from "../data/models";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
@@ -15,8 +21,9 @@ export default function BoardList() {
     getBoards().then((value) => setBoards(sortBoards(value)));
   }, [revision.value]);
 
-  async function remove(id: string) {
-    await deleteBoard(id);
+  async function remove(board: Board) {
+    if (!window.confirm(boardDeletionMessage(board))) return;
+    await deleteBoard(board.id);
     revision.value += 1;
   }
 
@@ -48,7 +55,7 @@ export default function BoardList() {
             >
               {board.favorite ? "★" : "☆"}
             </IconButton>
-            <Button variant="danger" size="sm" onClick={() => remove(board.id)}>
+            <Button variant="danger" size="sm" onClick={() => remove(board)}>
               Delete
             </Button>
           </div>
