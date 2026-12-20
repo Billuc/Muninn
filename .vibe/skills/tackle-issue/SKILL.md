@@ -12,6 +12,7 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
 ## Workflow
 
 1. **Read the issue.** The user provides an issue number. Fetch it with:
+
    ```bash
    gh issue view <number> --repo Billuc/Muninn --json title,body,labels,url
    ```
@@ -22,6 +23,7 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
 
 2. **Create a branch from main.** Name it after the issue, following the
    repo convention:
+
    ```bash
    git fetch origin main
    git checkout -b vibe/implement-issue-<number> origin/main
@@ -67,6 +69,14 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
      Use `agent-browser snapshot -i --session <name>` to inspect the page
      and verify content loaded before screenshotting.
 
+     **Never use `--full` for responsive verification.** Viewport-only
+     screenshots are the point: they reveal horizontal overflow (content
+     cut on the right) and vertical cutoff (content hidden below the
+     fold). `--full` captures the entire scrollable page and masks these
+     issues. If a mobile screenshot shows content cut on the right, the
+     app has a responsiveness bug — fix the CSS, don't hide it with
+     `--full`.
+
      Use the in-app Browser tab (`desktop.open_tab` / `browser.open` plus
      `browser.navigate` / `browser.click` / `browser.snapshot`) to explore
      the changed UI and find the routes/states to capture.
@@ -108,8 +118,8 @@ Use this skill to take a GitHub issue from triage to merged-ready pull request.
    ```markdown
    ### Home page
 
-   | Desktop | Mobile |
-   |---------|--------|
+   | Desktop                                                                                                                     | Mobile                                                                                                                    |
+   | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
    | ![desktop](https://raw.githubusercontent.com/Billuc/Muninn/vibe/implement-issue-<number>/docs/screenshots/home-desktop.png) | ![mobile](https://raw.githubusercontent.com/Billuc/Muninn/vibe/implement-issue-<number>/docs/screenshots/home-mobile.png) |
    ```
 
