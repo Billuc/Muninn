@@ -1,1 +1,0 @@
-import{a as l}from"./chunk-BZUFUZFR.js";function p({label:n,error:e,children:i,class:s=""}){let r=["field"];return s&&r.push(s),l("label",{class:r.join(" ")},l("span",null,n),i,e?l("p",{class:"field-error"},e):null)}export{p as a};
