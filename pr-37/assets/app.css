@@ -243,11 +243,49 @@
   pointer-events: none;
 }
 
+.pick-place-item.is-picked.is-compact {
+  visibility: hidden;
+}
+
 .pick-place-placeholder {
   border: 2px dashed var(--color-primary);
   border-radius: var(--radius-lg);
   background: var(--color-primary-soft);
   pointer-events: none;
+}
+
+.pick-place-compact {
+  position: fixed;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-6));
+  padding: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.pick-place-compact-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pick-place-compact-heading strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pick-place-compact .pick-place-status {
+  white-space: nowrap;
 }
 
 .block-reorder-item.is-picked > .block-card {
