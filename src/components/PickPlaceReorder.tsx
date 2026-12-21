@@ -7,10 +7,8 @@ import {
   COMPACT_PREVIEW_HEIGHT,
   moveReorderTarget,
   reorderScrollBoundary,
-  shouldUseCompactPreview,
 } from "../data/reorder";
 import PickPlaceCompactPreview from "./PickPlaceCompactPreview";
-import PickPlaceToolbar from "./PickPlaceToolbar";
 
 export type PickedReorderItem = {
   id: string;
@@ -21,8 +19,7 @@ export type PickedReorderItem = {
   width: number;
   height: number;
   placeholderHeight: number;
-  label: string | undefined;
-  compact: boolean;
+  label: string;
 };
 
 export type PickPlaceApi = {
@@ -30,7 +27,7 @@ export type PickPlaceApi = {
   pickedId: string | null;
   placing: boolean;
   disabled: boolean;
-  pick: (id: string, trigger: HTMLButtonElement, list: HTMLElement, label?: string) => void;
+  pick: (id: string, trigger: HTMLButtonElement, list: HTMLElement, label: string) => void;
 };
 
 type PickPlaceReorderProps = {
@@ -42,7 +39,7 @@ type PickPlaceReorderProps = {
   children: (api: PickPlaceApi) => ComponentChildren;
 };
 
-function createPickedItem(id: string, list: HTMLElement, label?: string): PickedReorderItem | null {
+function createPickedItem(id: string, list: HTMLElement, label: string): PickedReorderItem | null {
   const items = Array.from(list.children).filter(
     (element): element is HTMLElement =>
       element instanceof HTMLElement && Boolean(element.dataset.reorderId),
@@ -51,9 +48,7 @@ function createPickedItem(id: string, list: HTMLElement, label?: string): Picked
   const item = items[originalIndex];
   if (!item) return null;
   const rect = item.getBoundingClientRect();
-  const maxHeight = Math.max(160, window.innerHeight - 180);
-  const compact = shouldUseCompactPreview(rect.height, window.innerHeight, Boolean(label));
-  const height = compact ? COMPACT_PREVIEW_HEIGHT : Math.min(rect.height, maxHeight);
+  const height = COMPACT_PREVIEW_HEIGHT;
   const top = Math.max(16, Math.min(rect.top, window.innerHeight - height - 160));
   return {
     id,
@@ -63,9 +58,8 @@ function createPickedItem(id: string, list: HTMLElement, label?: string): Picked
     left: rect.left,
     width: rect.width,
     height,
-    placeholderHeight: compact ? COMPACT_PREVIEW_HEIGHT : rect.height,
+    placeholderHeight: height,
     label,
-    compact,
   };
 }
 
@@ -86,10 +80,7 @@ export function pickPlaceItemClass(
 ): string {
   const classes = [baseClass];
   if (!picked) return baseClass;
-  if (picked.id === id) {
-    classes.push("is-picked");
-    if (picked.compact) classes.push("is-compact");
-  }
+  if (picked.id === id) classes.push("is-picked");
   if (index === picked.targetIndex && picked.targetIndex !== picked.originalIndex) {
     classes.push(picked.targetIndex < picked.originalIndex ? "is-drop-before" : "is-drop-after");
   }
@@ -227,7 +218,7 @@ export default function PickPlaceReorder({
     setPicked(null);
   }
 
-  function pick(id: string, trigger: HTMLButtonElement, list: HTMLElement, label?: string) {
+  function pick(id: string, trigger: HTMLButtonElement, list: HTMLElement, label: string) {
     const active = activity.value;
     if (pickedRef.current || placingRef.current || (active && active !== scope)) return;
     const next = createPickedItem(id, list, label);
@@ -269,20 +260,10 @@ export default function PickPlaceReorder({
   return (
     <Fragment>
       {children({ picked, pickedId, placing, disabled, pick })}
-      {picked && !picked.compact && (
-        <PickPlaceToolbar
-          label={label}
-          position={picked.targetIndex + 1}
-          count={itemCount}
-          placing={placing}
-          onMove={moveTarget}
-          onPlace={() => void placePickedItem()}
-          onCancel={cancelReorder}
-        />
-      )}
-      {picked && picked.compact && (
+      {picked && (
         <PickPlaceCompactPreview
-          label={picked.label ?? label}
+          label={picked.label}
+          groupLabel={label}
           style={pickedReorderStyle(picked)}
           position={picked.targetIndex + 1}
           count={itemCount}

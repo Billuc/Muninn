@@ -6,11 +6,13 @@ import type { PickPlaceControlsProps } from "./PickPlaceControls";
 
 type PickPlaceCompactPreviewProps = PickPlaceControlsProps & {
   label: string;
+  groupLabel: string;
   style: JSX.CSSProperties;
 };
 
 export default function PickPlaceCompactPreview({
   label,
+  groupLabel,
   style,
   ...props
 }: PickPlaceCompactPreviewProps) {
@@ -28,7 +30,7 @@ export default function PickPlaceCompactPreview({
       class="pick-place-compact"
       style={style}
       role="group"
-      aria-label={`${label} reordering`}
+      aria-label={groupLabel}
     >
       <div class="pick-place-compact-heading">
         <strong>{label}</strong>

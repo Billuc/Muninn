@@ -29,7 +29,7 @@ export default function TodoItemRow({
   function pick(event: MouseEvent) {
     const trigger = event.currentTarget as HTMLButtonElement;
     const list = trigger.closest("ul");
-    if (list) reorder.pick(item.id, trigger, list);
+    if (list) reorder.pick(item.id, trigger, list, "To-do item");
   }
 
   return (
