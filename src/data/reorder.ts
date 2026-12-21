@@ -1,6 +1,19 @@
 export const REORDER_SCROLL_STEP = 64;
 export const COMPACT_PREVIEW_HEIGHT = 96;
 
+export type DropCardTarget = {
+  top: number;
+  bottom: number;
+  targetIndex: number;
+  originalIndex: number;
+};
+
+export function dropCardDocumentTop(target: DropCardTarget, scrollY: number): number {
+  if (target.targetIndex === target.originalIndex) return target.top + scrollY;
+  if (target.targetIndex < target.originalIndex) return target.top + scrollY;
+  return target.bottom + scrollY - COMPACT_PREVIEW_HEIGHT;
+}
+
 export type ReorderScrollState = {
   targetIndex: number;
   remainder: number;

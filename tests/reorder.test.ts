@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   advanceReorderTarget,
+  dropCardDocumentTop,
   moveItemToIndex,
   moveReorderTarget,
   reorderScrollBoundary,
@@ -37,6 +38,21 @@ test("moveItemToIndex returns the input for a no-op or invalid move", () => {
   assert.equal(moveItemToIndex(blocks, "missing", 1), blocks);
   assert.equal(moveItemToIndex(blocks, "b", -1), blocks);
   assert.equal(moveItemToIndex(blocks, "b", blocks.length), blocks);
+});
+
+test("dropCardDocumentTop aligns original, before, and after positions", () => {
+  assert.equal(
+    dropCardDocumentTop({ top: 100, bottom: 300, targetIndex: 1, originalIndex: 1 }, 20),
+    120,
+  );
+  assert.equal(
+    dropCardDocumentTop({ top: 100, bottom: 300, targetIndex: 0, originalIndex: 2 }, 20),
+    120,
+  );
+  assert.equal(
+    dropCardDocumentTop({ top: 100, bottom: 300, targetIndex: 2, originalIndex: 0 }, 20),
+    224,
+  );
 });
 
 test("moveReorderTarget moves one position and clamps at both ends", () => {

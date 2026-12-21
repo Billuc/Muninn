@@ -36,6 +36,7 @@ export default function TodoItemRow({
     <Fragment>
       {isPicked && picked && (
         <li
+          data-reorder-placeholder={item.id}
           class="pick-place-placeholder todo-reorder-placeholder"
           style={{ height: `${picked.placeholderHeight}px` }}
           aria-hidden="true"

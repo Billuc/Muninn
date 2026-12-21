@@ -102,6 +102,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
                 <Fragment key={block.id}>
                   {isPicked && picked && (
                     <div
+                      data-reorder-placeholder={block.id}
                       class="pick-place-placeholder block-reorder-placeholder"
                       style={{ height: `${picked.placeholderHeight}px` }}
                       aria-hidden="true"

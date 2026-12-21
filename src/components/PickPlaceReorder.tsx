@@ -9,6 +9,7 @@ import {
   reorderScrollBoundary,
 } from "../data/reorder";
 import PickPlaceCompactPreview from "./PickPlaceCompactPreview";
+import PickPlaceDropCard from "./PickPlaceDropCard";
 
 export type PickedReorderItem = {
   id: string;
@@ -119,6 +120,7 @@ export default function PickPlaceReorder({
   const [picked, setPicked] = useState<PickedReorderItem | null>(null);
   const [placing, setPlacing] = useState(false);
   const pickedRef = useRef<PickedReorderItem | null>(null);
+  const listRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef({ lastY: 0, remainder: 0 });
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const hadPickedRef = useRef(false);
@@ -225,6 +227,7 @@ export default function PickPlaceReorder({
     if (!next) return;
     triggerRef.current = trigger;
     pickedRef.current = next;
+    listRef.current = list;
     scrollRef.current = { lastY: window.scrollY, remainder: 0 };
     activity.value = scope;
     setPicked(next);
@@ -257,9 +260,19 @@ export default function PickPlaceReorder({
     }
   }
 
+  const list = listRef.current;
+
   return (
     <Fragment>
       {children({ picked, pickedId, placing, disabled, pick })}
+      {picked && list && (
+        <PickPlaceDropCard
+          list={list}
+          picked={picked}
+          position={picked.targetIndex + 1}
+          count={itemCount}
+        />
+      )}
       {picked && (
         <PickPlaceCompactPreview
           label={picked.label}
