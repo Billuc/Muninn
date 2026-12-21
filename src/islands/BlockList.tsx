@@ -20,6 +20,14 @@ type BlockComponentProps = {
   last: boolean;
 };
 
+const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
+  note: "Note block",
+  todo: "To-do list",
+  media: "Media block",
+  event: "Event block",
+  code: "Code block",
+};
+
 function renderBlock(block: Block, props: BlockComponentProps) {
   if (block.type === "note") return <NoteBlock {...props} block={block} />;
   if (block.type === "todo") return <TodoBlock {...props} block={block} />;
@@ -70,7 +78,10 @@ export default function BlockList({ boardId }: { boardId: string }) {
             pickedId: reorder.pickedId,
             disabled: reorder.disabled,
             onPick: (id, trigger) => {
-              if (listRef.current) reorder.pick(id, trigger, listRef.current);
+              const block = board.blocks.find((item) => item.id === id);
+              if (listRef.current && block) {
+                reorder.pick(id, trigger, listRef.current, BLOCK_TYPE_LABELS[block.type]);
+              }
             },
           }}
         >

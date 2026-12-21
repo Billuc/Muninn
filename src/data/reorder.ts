@@ -1,4 +1,13 @@
 export const REORDER_SCROLL_STEP = 64;
+export const COMPACT_PREVIEW_HEIGHT = 96;
+
+export function shouldUseCompactPreview(
+  itemHeight: number,
+  viewportHeight: number,
+  enabled: boolean,
+): boolean {
+  return enabled && itemHeight > Math.max(160, viewportHeight - 180);
+}
 
 export type ReorderScrollState = {
   targetIndex: number;

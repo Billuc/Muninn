@@ -6,6 +6,7 @@ import {
   moveItemToIndex,
   moveReorderTarget,
   reorderScrollBoundary,
+  shouldUseCompactPreview,
 } from "../src/data/reorder";
 
 const blocks = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];
@@ -37,6 +38,13 @@ test("moveItemToIndex returns the input for a no-op or invalid move", () => {
   assert.equal(moveItemToIndex(blocks, "missing", 1), blocks);
   assert.equal(moveItemToIndex(blocks, "b", -1), blocks);
   assert.equal(moveItemToIndex(blocks, "b", blocks.length), blocks);
+});
+
+test("shouldUseCompactPreview only compacts labeled items taller than the preview area", () => {
+  assert.equal(shouldUseCompactPreview(500, 720, true), false);
+  assert.equal(shouldUseCompactPreview(541, 720, true), true);
+  assert.equal(shouldUseCompactPreview(1000, 720, false), false);
+  assert.equal(shouldUseCompactPreview(221, 400, true), true);
 });
 
 test("moveReorderTarget moves one position and clamps at both ends", () => {
