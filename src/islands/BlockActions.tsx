@@ -1,7 +1,9 @@
 import { h } from "preact";
+import { useContext } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import { deleteBlock, moveBlock } from "../data/storage";
 import IconButton from "../components/ui/IconButton";
+import { BlockReorderContext } from "../components/blockReorderContext";
 
 type BlockActionsProps = {
   boardId: string;
@@ -12,6 +14,9 @@ type BlockActionsProps = {
 
 export default function BlockActions({ boardId, blockId, first, last }: BlockActionsProps) {
   const revision = sharedSignal("muninn:boardRevision", 0);
+  const reorder = useContext(BlockReorderContext);
+  const picked = reorder.pickedId === blockId;
+  const reordering = reorder.pickedId !== null;
 
   async function move(direction: -1 | 1) {
     await moveBlock(boardId, blockId, direction);
@@ -25,13 +30,32 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
 
   return (
     <div class="block-actions">
-      <IconButton label="Move block up" size="sm" disabled={first} onClick={() => move(-1)}>
+      <IconButton
+        label={picked ? "Block picked for reordering" : "Pick block to reorder"}
+        size="sm"
+        disabled={reordering && !picked}
+        class={picked ? "block-reorder-pick-active" : "block-reorder-pick"}
+        onClick={(event) => reorder.onPick(blockId, event.currentTarget as HTMLButtonElement)}
+      >
+        ↕
+      </IconButton>
+      <IconButton
+        label="Move block up"
+        size="sm"
+        disabled={first || reordering}
+        onClick={() => move(-1)}
+      >
         ↑
       </IconButton>
-      <IconButton label="Move block down" size="sm" disabled={last} onClick={() => move(1)}>
+      <IconButton
+        label="Move block down"
+        size="sm"
+        disabled={last || reordering}
+        onClick={() => move(1)}
+      >
         ↓
       </IconButton>
-      <IconButton label="Delete block" size="sm" danger onClick={remove}>
+      <IconButton label="Delete block" size="sm" danger disabled={reordering} onClick={remove}>
         ×
       </IconButton>
     </div>

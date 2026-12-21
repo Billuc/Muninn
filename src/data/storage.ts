@@ -1,5 +1,6 @@
 import { openMuninnDB } from "./schema";
 import { expandEvent } from "./recurrence";
+import { moveBlockToIndex } from "./blockOrder";
 
 import type { Block, Board, MediaRecord } from "./models";
 import type { Occurrence } from "./recurrence";
@@ -93,6 +94,19 @@ export async function updateBlock(boardId: string, block: Block): Promise<Board 
   return updated;
 }
 
+async function saveBlockOrder(
+  board: Board | undefined,
+  blockId: string,
+  targetIndex: number,
+): Promise<Board | undefined> {
+  if (!board) return undefined;
+  const blocks = moveBlockToIndex(board.blocks, blockId, targetIndex);
+  if (blocks === board.blocks) return board;
+  const updated = { ...board, blocks };
+  await saveBoard(updated);
+  return updated;
+}
+
 export async function moveBlock(
   boardId: string,
   blockId: string,
@@ -101,13 +115,15 @@ export async function moveBlock(
   const board = await getBoard(boardId);
   if (!board) return undefined;
   const index = board.blocks.findIndex((block) => block.id === blockId);
-  const nextIndex = index + direction;
-  if (index < 0 || nextIndex < 0 || nextIndex >= board.blocks.length) return board;
-  const blocks = [...board.blocks];
-  [blocks[index], blocks[nextIndex]] = [blocks[nextIndex], blocks[index]];
-  const updated = { ...board, blocks };
-  await saveBoard(updated);
-  return updated;
+  return saveBlockOrder(board, blockId, index + direction);
+}
+
+export async function reorderBlock(
+  boardId: string,
+  blockId: string,
+  targetIndex: number,
+): Promise<Board | undefined> {
+  return saveBlockOrder(await getBoard(boardId), blockId, targetIndex);
 }
 
 export async function deleteBlock(boardId: string, blockId: string): Promise<Board | undefined> {

@@ -210,6 +210,89 @@
   min-width: 0;
 }
 
+.block-reorder-item {
+  position: relative;
+  min-width: 0;
+}
+
+.block-reorder-item.is-drop-before::before,
+.block-reorder-item.is-drop-after::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  pointer-events: none;
+}
+
+.block-reorder-item.is-drop-before::before {
+  top: calc(-1 * var(--space-2));
+}
+
+.block-reorder-item.is-drop-after::after {
+  bottom: calc(-1 * var(--space-2));
+}
+
+.block-reorder-item.is-picked {
+  border: 2px dashed var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+}
+
+.block-reorder-item.is-picked > .block-card {
+  position: fixed;
+  top: var(--reorder-top);
+  left: var(--reorder-left);
+  z-index: 90;
+  width: var(--reorder-width);
+  height: var(--reorder-height);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+}
+
+.block-list.is-reordering
+  .block-reorder-item:not(.is-picked):not(.is-drop-before):not(.is-drop-after) {
+  opacity: 0.55;
+}
+
+.block-reorder-toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-5);
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: max-content;
+  max-width: calc(100vw - var(--space-6));
+  padding: var(--space-3);
+  transform: translateX(-50%);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.block-reorder-status {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.block-reorder-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.block-reorder-pick-active {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
 .block-actions {
   display: flex;
   justify-content: flex-end;
@@ -1012,6 +1095,22 @@
 
   .block-card {
     padding: var(--space-3);
+  }
+
+  .block-reorder-toolbar {
+    right: var(--space-4);
+    bottom: calc(var(--bottom-nav-height) + var(--space-3));
+    left: var(--space-4);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .block-reorder-buttons {
+    justify-content: flex-end;
   }
 
   .styleguide-swatches {
