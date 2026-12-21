@@ -1,0 +1,1 @@
+import{a as t}from"./chunk-BZUFUZFR.js";function c({label:e,onClick:s,disabled:i=!1,danger:a=!1,size:l="md",active:r=!1,children:u,class:n=""}){let o=["icon-button"];return a&&o.push("icon-button-danger"),l==="sm"&&o.push("icon-button-sm"),r&&o.push("is-favorite"),n&&o.push(n),t("button",{class:o.join(" "),type:"button","aria-label":e,disabled:i,onClick:s},u)}export{c as a};
