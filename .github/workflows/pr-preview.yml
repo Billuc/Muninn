@@ -45,7 +45,7 @@ jobs:
         with:
           script: |
             const prNumber = context.payload.pull_request.number;
-            const url = `https://${context.repo.owner}.github.io/${context.repo.name}/pr-${prNumber}/`;
+            const url = `https://${context.repo.owner.toLowerCase()}.github.io/${context.repo.repo}/pr-${prNumber}/`;
             const body = `🚀 Preview deployed: ${url}`;
             
             const { data: comments } = await github.rest.issues.listComments({
