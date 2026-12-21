@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard, reorderBlock } from "../data/storage";
-import { blockTargetIndex } from "../data/blockOrder";
-import type { BlockSlot } from "../data/blockOrder";
+import { advanceReorderTarget, moveReorderTarget, reorderScrollBoundary } from "../data/blockOrder";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
@@ -17,8 +16,6 @@ type PickedBlock = {
   id: string;
   originalIndex: number;
   targetIndex: number;
-  centerY: number;
-  slots: BlockSlot[];
   top: number;
   left: number;
   width: number;
@@ -51,22 +48,12 @@ function createPickedBlock(
   const rect = item.getBoundingClientRect();
   const height = Math.min(rect.height, Math.max(160, window.innerHeight - 180));
   const top = Math.max(16, Math.min(rect.top, window.innerHeight - height - 160));
-  const slots = items.map((element) => {
-    const bounds = element.getBoundingClientRect();
-    return {
-      id: element.dataset.blockId ?? "",
-      top: bounds.top + window.scrollY,
-      bottom: bounds.bottom + window.scrollY,
-    };
-  });
   const originalIndex = blocks.findIndex((block) => block.id === blockId);
   if (originalIndex < 0) return null;
   return {
     id: blockId,
     originalIndex,
     targetIndex: originalIndex,
-    centerY: top + height / 2,
-    slots,
     top,
     left: rect.left,
     width: rect.width,
@@ -85,6 +72,27 @@ function reorderItemClass(picked: PickedBlock | null, index: number, blockId: st
   return classes.join(" ");
 }
 
+function targetAfterScroll(
+  current: PickedBlock,
+  scroll: { lastY: number; remainder: number },
+  itemCount: number,
+): number {
+  const scrollY = window.scrollY;
+  const delta = scrollY - scroll.lastY;
+  scroll.lastY = scrollY;
+  if (!delta) return current.targetIndex;
+  const maxScrollY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const boundary = reorderScrollBoundary(scrollY, maxScrollY, delta);
+  const next = advanceReorderTarget(
+    { targetIndex: current.targetIndex, remainder: scroll.remainder },
+    itemCount,
+    delta,
+    boundary,
+  );
+  scroll.remainder = next.remainder;
+  return next.targetIndex;
+}
+
 export default function BlockList({ boardId }: { boardId: string }) {
   const resolvedBoardId =
     boardId ||
@@ -96,10 +104,12 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const [placing, setPlacing] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const pickedRef = useRef<PickedBlock | null>(null);
+  const scrollRef = useRef({ lastY: 0, remainder: 0 });
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const hadPickedRef = useRef(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
   const pickedId = picked?.id ?? null;
+  const blockCount = board?.blocks.length ?? 0;
 
   useEffect(() => {
     if (!resolvedBoardId) return;
@@ -116,12 +126,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
       frame = 0;
       const current = pickedRef.current;
       if (!current) return;
-      const targetIndex = blockTargetIndex(
-        current.slots,
-        current.id,
-        current.centerY,
-        window.scrollY,
-      );
+      const targetIndex = targetAfterScroll(current, scrollRef.current, blockCount);
       if (targetIndex === current.targetIndex) return;
       const next = { ...current, targetIndex };
       pickedRef.current = next;
@@ -135,7 +140,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [pickedId, placing]);
+  }, [pickedId, placing, blockCount]);
 
   useEffect(() => {
     if (!pickedId) return;
@@ -173,16 +178,29 @@ export default function BlockList({ boardId }: { boardId: string }) {
     if (!next) return;
     triggerRef.current = trigger;
     pickedRef.current = next;
+    scrollRef.current = { lastY: window.scrollY, remainder: 0 };
     setPicked(next);
   }
 
   function clearReorder() {
     pickedRef.current = null;
+    scrollRef.current.remainder = 0;
     setPicked(null);
   }
 
   function cancelReorder() {
     if (!placing) clearReorder();
+  }
+
+  function moveTarget(direction: -1 | 1) {
+    const current = pickedRef.current;
+    if (!current || placing) return;
+    const targetIndex = moveReorderTarget(current.targetIndex, blockCount, direction);
+    if (targetIndex === current.targetIndex) return;
+    const next = { ...current, targetIndex };
+    scrollRef.current.remainder = 0;
+    pickedRef.current = next;
+    setPicked(next);
   }
 
   async function placePickedBlock() {
@@ -249,6 +267,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
           position={picked.targetIndex + 1}
           count={board.blocks.length}
           placing={placing}
+          onMove={moveTarget}
           onPlace={() => void placePickedBlock()}
           onCancel={cancelReorder}
         />

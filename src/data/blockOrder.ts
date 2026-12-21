@@ -1,7 +1,8 @@
-export type BlockSlot = {
-  id: string;
-  top: number;
-  bottom: number;
+export const REORDER_SCROLL_STEP = 64;
+
+export type ReorderScrollState = {
+  targetIndex: number;
+  remainder: number;
 };
 
 export function moveBlockToIndex<T extends { id: string }>(
@@ -24,18 +25,47 @@ export function moveBlockToIndex<T extends { id: string }>(
   return next;
 }
 
-export function blockTargetIndex(
-  slots: BlockSlot[],
-  pickedId: string,
-  centerY: number,
-  scrollY: number,
+export function moveReorderTarget(
+  targetIndex: number,
+  itemCount: number,
+  direction: -1 | 1,
 ): number {
-  let targetIndex = 0;
-  for (const slot of slots) {
-    if (slot.id === pickedId) continue;
-    const midpoint = (slot.top + slot.bottom) / 2 - scrollY;
-    if (midpoint >= centerY) break;
-    targetIndex += 1;
+  return Math.max(0, Math.min(itemCount - 1, targetIndex + direction));
+}
+
+export function reorderScrollBoundary(
+  scrollY: number,
+  maxScrollY: number,
+  delta: number,
+): "start" | "end" | null {
+  if (delta < 0 && scrollY <= 0) return "start";
+  if (delta > 0 && scrollY >= maxScrollY - 1) return "end";
+  return null;
+}
+
+export function advanceReorderTarget(
+  state: ReorderScrollState,
+  itemCount: number,
+  delta: number,
+  boundary: "start" | "end" | null = null,
+  step = REORDER_SCROLL_STEP,
+): ReorderScrollState {
+  if (itemCount <= 0) return { targetIndex: 0, remainder: 0 };
+  if (boundary) {
+    return { targetIndex: boundary === "end" ? itemCount - 1 : 0, remainder: 0 };
   }
-  return targetIndex;
+  const direction = Math.sign(delta);
+  if (!direction) return state;
+  let remainder = Math.sign(state.remainder) === direction ? state.remainder + delta : delta;
+  let targetIndex = Math.max(0, Math.min(itemCount - 1, state.targetIndex));
+  while (Math.abs(remainder) >= step) {
+    const nextIndex = targetIndex + Math.sign(remainder);
+    if (nextIndex < 0 || nextIndex >= itemCount) {
+      remainder = 0;
+      break;
+    }
+    targetIndex = nextIndex;
+    remainder -= Math.sign(remainder) * step;
+  }
+  return { targetIndex, remainder };
 }
