@@ -11,13 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout 🛎️
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: Install and Build 🔧 # This example project is built using yarn and outputs the result to the '.output/public' folder. Replace with the commands required to build your project, or remove this step entirely if your site is pre-built.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install and Build 🔧
         env:
           NOXT_BASE: /Muninn
         run: |
-          npm install
+          npm ci
           npm run build
           touch dist/.nojekyll
 
@@ -25,3 +31,5 @@ jobs:
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           folder: dist # The folder the action should deploy.
+          clean-exclude: |
+            pr-*
