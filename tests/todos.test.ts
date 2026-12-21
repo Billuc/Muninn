@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../src/data/todos";
+import {
+  completedCount,
+  reorderTodos,
+  todoEmptyText,
+  visibleTodos,
+  withoutCompleted,
+} from "../src/data/todos";
 
 import type { TodoItem } from "../src/data/models";
 
@@ -36,6 +42,27 @@ test("withoutCompleted deletes completed items and leaves the rest intact", () =
 test("withoutCompleted returns an empty list when everything is completed", () => {
   const done = items.filter((item) => item.completed);
   assert.deepEqual(withoutCompleted(done), []);
+});
+
+test("reorderTodos moves visible items without mutating the input", () => {
+  const result = reorderTodos(items, false, "c", 0);
+  assert.deepEqual(
+    result.map((item) => item.id),
+    ["c", "a", "b", "d"],
+  );
+  assert.deepEqual(
+    items.map((item) => item.id),
+    ["a", "b", "c", "d"],
+  );
+});
+
+test("reorderTodos keeps hidden completed items in their original slots", () => {
+  const result = reorderTodos(items, true, "c", 0);
+  assert.deepEqual(
+    result.map((item) => item.id),
+    ["c", "b", "a", "d"],
+  );
+  assert.equal(reorderTodos(items, true, "b", 0), items);
 });
 
 test("completedCount counts checked items", () => {

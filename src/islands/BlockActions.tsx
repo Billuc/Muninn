@@ -16,7 +16,7 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
   const revision = sharedSignal("muninn:boardRevision", 0);
   const reorder = useContext(BlockReorderContext);
   const picked = reorder.pickedId === blockId;
-  const reordering = reorder.pickedId !== null;
+  const reordering = reorder.pickedId !== null || reorder.disabled;
 
   async function move(direction: -1 | 1) {
     await moveBlock(boardId, blockId, direction);
@@ -33,8 +33,8 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
       <IconButton
         label={picked ? "Block picked for reordering" : "Pick block to reorder"}
         size="sm"
-        disabled={reordering && !picked}
-        class={picked ? "block-reorder-pick-active" : "block-reorder-pick"}
+        disabled={(reorder.pickedId !== null && !picked) || reorder.disabled}
+        class={picked ? "pick-place-active" : "block-reorder-pick"}
         onClick={(event) => reorder.onPick(blockId, event.currentTarget as HTMLButtonElement)}
       >
         ↕

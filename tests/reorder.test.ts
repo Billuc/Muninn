@@ -3,15 +3,15 @@ import test from "node:test";
 
 import {
   advanceReorderTarget,
-  moveBlockToIndex,
+  moveItemToIndex,
   moveReorderTarget,
   reorderScrollBoundary,
-} from "../src/data/blockOrder";
+} from "../src/data/reorder";
 
 const blocks = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }];
 
-test("moveBlockToIndex moves a block forward without mutating the input", () => {
-  const result = moveBlockToIndex(blocks, "b", 3);
+test("moveItemToIndex moves an item forward without mutating the input", () => {
+  const result = moveItemToIndex(blocks, "b", 3);
 
   assert.deepEqual(
     result.map((block) => block.id),
@@ -23,8 +23,8 @@ test("moveBlockToIndex moves a block forward without mutating the input", () => 
   );
 });
 
-test("moveBlockToIndex moves a block backward", () => {
-  const result = moveBlockToIndex(blocks, "d", 1);
+test("moveItemToIndex moves an item backward", () => {
+  const result = moveItemToIndex(blocks, "d", 1);
 
   assert.deepEqual(
     result.map((block) => block.id),
@@ -32,11 +32,11 @@ test("moveBlockToIndex moves a block backward", () => {
   );
 });
 
-test("moveBlockToIndex returns the input for a no-op or invalid move", () => {
-  assert.equal(moveBlockToIndex(blocks, "b", 1), blocks);
-  assert.equal(moveBlockToIndex(blocks, "missing", 1), blocks);
-  assert.equal(moveBlockToIndex(blocks, "b", -1), blocks);
-  assert.equal(moveBlockToIndex(blocks, "b", blocks.length), blocks);
+test("moveItemToIndex returns the input for a no-op or invalid move", () => {
+  assert.equal(moveItemToIndex(blocks, "b", 1), blocks);
+  assert.equal(moveItemToIndex(blocks, "missing", 1), blocks);
+  assert.equal(moveItemToIndex(blocks, "b", -1), blocks);
+  assert.equal(moveItemToIndex(blocks, "b", blocks.length), blocks);
 });
 
 test("moveReorderTarget moves one position and clamps at both ends", () => {

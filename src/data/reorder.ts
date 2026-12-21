@@ -5,7 +5,7 @@ export type ReorderScrollState = {
   remainder: number;
 };
 
-export function moveBlockToIndex<T extends { id: string }>(
+export function moveItemToIndex<T extends { id: string }>(
   items: T[],
   blockId: string,
   targetIndex: number,

@@ -1,7 +1,26 @@
 import type { TodoItem } from "./models";
+import { moveItemToIndex } from "./reorder";
 
 export function visibleTodos(items: TodoItem[], hideCompleted: boolean): TodoItem[] {
   return hideCompleted ? items.filter((item) => !item.completed) : items;
+}
+
+export function reorderTodos(
+  items: TodoItem[],
+  hideCompleted: boolean,
+  itemId: string,
+  targetIndex: number,
+): TodoItem[] {
+  const shown = visibleTodos(items, hideCompleted);
+  const reordered = moveItemToIndex(shown, itemId, targetIndex);
+  if (reordered === shown) return items;
+  let visibleIndex = 0;
+  return items.map((item) => {
+    if (hideCompleted && item.completed) return item;
+    const next = reordered[visibleIndex];
+    visibleIndex += 1;
+    return next;
+  });
 }
 
 export function completedCount(items: TodoItem[]): number {

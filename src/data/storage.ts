@@ -1,6 +1,6 @@
 import { openMuninnDB } from "./schema";
 import { expandEvent } from "./recurrence";
-import { moveBlockToIndex } from "./blockOrder";
+import { moveItemToIndex } from "./reorder";
 
 import type { Block, Board, MediaRecord } from "./models";
 import type { Occurrence } from "./recurrence";
@@ -100,7 +100,7 @@ async function saveBlockOrder(
   targetIndex: number,
 ): Promise<Board | undefined> {
   if (!board) return undefined;
-  const blocks = moveBlockToIndex(board.blocks, blockId, targetIndex);
+  const blocks = moveItemToIndex(board.blocks, blockId, targetIndex);
   if (blocks === board.blocks) return board;
   const updated = { ...board, blocks };
   await saveBoard(updated);

@@ -1,13 +1,20 @@
 import { h } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { TodoBlock as TodoBlockData, TodoItem } from "../data/models";
 import { createId, updateBlock } from "../data/storage";
-import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../data/todos";
+import {
+  completedCount,
+  reorderTodos,
+  todoEmptyText,
+  visibleTodos,
+  withoutCompleted,
+} from "../data/todos";
 import BlockActions from "./BlockActions";
 import Button from "../components/ui/Button";
-import IconButton from "../components/ui/IconButton";
 import Input from "../components/ui/Input";
+import PickPlaceReorder from "../components/PickPlaceReorder";
+import TodoItemRow from "../components/TodoItemRow";
 
 type TodoBlockProps = {
   boardId: string;
@@ -21,6 +28,11 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
   const [text, setText] = useState("");
   const revision = sharedSignal("muninn:boardRevision", 0);
+
+  useEffect(() => {
+    setItems(block.items);
+    setHideCompleted(block.hideCompleted ?? false);
+  }, [block]);
 
   async function persist(next: { items?: TodoItem[]; hideCompleted?: boolean }) {
     const nextItems = next.items ?? items;
@@ -51,84 +63,87 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     persist({ items: withoutCompleted(items) });
   }
 
+  function changeItem(next: TodoItem) {
+    persist({ items: items.map((item) => (item.id === next.id ? next : item)) });
+  }
+
+  function removeItem(id: string) {
+    persist({ items: items.filter((item) => item.id !== id) });
+  }
+
+  async function placeTodo(id: string, targetIndex: number) {
+    await persist({ items: reorderTodos(items, hideCompleted, id, targetIndex) });
+  }
+
   const shown = visibleTodos(items, hideCompleted);
 
   return (
-    <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-      <form class="row" onSubmit={addItem}>
-        <Input
-          ariaLabel="To-do item"
-          placeholder="New to-do"
-          value={text}
-          onInput={(event) => setText((event.target as HTMLInputElement).value)}
-        />
-        <Button type="submit" variant="primary" size="sm">
-          Add
-        </Button>
-      </form>
-      <div class="todo-controls">
-        <label class="todo-toggle">
-          <input
-            type="checkbox"
-            class="checkbox"
-            checked={hideCompleted}
-            onChange={toggleHideCompleted}
-          />
-          Hide checked
-        </label>
-        <Button
-          variant="danger"
-          size="sm"
-          disabled={completedCount(items) === 0}
-          onClick={clearCompleted}
-        >
-          Clear checked
-        </Button>
-      </div>
-      {shown.length === 0 ? (
-        <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
-      ) : (
-        <ul class="todo-list">
-          {shown.map((item) => (
-            <li key={item.id} class={item.completed ? "todo-item-done" : ""}>
-              <input
-                type="checkbox"
-                class="checkbox"
-                checked={item.completed}
-                onChange={() =>
-                  persist({
-                    items: items.map((entry) =>
-                      entry.id === item.id ? { ...entry, completed: !entry.completed } : entry,
-                    ),
-                  })
-                }
-              />
+    <PickPlaceReorder
+      scope={`todo:${boardId}:${block.id}`}
+      label="To-do item reordering"
+      itemCount={shown.length}
+      resetKey={block}
+      onPlace={placeTodo}
+    >
+      {(reorder) => {
+        const controlsDisabled = reorder.disabled || reorder.picked !== null;
+        return (
+          <article class="card block-card">
+            <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+            <form class="row" onSubmit={addItem}>
               <Input
-                value={item.text}
-                class="todo-text"
-                onInput={(event) =>
-                  persist({
-                    items: items.map((entry) =>
-                      entry.id === item.id
-                        ? { ...entry, text: (event.target as HTMLInputElement).value }
-                        : entry,
-                    ),
-                  })
-                }
+                ariaLabel="To-do item"
+                placeholder="New to-do"
+                value={text}
+                disabled={controlsDisabled}
+                onInput={(event) => setText((event.target as HTMLInputElement).value)}
               />
-              <IconButton
-                label="Remove to-do"
+              <Button type="submit" variant="primary" size="sm" disabled={controlsDisabled}>
+                Add
+              </Button>
+            </form>
+            <div class="todo-controls">
+              <label class="todo-toggle">
+                <input
+                  type="checkbox"
+                  class="checkbox"
+                  checked={hideCompleted}
+                  disabled={controlsDisabled}
+                  onChange={toggleHideCompleted}
+                />
+                Hide checked
+              </label>
+              <Button
+                variant="danger"
                 size="sm"
-                danger
-                onClick={() => persist({ items: items.filter((entry) => entry.id !== item.id) })}
+                disabled={controlsDisabled || completedCount(items) === 0}
+                onClick={clearCompleted}
               >
-                ×
-              </IconButton>
-            </li>
-          ))}
-        </ul>
-      )}
-    </article>
+                Clear checked
+              </Button>
+            </div>
+            {shown.length === 0 ? (
+              <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
+            ) : (
+              <ul
+                class={`todo-list${reorder.picked ? " is-reordering" : ""}`}
+                inert={reorder.picked ? true : undefined}
+              >
+                {shown.map((item, index) => (
+                  <TodoItemRow
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    reorder={reorder}
+                    onChange={changeItem}
+                    onRemove={removeItem}
+                  />
+                ))}
+              </ul>
+            )}
+          </article>
+        );
+      }}
+    </PickPlaceReorder>
   );
 }
