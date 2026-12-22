@@ -7,8 +7,7 @@ import { isTimeZone, localTimeZone } from "../data/recurrence";
 import { localDayKey } from "../data/calendar";
 import { blockOf, type Draft } from "../islands/EventBlock";
 import Button from "./ui/Button";
-import Field from "./ui/Field";
-import Input from "./ui/Input";
+import CalendarQuickAddForm from "./CalendarQuickAddForm";
 
 type CalendarEventDialogProps = {
   boards: Board[];
@@ -43,73 +42,6 @@ function emptyEventBlock(): EventBlockData {
     durationMinutes: 60,
     recurrence: null,
   };
-}
-
-type QuickAddFormProps = {
-  boards: Board[];
-  draft: Draft;
-  targetBoardId: string;
-  onBoardChange: (boardId: string) => void;
-  onUpdate: (patch: Partial<Draft>) => void;
-};
-
-function QuickAddForm({
-  boards,
-  draft,
-  targetBoardId,
-  onBoardChange,
-  onUpdate,
-}: QuickAddFormProps) {
-  return (
-    <div class="calendar-quick-add">
-      <Field label="Board">
-        <select
-          class="input"
-          value={targetBoardId}
-          onChange={(event) => onBoardChange((event.target as HTMLSelectElement).value)}
-        >
-          {boards.map((board) => (
-            <option key={board.id} value={board.id}>
-              {board.title}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Title">
-        <Input
-          value={draft.title}
-          onInput={(event) => onUpdate({ title: (event.target as HTMLInputElement).value })}
-        />
-      </Field>
-      <div class="row row-wrap">
-        <Field label="Date">
-          <Input
-            type="date"
-            value={draft.date}
-            onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
-          />
-        </Field>
-        <Field label="Time">
-          <Input
-            type="time"
-            value={draft.time}
-            onInput={(event) => onUpdate({ time: (event.target as HTMLInputElement).value })}
-          />
-        </Field>
-        <Field label="Duration (min)">
-          <Input
-            type="number"
-            min="0"
-            step="5"
-            value={draft.durationMinutes}
-            onInput={(event) =>
-              onUpdate({ durationMinutes: (event.target as HTMLInputElement).value })
-            }
-          />
-        </Field>
-      </div>
-    </div>
-  );
 }
 
 export default function CalendarEventDialog({
@@ -147,7 +79,7 @@ export default function CalendarEventDialog({
       onClose={onClose}
     >
       <h2 class="calendar-event-dialog-title">New event</h2>
-      <QuickAddForm
+      <CalendarQuickAddForm
         boards={boards}
         draft={draft}
         targetBoardId={targetBoardId}
