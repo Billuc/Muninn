@@ -69,7 +69,7 @@ export default function TodoDragList({
             height: `${drag.height}px`,
           }}
         >
-          <span class="todo-drag-preview-handle">↕</span>
+          <span class="todo-drag-preview-handle">⠿</span>
           <span class={`todo-drag-preview-text${draggedItem.completed ? " todo-item-done" : ""}`}>
             {draggedItem.text}
           </span>

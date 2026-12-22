@@ -44,7 +44,7 @@ export function BlockReorderPreview({ block, drag }: BlockReorderPreviewProps) {
         height: `${drag.height}px`,
       }}
     >
-      <span class="block-reorder-preview-handle">↕</span>
+      <span class="block-reorder-preview-handle">⠿</span>
       <BlockCardContent block={block} />
     </div>
   );
@@ -77,7 +77,7 @@ export default function BlockReorderCard({
         onPointerCancel={dragHandlers.onPointerCancel}
         onKeyDown={dragHandlers.onKeyDown}
       >
-        ↕
+        ⠿
       </IconButton>
       <BlockCardContent block={block} />
       <span class="block-reorder-position" aria-label={`Position ${position} of ${count}`}>

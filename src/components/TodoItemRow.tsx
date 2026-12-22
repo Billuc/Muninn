@@ -41,7 +41,7 @@ export default function TodoItemRow({
         onPointerCancel={dragHandlers.onPointerCancel}
         onKeyDown={dragHandlers.onKeyDown}
       >
-        ↕
+        ⠿
       </IconButton>
       <input
         type="checkbox"
