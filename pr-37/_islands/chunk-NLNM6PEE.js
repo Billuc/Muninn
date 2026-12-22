@@ -1,1 +1,0 @@
-import{b as o}from"./chunk-MJHUPWKV.js";import{g as r}from"./chunk-IY2YVU6N.js";function a(){return r(()=>({createBoard:e=>o().createBoard(e),deleteBoard:e=>o().deleteBoard(e),setFavorite:(e,t)=>o().setFavorite(e,t)}),[])}export{a};
