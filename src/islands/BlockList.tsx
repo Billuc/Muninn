@@ -46,6 +46,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
   async function placeBlock(id: string, targetIndex: number) {
     const updated = await reorderBlock(resolvedBoardId, id, targetIndex);
     if (updated) setBoard(updated);
+    revision.value += 1;
   }
 
   function closeReorder() {
