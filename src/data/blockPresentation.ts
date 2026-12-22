@@ -1,0 +1,26 @@
+import type { Block } from "./models";
+
+export const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
+  note: "Note block",
+  todo: "To-do list",
+  media: "Media block",
+  event: "Event block",
+  code: "Code block",
+};
+
+export function blockSummary(block: Block): string {
+  if (block.type === "note") return block.text.split("\n")[0].trim() || "Empty note";
+  if (block.type === "todo") {
+    const count = block.items.length;
+    if (!count) return "No to-dos";
+    const first = block.items.find((item) => !item.completed) ?? block.items[0];
+    return `${count} ${count === 1 ? "item" : "items"} · ${first.text}`;
+  }
+  if (block.type === "media") {
+    const count = block.mediaIds.length;
+    return count ? `${count} ${count === 1 ? "file" : "files"}` : "No media";
+  }
+  if (block.type === "event") return block.title.trim() || "Untitled event";
+  const firstLine = block.code.split("\n")[0].trim();
+  return `${block.language}${firstLine ? ` · ${firstLine}` : " · Empty code"}`;
+}

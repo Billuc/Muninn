@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
-import type { TodoItem } from "../data/models";
 import { moveItemToIndex } from "../data/reorder";
 import { todoDropIndex } from "../data/todos";
 
-export type TodoDragState = {
+export type DragItem = { id: string };
+
+export type DragState<T extends DragItem> = {
   id: string;
   pointerId: number;
   handle: HTMLButtonElement;
-  initialItems: TodoItem[];
+  initialItems: T[];
   originalIndex: number;
   targetIndex: number;
   startX: number;
@@ -24,25 +25,27 @@ export type TodoDragState = {
   dropping: boolean;
 };
 
-export type TodoDragHandleHandlers = {
+export type DragHandleHandlers = {
   onPointerDown: (event: PointerEvent) => void;
   onPointerUp: (event: PointerEvent) => void;
   onPointerCancel: (event: PointerEvent) => void;
   onKeyDown: (event: KeyboardEvent) => void;
 };
 
-type UseTodoDragOptions = {
-  items: TodoItem[];
+type UseDragReorderOptions<T extends DragItem> = {
+  items: T[];
   scope: string;
   disabled: boolean;
-  onDraggingChange: (dragging: boolean) => void;
+  keepActivity?: boolean;
+  scrollRoot?: "window" | "list";
+  onDraggingChange?: (dragging: boolean) => void;
   onReorder: (id: string, targetIndex: number) => Promise<void>;
 };
 
-function pointerTarget(list: HTMLUListElement | null, id: string, pointerY: number) {
+function pointerTarget(list: HTMLElement | null, id: string, pointerY: number) {
   if (!list) return undefined;
-  const rects = Array.from(list.querySelectorAll<HTMLElement>("[data-todo-id]"))
-    .filter((row) => row.dataset.todoId !== id)
+  const rects = Array.from(list.querySelectorAll<HTMLElement>("[data-drag-id]"))
+    .filter((row) => row.dataset.dragId !== id)
     .map((row) => {
       const rect = row.getBoundingClientRect();
       return { top: rect.top, height: rect.height };
@@ -50,48 +53,59 @@ function pointerTarget(list: HTMLUListElement | null, id: string, pointerY: numb
   return todoDropIndex(rects, pointerY);
 }
 
-function focusHandle(handle: HTMLButtonElement) {
+function focusHandle(handle: HTMLButtonElement, list: HTMLElement | null, id: string) {
   requestAnimationFrame(() => {
-    if (handle.isConnected) handle.focus({ preventScroll: true });
+    const current = handle.isConnected
+      ? handle
+      : Array.from(list?.querySelectorAll<HTMLElement>("[data-drag-id]") ?? [])
+          .find((element) => element.dataset.dragId === id)
+          ?.querySelector<HTMLButtonElement>("button");
+    current?.focus({ preventScroll: true });
   });
 }
 
-export default function useTodoDrag({
+export default function useDragReorder<T extends DragItem>({
   items,
   scope,
   disabled,
+  keepActivity = false,
+  scrollRoot = "window",
   onDraggingChange,
   onReorder,
-}: UseTodoDragOptions) {
-  const [drag, setDrag] = useState<TodoDragState | null>(null);
+}: UseDragReorderOptions<T>) {
+  const [drag, setDrag] = useState<DragState<T> | null>(null);
   const [saving, setSaving] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const dragRef = useRef<TodoDragState | null>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const dragRef = useRef<DragState<T> | null>(null);
+  const listRef = useRef<HTMLElement>(null);
   const itemsRef = useRef(items);
   const savingRef = useRef(false);
   const onReorderRef = useRef(onReorder);
   const onDraggingChangeRef = useRef(onDraggingChange);
-  const activity = sharedSignal("muninn:pickPlaceActivity", "");
+  const activity = sharedSignal("muninn:reorderActivity", "");
   itemsRef.current = items;
   onReorderRef.current = onReorder;
   onDraggingChangeRef.current = onDraggingChange;
 
-  function updateDrag(next: TodoDragState | null) {
+  function updateDrag(next: DragState<T> | null) {
     dragRef.current = next;
     setDrag(next);
+  }
+
+  function setListRef(element: HTMLElement | null) {
+    listRef.current = element;
   }
 
   function clearDrag(message = "") {
     const current = dragRef.current;
     dragRef.current = null;
     setDrag(null);
-    if (activity.value === scope) activity.value = "";
+    if (!keepActivity && activity.value === scope) activity.value = "";
     if (current?.active) {
-      onDraggingChangeRef.current(false);
-      focusHandle(current.handle);
+      onDraggingChangeRef.current?.(false);
+      focusHandle(current.handle, listRef.current, current.id);
     }
-    document.body.classList.remove("todo-dragging");
+    document.body.classList.remove("reorder-dragging");
     if (message) setAnnouncement(message);
   }
 
@@ -106,7 +120,7 @@ export default function useTodoDrag({
       return;
     }
     const handle = event.currentTarget as HTMLButtonElement;
-    const row = handle.closest<HTMLElement>("[data-todo-id]");
+    const row = handle.closest<HTMLElement>("[data-drag-id]");
     const originalIndex = itemsRef.current.findIndex((item) => item.id === id);
     if (!row || originalIndex < 0) return;
     const rect = row.getBoundingClientRect();
@@ -144,8 +158,8 @@ export default function useTodoDrag({
       pointerTarget(listRef.current, current.id, event.clientY) ?? current.targetIndex;
     if (firstMove) {
       activity.value = scope;
-      onDraggingChangeRef.current(true);
-      document.body.classList.add("todo-dragging");
+      onDraggingChangeRef.current?.(true);
+      document.body.classList.add("reorder-dragging");
     }
     updateDrag({
       ...current,
@@ -215,14 +229,14 @@ export default function useTodoDrag({
     } finally {
       savingRef.current = false;
       setSaving(false);
-      focusHandle(handle);
+      focusHandle(handle, listRef.current, id);
     }
   }
 
   useEffect(() => {
     if (!drag) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && dragRef.current) {
         event.preventDefault();
         void finishDrag(false);
       }
@@ -254,14 +268,19 @@ export default function useTodoDrag({
       const current = dragRef.current;
       if (!current?.active || current.dropping) return;
       const edge = 56;
+      const list = scrollRoot === "list" ? listRef.current : null;
+      const bounds = list?.getBoundingClientRect();
+      const start = (bounds?.top ?? 0) + edge;
+      const end = (bounds?.bottom ?? window.innerHeight) - edge;
       const delta =
-        current.pointerY < edge
-          ? -Math.ceil((edge - current.pointerY) / 4)
-          : current.pointerY > window.innerHeight - edge
-            ? Math.ceil((current.pointerY - (window.innerHeight - edge)) / 4)
+        current.pointerY < start
+          ? -Math.ceil((start - current.pointerY) / 4)
+          : current.pointerY > end
+            ? Math.ceil((current.pointerY - end) / 4)
             : 0;
       if (delta) {
-        window.scrollBy(0, delta);
+        if (list) list.scrollTop += delta;
+        else window.scrollBy(0, delta);
         const targetIndex = pointerTarget(listRef.current, current.id, current.pointerY);
         if (targetIndex !== undefined && targetIndex !== current.targetIndex) {
           updateDrag({ ...current, targetIndex });
@@ -272,7 +291,7 @@ export default function useTodoDrag({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [drag?.active, drag?.dropping]);
+  }, [drag?.active, drag?.dropping, scrollRoot]);
 
   useEffect(() => {
     if (disabled && dragRef.current) void finishDrag(false);
@@ -280,12 +299,12 @@ export default function useTodoDrag({
 
   useEffect(() => {
     return () => {
-      document.body.classList.remove("todo-dragging");
-      if (activity.value === scope) activity.value = "";
+      document.body.classList.remove("reorder-dragging");
+      if (!keepActivity && activity.value === scope) activity.value = "";
     };
   }, [activity, scope]);
 
-  function getHandleProps(id: string): TodoDragHandleHandlers {
+  function getHandleProps(id: string): DragHandleHandlers {
     return {
       onPointerDown: (event) => startDrag(event, id),
       onPointerUp: (event) => finishPointer(event, true),
@@ -298,5 +317,5 @@ export default function useTodoDrag({
     ? moveItemToIndex(drag.initialItems, drag.id, drag.targetIndex)
     : items;
 
-  return { listRef, drag, displayItems, saving, announcement, getHandleProps };
+  return { listRef: setListRef, drag, displayItems, saving, announcement, getHandleProps };
 }

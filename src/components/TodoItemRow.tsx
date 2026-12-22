@@ -1,6 +1,6 @@
 import { h } from "preact";
 import type { TodoItem } from "../data/models";
-import type { TodoDragHandleHandlers } from "./useTodoDrag";
+import type { DragHandleHandlers } from "./useDragReorder";
 import IconButton from "./ui/IconButton";
 import Input from "./ui/Input";
 
@@ -9,7 +9,7 @@ type TodoItemRowProps = {
   disabled: boolean;
   handleDisabled: boolean;
   dragging: boolean;
-  dragHandlers: TodoDragHandleHandlers;
+  dragHandlers: DragHandleHandlers;
   onChange: (item: TodoItem) => void;
   onRemove: (id: string) => void;
 };
@@ -28,7 +28,7 @@ export default function TodoItemRow({
   if (dragging) classes.push("is-dragging");
 
   return (
-    <li data-todo-id={item.id} class={classes.join(" ")}>
+    <li data-todo-id={item.id} data-drag-id={item.id} class={classes.join(" ")}>
       <IconButton
         label={dragging ? "Dragging to-do" : "Drag to-do to reorder"}
         size="sm"

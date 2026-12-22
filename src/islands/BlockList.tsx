@@ -1,5 +1,5 @@
 import { h, Fragment } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard, reorderBlock } from "../data/storage";
@@ -8,24 +8,13 @@ import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
 import EventBlock from "./EventBlock";
 import CodeBlock from "./CodeBlock";
-import PickPlaceReorder, {
-  pickPlaceItemClass,
-  pickedReorderStyle,
-} from "../components/PickPlaceReorder";
+import BlockReorderDialog from "../components/BlockReorderDialog";
 import { BlockReorderContext } from "../components/blockReorderContext";
 
 type BlockComponentProps = {
   boardId: string;
   first: boolean;
   last: boolean;
-};
-
-const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
-  note: "Note block",
-  todo: "To-do list",
-  media: "Media block",
-  event: "Event block",
-  code: "Code block",
 };
 
 function renderBlock(block: Block, props: BlockComponentProps) {
@@ -43,8 +32,11 @@ export default function BlockList({ boardId }: { boardId: string }) {
       ? ""
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
-  const listRef = useRef<HTMLDivElement>(null);
+  const [reorderId, setReorderId] = useState<string | null>(null);
   const revision = sharedSignal("muninn:boardRevision", 0);
+  const activity = sharedSignal("muninn:reorderActivity", "");
+  const reorderScope = `blocks:${resolvedBoardId}`;
+  const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
   useEffect(() => {
     if (!resolvedBoardId) return;
@@ -56,6 +48,21 @@ export default function BlockList({ boardId }: { boardId: string }) {
     if (updated) setBoard(updated);
   }
 
+  function closeReorder() {
+    const id = reorderId;
+    if (activity.value === reorderScope) activity.value = "";
+    setReorderId(null);
+    if (!id) return;
+    requestAnimationFrame(() => {
+      const block = Array.from(document.querySelectorAll<HTMLElement>("[data-block-id]")).find(
+        (element) => element.dataset.blockId === id,
+      );
+      block
+        ?.querySelector<HTMLButtonElement>(".block-reorder-open")
+        ?.focus({ preventScroll: true });
+    });
+  }
+
   if (!resolvedBoardId)
     return <p class="empty-state">No board selected. Choose a board from the board list.</p>;
   if (!board) return <p class="empty-state">Loading blocks...</p>;
@@ -65,68 +72,35 @@ export default function BlockList({ boardId }: { boardId: string }) {
   }
 
   return (
-    <PickPlaceReorder
-      scope={`blocks:${resolvedBoardId}`}
-      label="Block reordering"
-      itemCount={board.blocks.length}
-      resetKey={revision.value}
-      onPlace={placeBlock}
-    >
-      {(reorder) => (
-        <BlockReorderContext.Provider
-          value={{
-            pickedId: reorder.pickedId,
-            disabled: reorder.disabled,
-            onPick: (id, trigger) => {
-              const block = board.blocks.find((item) => item.id === id);
-              if (listRef.current && block) {
-                reorder.pick(id, trigger, listRef.current, BLOCK_TYPE_LABELS[block.type]);
-              }
-            },
-          }}
-        >
-          <div
-            class={`block-list${reorder.picked ? " is-reordering" : ""}`}
-            ref={listRef}
-            inert={reorder.picked ? true : undefined}
-          >
-            {board.blocks.map((block, index) => {
-              const picked = reorder.picked;
-              const isPicked = picked?.id === block.id;
-              const props = {
+    <Fragment>
+      <BlockReorderContext.Provider
+        value={{
+          disabled: reorderId !== null || externalReorder,
+          onOpenReorder: setReorderId,
+        }}
+      >
+        <div class="block-list">
+          {board.blocks.map((block, index) => (
+            <div key={block.id} data-block-id={block.id} class="block-reorder-item">
+              {renderBlock(block, {
                 boardId: resolvedBoardId,
                 first: index === 0,
                 last: index === board.blocks.length - 1,
-              };
-              return (
-                <Fragment key={block.id}>
-                  {isPicked && picked && (
-                    <div
-                      data-reorder-placeholder={block.id}
-                      class="pick-place-placeholder block-reorder-placeholder"
-                      style={{ height: `${picked.placeholderHeight}px` }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <div
-                    data-block-id={block.id}
-                    data-reorder-id={block.id}
-                    class={pickPlaceItemClass(
-                      "block-reorder-item pick-place-item",
-                      picked,
-                      index,
-                      block.id,
-                    )}
-                    style={isPicked && picked ? pickedReorderStyle(picked) : undefined}
-                  >
-                    {renderBlock(block, props)}
-                  </div>
-                </Fragment>
-              );
-            })}
-          </div>
-        </BlockReorderContext.Provider>
+              })}
+            </div>
+          ))}
+        </div>
+      </BlockReorderContext.Provider>
+      {reorderId && (
+        <BlockReorderDialog
+          blocks={board.blocks}
+          initialBlockId={reorderId}
+          scope={reorderScope}
+          disabled={externalReorder}
+          onClose={closeReorder}
+          onReorder={placeBlock}
+        />
       )}
-    </PickPlaceReorder>
+    </Fragment>
   );
 }

@@ -15,8 +15,6 @@ type BlockActionsProps = {
 export default function BlockActions({ boardId, blockId, first, last }: BlockActionsProps) {
   const revision = sharedSignal("muninn:boardRevision", 0);
   const reorder = useContext(BlockReorderContext);
-  const picked = reorder.pickedId === blockId;
-  const reordering = reorder.pickedId !== null || reorder.disabled;
 
   async function move(direction: -1 | 1) {
     await moveBlock(boardId, blockId, direction);
@@ -31,18 +29,18 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
   return (
     <div class="block-actions">
       <IconButton
-        label={picked ? "Block picked for reordering" : "Pick block to reorder"}
+        label="Reorder blocks"
         size="sm"
-        disabled={(reorder.pickedId !== null && !picked) || reorder.disabled}
-        class={picked ? "pick-place-active" : "block-reorder-pick"}
-        onClick={(event) => reorder.onPick(blockId, event.currentTarget as HTMLButtonElement)}
+        disabled={reorder.disabled}
+        class="block-reorder-open"
+        onClick={() => reorder.onOpenReorder(blockId)}
       >
         ↕
       </IconButton>
       <IconButton
         label="Move block up"
         size="sm"
-        disabled={first || reordering}
+        disabled={first || reorder.disabled}
         onClick={() => move(-1)}
       >
         ↑
@@ -50,12 +48,18 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
       <IconButton
         label="Move block down"
         size="sm"
-        disabled={last || reordering}
+        disabled={last || reorder.disabled}
         onClick={() => move(1)}
       >
         ↓
       </IconButton>
-      <IconButton label="Delete block" size="sm" danger disabled={reordering} onClick={remove}>
+      <IconButton
+        label="Delete block"
+        size="sm"
+        danger
+        disabled={reorder.disabled}
+        onClick={remove}
+      >
         ×
       </IconButton>
     </div>

@@ -1,7 +1,7 @@
 import { h, Fragment } from "preact";
 import type { TodoItem } from "../data/models";
 import TodoItemRow from "./TodoItemRow";
-import useTodoDrag from "./useTodoDrag";
+import useDragReorder from "./useDragReorder";
 
 type TodoDragListProps = {
   items: TodoItem[];
@@ -22,7 +22,7 @@ export default function TodoDragList({
   onChange,
   onRemove,
 }: TodoDragListProps) {
-  const { listRef, drag, displayItems, saving, announcement, getHandleProps } = useTodoDrag({
+  const { listRef, drag, displayItems, saving, announcement, getHandleProps } = useDragReorder({
     items,
     scope,
     disabled,

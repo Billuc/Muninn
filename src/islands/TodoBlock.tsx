@@ -28,7 +28,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
-  const activity = sharedSignal("muninn:pickPlaceActivity", "");
+  const activity = sharedSignal("muninn:reorderActivity", "");
   const scope = `todo:${boardId}:${block.id}`;
   const reorderDisabled = activity.value !== "" && activity.value !== scope;
   const controlsDisabled = reorderDisabled || dragging;
