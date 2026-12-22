@@ -47,7 +47,7 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-export function draftOf(block: EventBlockData): Draft {
+function draftOf(block: EventBlockData): Draft {
   const timeZone = block.timeZone || localTimeZone();
   const startsAt = Date.parse(block.startsAt);
   const parts = zonedParts(Number.isNaN(startsAt) ? Date.now() : startsAt, timeZone);

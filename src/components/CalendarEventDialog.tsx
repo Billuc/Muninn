@@ -3,35 +3,43 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Board, EventBlock as EventBlockData } from "../data/models";
 import { createId } from "../data/storage";
 import { boardService } from "../services/boardService";
-import { expandEvent, isTimeZone, localTimeZone, zonedToInstant } from "../data/recurrence";
-import { parseDayKey } from "../data/calendar";
-import { blockOf, draftOf, type Draft } from "../islands/EventBlock";
-import EventEditor from "./EventEditor";
+import { isTimeZone, localTimeZone } from "../data/recurrence";
+import { localDayKey } from "../data/calendar";
+import { blockOf, type Draft } from "../islands/EventBlock";
 import Button from "./ui/Button";
 import Field from "./ui/Field";
 import Input from "./ui/Input";
 
-const PREVIEW_WINDOW_MS = 400 * 86_400_000;
-const PREVIEW_LIMIT = 5;
-
 type CalendarEventDialogProps = {
   boards: Board[];
-  dayKey?: string;
-  boardId?: string;
-  block?: EventBlockData;
+  initialDayKey?: string;
   onClose: () => void;
 };
 
-function newEventOnDay(dayKey: string): EventBlockData {
-  const { year, month, day } = parseDayKey(dayKey);
-  const timeZone = localTimeZone();
-  const startsAt = zonedToInstant({ year, month, day, hour: 9, minute: 0, second: 0 }, timeZone);
+function newDraft(dayKey: string): Draft {
+  return {
+    title: "",
+    date: dayKey,
+    time: "09:00",
+    timeZone: localTimeZone(),
+    durationMinutes: "60",
+    frequency: "none",
+    interval: "1",
+    weekdays: [],
+    endKind: "never",
+    until: "",
+    count: "10",
+    exceptions: [],
+  };
+}
+
+function emptyEventBlock(): EventBlockData {
   return {
     id: createId(),
     type: "event",
     title: "",
-    startsAt: new Date(startsAt).toISOString(),
-    timeZone,
+    startsAt: new Date().toISOString(),
+    timeZone: localTimeZone(),
     durationMinutes: 60,
     recurrence: null,
   };
@@ -74,6 +82,13 @@ function QuickAddForm({
         />
       </Field>
       <div class="row row-wrap">
+        <Field label="Date">
+          <Input
+            type="date"
+            value={draft.date}
+            onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
+          />
+        </Field>
         <Field label="Time">
           <Input
             type="time"
@@ -99,15 +114,14 @@ function QuickAddForm({
 
 export default function CalendarEventDialog({
   boards,
-  dayKey,
-  boardId,
-  block,
+  initialDayKey,
   onClose,
 }: CalendarEventDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const isCreate = !block;
-  const [targetBoardId, setTargetBoardId] = useState(boardId ?? boards[0]?.id ?? "");
-  const [draft, setDraft] = useState<Draft>(() => draftOf(block ?? newEventOnDay(dayKey ?? "")));
+  const [targetBoardId, setTargetBoardId] = useState(boards[0]?.id ?? "");
+  const [draft, setDraft] = useState<Draft>(() =>
+    newDraft(initialDayKey ?? localDayKey(new Date())),
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -120,61 +134,34 @@ export default function CalendarEventDialog({
   }
 
   async function save() {
-    if (!isTimeZone(draft.timeZone)) return;
-    if (isCreate) {
-      const base = newEventOnDay(dayKey ?? "");
-      const created = blockOf(draft, base);
-      const updated = await boardService.addBlock(targetBoardId, created);
-      if (updated) onClose();
-      return;
-    }
-    if (!block || !boardId) return;
-    const updated = await boardService.updateBlock(boardId, blockOf(draft, block));
+    if (!isTimeZone(draft.timeZone) || !targetBoardId || !draft.date || !draft.time) return;
+    const updated = await boardService.addBlock(targetBoardId, blockOf(draft, emptyEventBlock()));
     if (updated) onClose();
   }
-
-  const timeZoneValid = isTimeZone(draft.timeZone);
-  const preview = timeZoneValid && block ? blockOf(draft, block) : null;
-  const upcoming =
-    !preview || draft.frequency === "none"
-      ? []
-      : expandEvent(preview, { start: Date.now(), end: Date.now() + PREVIEW_WINDOW_MS }).slice(
-          0,
-          PREVIEW_LIMIT,
-        );
 
   return (
     <dialog
       ref={dialogRef}
       class="calendar-event-dialog"
-      aria-label={isCreate ? "Create event" : "Edit event"}
+      aria-label="Create event"
       onClose={onClose}
     >
-      <h2 class="calendar-event-dialog-title">{isCreate ? "New event" : "Edit event"}</h2>
-      {isCreate ? (
-        <QuickAddForm
-          boards={boards}
-          draft={draft}
-          targetBoardId={targetBoardId}
-          onBoardChange={setTargetBoardId}
-          onUpdate={update}
-        />
-      ) : (
-        <EventEditor
-          draft={draft}
-          timeZoneValid={timeZoneValid}
-          upcoming={upcoming}
-          onUpdate={update}
-        />
-      )}
+      <h2 class="calendar-event-dialog-title">New event</h2>
+      <QuickAddForm
+        boards={boards}
+        draft={draft}
+        targetBoardId={targetBoardId}
+        onBoardChange={setTargetBoardId}
+        onUpdate={update}
+      />
       <div class="row">
         <Button
           variant="primary"
           size="sm"
-          disabled={!timeZoneValid || (isCreate && !targetBoardId)}
+          disabled={!targetBoardId || !draft.date || !draft.time}
           onClick={save}
         >
-          {isCreate ? "Create" : "Save"}
+          Create
         </Button>
         <Button variant="ghost" size="sm" onClick={() => dialogRef.current?.close()}>
           Cancel

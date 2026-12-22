@@ -1,7 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
-import type { Board, EventBlock as EventBlockData } from "../data/models";
+import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
 import { expandEvent, type Occurrence } from "../data/recurrence";
 import {
@@ -18,13 +18,9 @@ import {
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import CalendarEventDialog from "../components/CalendarEventDialog";
+import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 
 type ViewMode = "month" | "week";
-
-type DialogState =
-  | { mode: "create"; dayKey: string }
-  | { mode: "edit"; boardId: string; block: EventBlockData }
-  | null;
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -54,7 +50,8 @@ export default function CalendarView() {
   const [view, setView] = useState<ViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
-  const [dialog, setDialog] = useState<DialogState>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
   const revision = sharedSignal("muninn:boardsRevision", 0);
 
   useEffect(() => {
@@ -71,16 +68,14 @@ export default function CalendarView() {
   };
 
   const occurrences: Occurrence[] = [];
-  const boardTitles = new Map<string, string>();
-  const eventBlocks = new Map<string, { boardId: string; block: EventBlockData }>();
+  const eventBoards = new Map<string, { boardId: string; boardTitle: string }>();
   for (const board of boards) {
     if (boardId !== "all" && board.id !== boardId) continue;
     for (const block of board.blocks) {
       if (block.type !== "event") continue;
-      eventBlocks.set(block.id, { boardId: board.id, block });
+      eventBoards.set(block.id, { boardId: board.id, boardTitle: board.title });
       for (const occurrence of expandEvent(block, range)) {
         occurrences.push(occurrence);
-        boardTitles.set(occurrence.blockId, board.title);
       }
     }
   }
@@ -91,6 +86,13 @@ export default function CalendarView() {
       ? formatMonthLabel(anchorParts.year, anchorParts.month)
       : formatWeekLabel(first, last);
 
+  const selectedEvents: DayEventEntry[] = selectedDay
+    ? (byDay.get(selectedDay) ?? []).flatMap((entry) => {
+        const board = eventBoards.get(entry.occurrence.blockId);
+        return board ? [{ ...entry, boardId: board.boardId, boardTitle: board.boardTitle }] : [];
+      })
+    : [];
+
   function move(delta: number) {
     if (view === "month") {
       const next = shiftMonth(anchorParts.year, anchorParts.month, delta);
@@ -100,14 +102,8 @@ export default function CalendarView() {
     setAnchor(shiftDayKey(anchor, delta * 7));
   }
 
-  function openCreate(dayKey: string) {
-    setDialog({ mode: "create", dayKey });
-  }
-
-  function openEdit(blockId: string) {
-    const entry = eventBlocks.get(blockId);
-    if (!entry) return;
-    setDialog({ mode: "edit", boardId: entry.boardId, block: entry.block });
+  function toggleDay(dayKey: string) {
+    setSelectedDay((current) => (current === dayKey ? null : dayKey));
   }
 
   return (
@@ -147,6 +143,13 @@ export default function CalendarView() {
             </option>
           ))}
         </select>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
+        >
+          New event
+        </Button>
       </div>
 
       <div
@@ -162,28 +165,17 @@ export default function CalendarView() {
           const classes = ["calendar-day"];
           if (!day.inMonth) classes.push("is-outside");
           if (day.key === todayKey) classes.push("is-today");
+          if (day.key === selectedDay) classes.push("is-selected");
           return (
-            <div
-              class={classes.join(" ")}
-              key={day.key}
-              onClick={(event) => {
-                if (event.target === event.currentTarget) openCreate(day.key);
-              }}
-            >
+            <div class={classes.join(" ")} key={day.key} onClick={() => toggleDay(day.key)}>
               <span class="calendar-day-number">{day.dayOfMonth}</span>
               <ul class="calendar-events">
-                {dayOccurrences.map(({ occurrence, continued, continues }) => (
-                  <li
-                    class={continued ? "calendar-event is-continued" : "calendar-event"}
-                    key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
-                  >
-                    <button
-                      type="button"
-                      class="calendar-event-button"
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        openEdit(occurrence.blockId);
-                      }}
+                {dayOccurrences.map(({ occurrence, continued, continues }) => {
+                  const board = eventBoards.get(occurrence.blockId);
+                  return (
+                    <li
+                      class={continued ? "calendar-event is-continued" : "calendar-event"}
+                      key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
                     >
                       <span class="calendar-event-time">
                         {continued ? "…" : formatTime(occurrence.start)}
@@ -192,31 +184,37 @@ export default function CalendarView() {
                         {occurrence.title || "Untitled event"}
                       </span>
                       {continues ? <span class="calendar-event-more">→</span> : null}
-                      {boardId === "all" ? (
-                        <span class="calendar-event-board">
-                          {boardTitles.get(occurrence.blockId)}
-                        </span>
+                      {boardId === "all" && board ? (
+                        <span class="calendar-event-board">{board.boardTitle}</span>
                       ) : null}
-                    </button>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );
         })}
       </div>
 
+      {selectedDay ? (
+        <CalendarDayPanel
+          dayKey={selectedDay}
+          events={selectedEvents}
+          onAddEvent={() => setCreating({ dayKey: selectedDay })}
+          onClose={() => setSelectedDay(null)}
+        />
+      ) : null}
+
       <p class="calendar-hint">
-        Click an empty day to create an event, or click an event to edit it.
+        Click a day to see its events and add new ones. Selecting an event in the day list opens its
+        board.
       </p>
 
-      {dialog ? (
+      {creating ? (
         <CalendarEventDialog
           boards={boards}
-          dayKey={dialog.mode === "create" ? dialog.dayKey : undefined}
-          boardId={dialog.mode === "edit" ? dialog.boardId : undefined}
-          block={dialog.mode === "edit" ? dialog.block : undefined}
-          onClose={() => setDialog(null)}
+          initialDayKey={creating.dayKey}
+          onClose={() => setCreating(null)}
         />
       ) : null}
     </section>
