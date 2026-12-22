@@ -31,5 +31,3 @@ export default function useDragReorder<T extends DragItem>(options: UseDragReord
 
   return { listRef: setListRef, drag, displayItems, saving, announcement, getHandleProps };
 }
-
-export type { DragHandleHandlers, DragItem, DragState } from "./dragTypes";

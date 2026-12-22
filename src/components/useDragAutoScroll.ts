@@ -33,5 +33,5 @@ export default function useDragAutoScroll<T extends DragItem>({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [drag?.active, drag?.dropping, context.scrollRoot]);
+  }, [context, drag?.active, drag?.dropping, context.scrollRoot]);
 }

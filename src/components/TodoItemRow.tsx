@@ -39,7 +39,7 @@ export default function TodoItemRow({
   return (
     <li data-todo-id={item.id} data-drag-id={item.id} class={classes.join(" ")}>
       <IconButton
-        label={dragging ? "Dragging to-do" : "Drag to-do to reorder"}
+        label="Drag to-do to reorder"
         size="sm"
         disabled={handleDisabled}
         shortcuts="ArrowUp ArrowDown Home End"

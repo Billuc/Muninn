@@ -5,14 +5,13 @@ import type { DragContext, DragItem } from "./dragTypes";
 export default function useDragLifecycle<T extends DragItem>(context: DragContext<T>) {
   useEffect(() => {
     if (context.disabled && context.dragRef.current) void finishDrag(context, false);
-  }, [context.disabled]);
+  }, [context, context.disabled]);
 
   useEffect(() => {
+    const { activity, scope, keepActivity } = context;
     return () => {
       document.body.classList.remove("reorder-dragging");
-      if (!context.keepActivity && context.activity.value === context.scope) {
-        context.activity.value = "";
-      }
+      if (!keepActivity && activity.value === scope) activity.value = "";
     };
-  }, [context.activity, context.scope, context.keepActivity]);
+  }, [context, context.activity, context.scope, context.keepActivity]);
 }

@@ -76,7 +76,6 @@ export default function BlockReorderDialog({
             key={block.id}
             block={block}
             position={index + 1}
-            count={blocks.length}
             handleDisabled={disabled || saving || (drag !== null && drag.id !== block.id)}
             dragging={Boolean(drag?.active && drag.id === block.id)}
             dragHandlers={getHandleProps(block.id)}

@@ -9,7 +9,6 @@ import IconButton from "./ui/IconButton";
 type BlockReorderCardProps = {
   block: Block;
   position: number;
-  count: number;
   handleDisabled: boolean;
   dragging: boolean;
   dragHandlers: DragHandleHandlers;
@@ -18,7 +17,6 @@ type BlockReorderCardProps = {
 export default function BlockReorderCard({
   block,
   position,
-  count,
   handleDisabled,
   dragging,
   dragHandlers,
@@ -31,7 +29,7 @@ export default function BlockReorderCard({
       class={`block-reorder-card${dragging ? " is-dragging" : ""}`}
     >
       <IconButton
-        label={`Drag ${label}, position ${position} of ${count}, to reorder`}
+        label={`Drag ${label} to reorder`}
         size="sm"
         disabled={handleDisabled}
         shortcuts="ArrowUp ArrowDown Home End"

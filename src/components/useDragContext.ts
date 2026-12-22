@@ -27,21 +27,26 @@ export default function useDragContext<T extends DragItem>({
   onReorderRef.current = onReorder;
   onDraggingChangeRef.current = onDraggingChange;
 
-  const context: DragContext<T> = {
-    itemsRef,
-    listRef,
-    dragRef,
-    savingRef,
-    onReorderRef,
-    onDraggingChangeRef,
-    activity,
-    scope,
-    disabled,
-    keepActivity,
-    scrollRoot,
-    announce,
-    setDrag,
-    setSaving,
-  };
+  const contextRef = useRef<DragContext<T> | null>(null);
+  if (!contextRef.current) {
+    contextRef.current = {
+      itemsRef,
+      listRef,
+      dragRef,
+      savingRef,
+      onReorderRef,
+      onDraggingChangeRef,
+      activity,
+      scope,
+      disabled,
+      keepActivity,
+      scrollRoot,
+      announce,
+      setDrag,
+      setSaving,
+    };
+  }
+  const context = contextRef.current;
+  Object.assign(context, { activity, scope, disabled, keepActivity, scrollRoot, announce });
   return { context, drag, saving, announcement };
 }

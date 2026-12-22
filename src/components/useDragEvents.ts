@@ -37,5 +37,5 @@ export default function useDragEvents<T extends DragItem>({
       window.removeEventListener("pointercancel", onPointerCancel);
       window.removeEventListener("blur", onBlur);
     };
-  }, [drag?.pointerId]);
+  }, [context, drag?.pointerId]);
 }
