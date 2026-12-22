@@ -1,0 +1,59 @@
+<!DOCTYPE html><html data-theme="dusk"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Muninn</title><link rel="icon" href="data:image/svg+xml,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22>&lt;rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e08a3c%22/>&lt;circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%231a1714%22/>&lt;/svg>"/><link rel="stylesheet" href="/Muninn/pr-42/assets/style.css"/><script>
+              (function() {
+                var params = new URLSearchParams(location.search);
+                var theme = params.get('theme') || localStorage.getItem('muninn-theme') || 'dusk';
+                document.documentElement.setAttribute('data-theme', theme);
+              })();
+            </script><script>
+              (function() {
+                var params = new URLSearchParams(location.search);
+                if (params.get('seed') !== 'demo') return;
+                var req = indexedDB.open('muninn', 3);
+                req.onupgradeneeded = function(e) {
+                  var db = e.target.result;
+                  if (!db.objectStoreNames.contains('boards')) {
+                    db.createObjectStore('boards', { keyPath: 'id' });
+                  }
+                  if (!db.objectStoreNames.contains('media')) {
+                    db.createObjectStore('media', { keyPath: 'id' });
+                  }
+                };
+                req.onsuccess = function(e) {
+                  var db = e.target.result;
+                  var tx = db.transaction('boards', 'readwrite');
+                  var store = tx.objectStore('boards');
+                  var check = store.getAll();
+                  check.onsuccess = function() {
+                    if (check.result.length > 0) {
+                      location.href = '/board?id=' + check.result[0].id;
+                      return;
+                    }
+                    var now = Date.now();
+                    var board = {
+                      id: 'demo-board-1',
+                      title: 'Trip to Paris',
+                      favorite: true,
+                      createdAt: now,
+                      updatedAt: now,
+                      blocks: [
+                        { id: 'b1', type: 'note', text: 'Flight AF1234 departs at 08:30 from CDG Terminal 2E. Remember to check in online 24h before.' },
+                        { id: 'b2', type: 'todo', items: [
+                          { id: 't1', text: 'Book hotel near Eiffel Tower', completed: true },
+                          { id: 't2', text: 'Reserve Louvre museum tickets', completed: true },
+                          { id: 't3', text: 'Make dinner reservation for Friday', completed: false },
+                          { id: 't4', text: 'Buy metro card on arrival', completed: false },
+                          { id: 't5', text: 'Pack power adapter for EU outlets', completed: false }
+                        ]},
+                        { id: 'b3', type: 'event', title: 'Flight to Paris', startsAt: new Date(now + 86400000).toISOString(), timeZone: 'Europe/Paris', durationMinutes: 120, recurrence: null },
+                        { id: 'b4', type: 'event', title: 'Eiffel Tower visit', startsAt: new Date(now + 2*86400000).toISOString(), timeZone: 'Europe/Paris', durationMinutes: 90, recurrence: null },
+                        { id: 'b5', type: 'note', text: 'Restaurant recommendations:\n- Le Petit Bistrot (French onion soup)\n- Cafe de Flore (hot chocolate)\n- Maison Kayser (croissants)' }
+                      ]
+                    };
+                    store.put(board);
+                    tx.oncomplete = function() {
+                      location.href = '/board?id=demo-board-1';
+                    };
+                  };
+                };
+              })();
+            </script></head><body><div class="app-shell"><aside class="sidebar"><a href="/Muninn/pr-42/" class="sidebar-logo"><span class="sidebar-logo-mark">M</span><span>Muninn</span></a><nav class="sidebar-nav"><a href="/Muninn/pr-42/" class="sidebar-link is-active"><span class="sidebar-link-icon">⌂</span><span>Home</span></a><a href="/Muninn/pr-42/boards" class="sidebar-link"><span class="sidebar-link-icon">▤</span><span>Boards</span></a><a href="/Muninn/pr-42/calendar" class="sidebar-link"><span class="sidebar-link-icon">▦</span><span>Calendar</span></a><a href="/Muninn/pr-42/styleguide" class="sidebar-link"><span class="sidebar-link-icon">◈</span><span>Style</span></a></nav></aside><div class="app-main"><main class="app-content"><header class="page-header"><h1>Muninn</h1></header><div class="dashboard"><div data-island="C8McNJoPavmSUAjJX3NPL1_YL_eAGCyr1as1_TIHla4" data-props="[{}]"><section class="dashboard-widget"><h2>Upcoming events</h2><p class="dashboard-empty">No events in the next 30 days.</p></section></div><script type="module" src="/Muninn/pr-42/_islands/UpcomingEvents.C8McNJoPavmSUAjJX3NPL1_YL_eAGCyr1as1_TIHla4.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-G2EOVLGF.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-P6OE7A76.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-5WFEI377.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-IY2YVU6N.js"></script><div data-island="c-opuzYt7uHug0wJkCvraZXY1okVgpwalM10vxDaep0" data-props="[{}]"><section class="dashboard-widget"><h2>Favorite boards</h2><p class="dashboard-empty">No favorite boards yet. Star a board from the <a href="/Muninn/pr-42/boards">boards page</a> to pin it here.</p></section></div><script type="module" src="/Muninn/pr-42/_islands/FavoriteBoards.c-opuzYt7uHug0wJkCvraZXY1okVgpwalM10vxDaep0.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-G2EOVLGF.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-P6OE7A76.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-5WFEI377.js"></script><script type="module" src="/Muninn/pr-42/_islands/chunk-IY2YVU6N.js"></script></div></main></div><nav class="bottom-nav"><a href="/Muninn/pr-42/" class="bottom-nav-link is-active"><span class="bottom-nav-icon">⌂</span><span>Home</span></a><a href="/Muninn/pr-42/boards" class="bottom-nav-link"><span class="bottom-nav-icon">▤</span><span>Boards</span></a><a href="/Muninn/pr-42/calendar" class="bottom-nav-link"><span class="bottom-nav-icon">▦</span><span>Calendar</span></a><a href="/Muninn/pr-42/styleguide" class="bottom-nav-link"><span class="bottom-nav-icon">◈</span><span>Style</span></a></nav></div></body></html>
