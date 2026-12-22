@@ -1,6 +1,7 @@
 import { h } from "preact";
 import type { TodoItem } from "../data/models";
 import type { DragHandleHandlers } from "./dragTypes";
+import { DRAG_HANDLE_TITLE } from "./dragShared";
 import IconButton from "./ui/IconButton";
 import Input from "./ui/Input";
 
@@ -33,8 +34,8 @@ export default function TodoItemRow({
         label={dragging ? "Dragging to-do" : "Drag to-do to reorder"}
         size="sm"
         disabled={handleDisabled}
-        grabbed={dragging}
         shortcuts="ArrowUp ArrowDown Home End"
+        title={DRAG_HANDLE_TITLE}
         class="todo-drag-handle"
         onPointerDown={dragHandlers.onPointerDown}
         onPointerUp={dragHandlers.onPointerUp}

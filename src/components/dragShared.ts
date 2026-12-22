@@ -1,5 +1,7 @@
 import { todoDropIndex } from "../data/todos";
 
+export const DRAG_HANDLE_TITLE = "Drag to reorder. Keyboard: Arrow Up, Arrow Down, Home, End.";
+
 export function pointerTarget(list: HTMLElement | null, id: string, pointerY: number) {
   if (!list) return undefined;
   const rects = Array.from(list.querySelectorAll<HTMLElement>("[data-drag-id]"))

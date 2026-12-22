@@ -7,8 +7,8 @@ export type IconButtonProps = {
   onPointerUp?: (event: PointerEvent) => void;
   onPointerCancel?: (event: PointerEvent) => void;
   onKeyDown?: (event: KeyboardEvent) => void;
-  grabbed?: boolean;
   shortcuts?: string;
+  title?: string;
   disabled?: boolean;
   danger?: boolean;
   size?: "sm" | "md";
@@ -24,8 +24,8 @@ export default function IconButton({
   onPointerUp,
   onPointerCancel,
   onKeyDown,
-  grabbed,
   shortcuts,
+  title,
   disabled = false,
   danger = false,
   size = "md",
@@ -44,8 +44,8 @@ export default function IconButton({
       class={classes.join(" ")}
       type="button"
       aria-label={label}
-      aria-grabbed={grabbed}
       aria-keyshortcuts={shortcuts}
+      title={title}
       disabled={disabled}
       onClick={onClick}
       onPointerDown={onPointerDown}
