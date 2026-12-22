@@ -1,28 +1,25 @@
 import { useEffect, useMemo } from "preact/hooks";
-import { getBoardRepository } from "../data/boardRepository";
+import { boardService } from "../services/boardService";
 import type { Block, Board, MediaRecord } from "../data/models";
 
 function createBoardService(boardId: string) {
   return {
-    addBlock: (block: Block) => getBoardRepository().addBlock(boardId, block),
-    updateBlock: (block: Block) => getBoardRepository().updateBlock(boardId, block),
+    addBlock: (block: Block) => boardService.addBlock(boardId, block),
+    updateBlock: (block: Block) => boardService.updateBlock(boardId, block),
     patchBlock: (blockId: string, patch: (block: Block) => Block) =>
-      getBoardRepository().patchBlock(boardId, blockId, patch),
+      boardService.patchBlock(boardId, blockId, patch),
     moveBlock: (blockId: string, direction: -1 | 1) =>
-      getBoardRepository().moveBlock(boardId, blockId, direction),
+      boardService.moveBlock(boardId, blockId, direction),
     reorderBlock: (blockId: string, targetIndex: number) =>
-      getBoardRepository().reorderBlock(boardId, blockId, targetIndex),
-    deleteBlock: (blockId: string) => getBoardRepository().deleteBlock(boardId, blockId),
-    updateBoardMeta: (title: string) => getBoardRepository().updateBoardMeta(boardId, title),
-    setFavorite: (favorite: boolean) => getBoardRepository().setFavorite(boardId, favorite),
-    saveMedia: (media: MediaRecord) => getBoardRepository().saveMedia(media),
-    deleteMedia: (mediaId: string) => getBoardRepository().deleteMedia(mediaId),
+      boardService.reorderBlock(boardId, blockId, targetIndex),
+    deleteBlock: (blockId: string) => boardService.deleteBlock(boardId, blockId),
+    updateBoardMeta: (title: string) => boardService.updateBoardMeta(boardId, title),
+    setFavorite: (favorite: boolean) => boardService.setFavorite(boardId, favorite),
+    saveMedia: (media: MediaRecord) => boardService.saveMedia(media),
+    deleteMedia: (mediaId: string) => boardService.deleteMedia(mediaId),
     schedule: (key: string, fn: (board: Board) => Board, delay?: number) =>
-      getBoardRepository().schedule(boardId, key, fn, delay),
-    flush: () =>
-      getBoardRepository()
-        .flush(boardId)
-        .catch((error) => getBoardRepository().reportError(error)),
+      boardService.schedulePatch(boardId, key, fn, delay),
+    flush: () => boardService.flush(boardId),
   };
 }
 

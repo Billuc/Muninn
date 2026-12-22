@@ -1,20 +1,19 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
 import { createId } from "../data/storage";
-import useBoardRepository from "../components/useBoardRepository";
+import { boardService } from "../services/boardService";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 
 export default function CreateBoard() {
   const [title, setTitle] = useState("");
-  const service = useBoardRepository();
 
   async function submit(event: Event) {
     event.preventDefault();
     const name = title.trim();
     if (!name) return;
     const now = Date.now();
-    const created = await service.createBoard({
+    const created = await boardService.createBoard({
       id: createId(),
       title: name,
       blocks: [],

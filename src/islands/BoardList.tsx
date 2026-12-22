@@ -2,7 +2,7 @@ import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { boardDeletionMessage, getBoards, sortBoards } from "../data/storage";
-import useBoardRepository from "../components/useBoardRepository";
+import { boardService } from "../services/boardService";
 import type { Board } from "../data/models";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
@@ -11,7 +11,6 @@ export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { page } = useUtilsContext();
-  const service = useBoardRepository();
 
   useEffect(() => {
     getBoards().then((value) => setBoards(sortBoards(value)));
@@ -19,11 +18,11 @@ export default function BoardList() {
 
   async function remove(board: Board) {
     if (!window.confirm(boardDeletionMessage(board))) return;
-    await service.deleteBoard(board.id);
+    await boardService.deleteBoard(board.id);
   }
 
   async function toggleFavorite(board: Board) {
-    await service.setFavorite(board.id, !board.favorite);
+    await boardService.setFavorite(board.id, !board.favorite);
   }
 
   if (boards.length === 0) {
