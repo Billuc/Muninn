@@ -6,6 +6,7 @@ import useBoardService from "../components/useBoardService";
 import { useObjectUrls } from "../media/objectUrls";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
+import BlockTitle from "../components/BlockTitle";
 import MediaViewer from "./MediaViewer";
 import IconButton from "../components/ui/IconButton";
 
@@ -88,6 +89,7 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
   return (
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <BlockTitle boardId={boardId} block={block} />
       <input
         class="input"
         type="file"

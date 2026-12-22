@@ -4,6 +4,7 @@ import type { CodeBlock as CodeBlockData } from "../data/models";
 import { highlightCode, LANGUAGES } from "../data/highlight";
 import useBoardService from "../components/useBoardService";
 import BlockActions from "./BlockActions";
+import BlockTitle from "../components/BlockTitle";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 
@@ -42,6 +43,7 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
     return (
       <article class="card block-card">
         <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+        <BlockTitle boardId={boardId} block={block} />
         <div class="code-editor">
           <Field label="Language">
             <select
@@ -84,6 +86,7 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
   return (
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <BlockTitle boardId={boardId} block={block} />
       <div class="code-header">
         <span class="badge">{languageLabel}</span>
         <Button variant="ghost" size="sm" onClick={copy}>

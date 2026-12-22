@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import type { NoteBlock as NoteBlockData } from "../data/models";
 import useBoardService from "../components/useBoardService";
 import BlockActions from "./BlockActions";
+import BlockTitle from "../components/BlockTitle";
 import Button from "../components/ui/Button";
 
 type NoteBlockProps = {
@@ -25,6 +26,7 @@ export default function NoteBlock({ boardId, block, first, last }: NoteBlockProp
   return (
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <BlockTitle boardId={boardId} block={block} />
       {editing ? (
         <div>
           <textarea

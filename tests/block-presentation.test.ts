@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { BLOCK_TYPE_LABELS, blockSummary } from "../src/data/blockPresentation";
+import {
+  BLOCK_TYPE_ICONS,
+  BLOCK_TYPE_LABELS,
+  blockSummary,
+  blockTitle,
+} from "../src/data/blockPresentation";
 import type { Block } from "../src/data/models";
 
 const blocks: Block[] = [
@@ -31,6 +36,34 @@ test("BLOCK_TYPE_LABELS names every block type", () => {
   assert.deepEqual(
     blocks.map((block) => BLOCK_TYPE_LABELS[block.type]),
     ["Note block", "To-do list", "Media block", "Event block", "Code block"],
+  );
+});
+
+test("BLOCK_TYPE_ICONS gives an icon to every block type", () => {
+  assert.deepEqual(
+    blocks.map((block) => BLOCK_TYPE_ICONS[block.type]),
+    ["✎", "☑", "▧", "▦", "</>"],
+  );
+});
+
+test("blockTitle returns the trimmed title, or an empty string when untitled", () => {
+  assert.equal(
+    blockTitle({ id: "titled", type: "note", title: "  Groceries  ", text: "Milk" }),
+    "Groceries",
+  );
+  assert.equal(blockTitle({ id: "untitled", type: "note", text: "Milk" }), "");
+  assert.equal(blockTitle({ id: "blank", type: "todo", title: "   ", items: [] }), "");
+  assert.equal(
+    blockTitle({
+      id: "event",
+      type: "event",
+      title: "Flight",
+      startsAt: "2026-01-01T10:00:00.000Z",
+      timeZone: "UTC",
+      durationMinutes: 60,
+      recurrence: null,
+    }),
+    "Flight",
   );
 });
 
