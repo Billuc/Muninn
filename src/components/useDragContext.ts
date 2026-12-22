@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { DragContext, DragItem, DragState, UseDragReorderOptions } from "./dragTypes";
 import useDragAnnouncer from "./useDragAnnouncer";
@@ -27,9 +27,8 @@ export default function useDragContext<T extends DragItem>({
   onReorderRef.current = onReorder;
   onDraggingChangeRef.current = onDraggingChange;
 
-  const contextRef = useRef<DragContext<T> | null>(null);
-  if (!contextRef.current) {
-    contextRef.current = {
+  const context = useMemo<DragContext<T>>(
+    () => ({
       itemsRef,
       listRef,
       dragRef,
@@ -44,9 +43,8 @@ export default function useDragContext<T extends DragItem>({
       announce,
       setDrag,
       setSaving,
-    };
-  }
-  const context = contextRef.current;
-  Object.assign(context, { activity, scope, disabled, keepActivity, scrollRoot, announce });
+    }),
+    [activity, scope, disabled, keepActivity, scrollRoot, announce],
+  );
   return { context, drag, saving, announcement };
 }
