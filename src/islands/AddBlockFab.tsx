@@ -4,15 +4,16 @@ import { createId } from "../data/storage";
 import type { Block } from "../data/models";
 import useBoardService from "../components/useBoardService";
 import { localTimeZone } from "../data/recurrence";
+import { BLOCK_TYPE_ICONS } from "../data/blockPresentation";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
 
-const BLOCK_TYPES: { type: BlockType; label: string; icon: string }[] = [
-  { type: "note", label: "Note", icon: "✎" },
-  { type: "todo", label: "To-do list", icon: "☑" },
-  { type: "media", label: "Media", icon: "▧" },
-  { type: "event", label: "Event", icon: "▦" },
-  { type: "code", label: "Code", icon: "</>" },
+const BLOCK_TYPES: { type: BlockType; label: string }[] = [
+  { type: "note", label: "Note" },
+  { type: "todo", label: "To-do list" },
+  { type: "media", label: "Media" },
+  { type: "event", label: "Event" },
+  { type: "code", label: "Code" },
 ];
 
 function createBlock(type: BlockType): Block {
@@ -54,9 +55,9 @@ export default function AddBlockFab({ boardId }: { boardId: string }) {
     <div class={`fab-container${open ? " is-open" : ""}`}>
       {open ? (
         <div class="fab-menu">
-          {BLOCK_TYPES.map(({ type, label, icon }) => (
+          {BLOCK_TYPES.map(({ type, label }) => (
             <button key={type} type="button" class="fab-menu-item" onClick={() => add(type)}>
-              <span class="fab-menu-icon">{icon}</span>
+              <span class="fab-menu-icon">{BLOCK_TYPE_ICONS[type]}</span>
               <span>{label}</span>
             </button>
           ))}

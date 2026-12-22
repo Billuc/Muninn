@@ -18,6 +18,7 @@ import {
   zonedToInstant,
 } from "../data/recurrence";
 import BlockActions from "./BlockActions";
+import BlockTitle from "../components/BlockTitle";
 import EventEditor from "../components/EventEditor";
 import Button from "../components/ui/Button";
 
@@ -145,15 +146,22 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
     return (
       <article class="card block-card">
         <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+        <BlockTitle boardId={boardId} block={block} />
         <div class="event-summary">
-          <h3 class="event-title">{block.title || "Untitled event"}</h3>
           <p class="event-when">
             {formatZoneDateTime(block.startsAt, block.timeZone || localTimeZone())} ·{" "}
             {block.timeZone} · {block.durationMinutes} min
           </p>
           <p class="event-recurrence">{formatRecurrence(block.recurrence)}</p>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => {
+            setDraft(draftOf(block));
+            setEditing(true);
+          }}
+        >
           Edit
         </Button>
       </article>

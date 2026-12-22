@@ -13,6 +13,7 @@ import {
   withoutCompleted,
 } from "../data/todos";
 import BlockActions from "./BlockActions";
+import BlockTitle from "../components/BlockTitle";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import TodoDragList from "../components/TodoDragList";
@@ -115,6 +116,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   return (
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <BlockTitle boardId={boardId} block={block} />
       <form class="row" onSubmit={addItem}>
         <Input
           ariaLabel="To-do item"

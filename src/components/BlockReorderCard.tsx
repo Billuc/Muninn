@@ -1,6 +1,6 @@
 import { h } from "preact";
 import type { Block } from "../data/models";
-import { BLOCK_TYPE_LABELS } from "../data/blockPresentation";
+import { BLOCK_TYPE_LABELS, blockTitle } from "../data/blockPresentation";
 import type { DragHandleHandlers } from "./dragTypes";
 import { DRAG_HANDLE_TITLE } from "./dragShared";
 import BlockCardContent from "./BlockCardContent";
@@ -21,7 +21,7 @@ export default function BlockReorderCard({
   dragging,
   dragHandlers,
 }: BlockReorderCardProps) {
-  const label = BLOCK_TYPE_LABELS[block.type];
+  const label = blockTitle(block) || BLOCK_TYPE_LABELS[block.type];
   return (
     <li
       data-block-reorder-id={block.id}

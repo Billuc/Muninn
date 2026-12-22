@@ -8,6 +8,18 @@ export const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
   code: "Code block",
 };
 
+export const BLOCK_TYPE_ICONS: Record<Block["type"], string> = {
+  note: "✎",
+  todo: "☑",
+  media: "▧",
+  event: "▦",
+  code: "</>",
+};
+
+export function blockTitle(block: Block): string {
+  return (block.title ?? "").trim();
+}
+
 export function blockSummary(block: Block): string {
   if (block.type === "note") return block.text.split("\n")[0].trim() || "Empty note";
   if (block.type === "todo") {

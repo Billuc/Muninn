@@ -12,6 +12,7 @@ export interface Board {
 export interface NoteBlock {
   id: string;
   type: "note";
+  title?: string;
   text: string;
 }
 
@@ -24,6 +25,7 @@ export interface TodoItem {
 export interface TodoBlock {
   id: string;
   type: "todo";
+  title?: string;
   items: TodoItem[];
   hideCompleted?: boolean;
 }
@@ -31,6 +33,7 @@ export interface TodoBlock {
 export interface MediaBlock {
   id: string;
   type: "media";
+  title?: string;
   mediaIds: string[];
 }
 
@@ -76,6 +79,7 @@ export interface EventBlock {
 export interface CodeBlock {
   id: string;
   type: "code";
+  title?: string;
   language: string;
   code: string;
 }
