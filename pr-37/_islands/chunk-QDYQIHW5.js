@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-IY2YVU6N.js";function d({value:i,placeholder:a,type:r="text",onInput:s,onChange:l,disabled:o=!1,invalid:p=!1,class:t="",...u}){let n=["input"];return t&&n.push(t),e("input",{class:n.join(" "),type:r,value:i,placeholder:a,onInput:s,onChange:l,disabled:o,"aria-invalid":p,...u})}export{d as a};

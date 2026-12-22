@@ -204,6 +204,10 @@
   margin-top: var(--space-5);
 }
 
+.block-reorder-item {
+  min-width: 0;
+}
+
 .block-card {
   position: relative;
   padding: var(--space-4);
