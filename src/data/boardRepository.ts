@@ -13,6 +13,7 @@ type Deps = {
 };
 
 type Options = { debounceMs?: number };
+export type NewBoard = Omit<Board, "updatedAt"> & { updatedAt?: number };
 type MaybePromise<T> = T | Promise<T>;
 type Mutation<T> = { board: Board; result: T; save?: boolean };
 type Pending = {
@@ -97,9 +98,7 @@ class BoardRepository {
     return mutation?.board;
   }
 
-  async createBoard(
-    board: Omit<Board, "updatedAt"> & { updatedAt?: number },
-  ): Promise<Board | undefined> {
+  async createBoard(board: NewBoard): Promise<Board | undefined> {
     return this.writes(board.id, async () => {
       try {
         const saved = { ...board, updatedAt: this.now() };
