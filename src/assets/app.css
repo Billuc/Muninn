@@ -825,6 +825,53 @@ body.reorder-dragging {
   font-size: var(--text-sm);
 }
 
+.calendar-day {
+  cursor: pointer;
+}
+
+.calendar-event-button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.calendar-event-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-lg);
+}
+
+.calendar-event-dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.calendar-event-dialog-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+}
+
+.calendar-quick-add {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
 /* ---- Dashboard ---- */
 .dashboard {
   display: grid;

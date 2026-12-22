@@ -47,7 +47,7 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-function draftOf(block: EventBlockData): Draft {
+export function draftOf(block: EventBlockData): Draft {
   const timeZone = block.timeZone || localTimeZone();
   const startsAt = Date.parse(block.startsAt);
   const parts = zonedParts(Number.isNaN(startsAt) ? Date.now() : startsAt, timeZone);
@@ -69,7 +69,7 @@ function draftOf(block: EventBlockData): Draft {
 }
 
 /** The block a draft describes. The wall clock is kept, the zone may change. */
-function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
+export function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
   const timeZone = draft.timeZone.trim() || localTimeZone();
   const [year, month, day] = draft.date.split("-").map(Number);
   const [hour, minute] = draft.time.split(":").map(Number);
