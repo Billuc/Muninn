@@ -6,6 +6,8 @@ function createBoardService(boardId: string) {
   return {
     addBlock: (block: Block) => boardRepository.addBlock(boardId, block),
     updateBlock: (block: Block) => boardRepository.updateBlock(boardId, block),
+    patchBlock: (blockId: string, patch: (block: Block) => Block) =>
+      boardRepository.patchBlock(boardId, blockId, patch),
     moveBlock: (blockId: string, direction: -1 | 1) =>
       boardRepository.moveBlock(boardId, blockId, direction),
     reorderBlock: (blockId: string, targetIndex: number) =>

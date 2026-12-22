@@ -92,11 +92,25 @@ class BoardRepository {
     });
   }
 
+  patchBlock(
+    boardId: string,
+    blockId: string,
+    patch: (block: Block) => Block,
+  ): Promise<Board | undefined> {
+    return this.mutateBoard(boardId, (board) => {
+      const index = board.blocks.findIndex((block) => block.id === blockId);
+      if (index < 0) return undefined;
+      const current = board.blocks[index];
+      const next = patch(current);
+      if (next === current) return undefined;
+      const blocks = [...board.blocks];
+      blocks[index] = next;
+      return { ...board, blocks };
+    });
+  }
+
   updateBlock(boardId: string, block: Block): Promise<Board | undefined> {
-    return this.mutateBoard(boardId, (board) => ({
-      ...board,
-      blocks: board.blocks.map((item) => (item.id === block.id ? block : item)),
-    }));
+    return this.patchBlock(boardId, block.id, () => block);
   }
 
   addBlock(boardId: string, block: Block): Promise<Board | undefined> {

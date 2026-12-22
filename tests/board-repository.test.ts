@@ -170,6 +170,34 @@ test("flush runs pending writes immediately and clears their timers", async (t) 
   assert.equal(db.boardSaves, 1);
 });
 
+test("patchBlock preserves fields from the freshly read block", async () => {
+  const db = new FakeDatabase();
+  const todo = {
+    id: "todo",
+    type: "todo" as const,
+    items: [{ id: "old", text: "Old", completed: false }],
+    hideCompleted: true,
+    futureField: "preserve me",
+  };
+  db.boards.set("board", makeBoard("board", [todo]));
+  const repository = createBoardRepository({ db, publish: () => {} });
+
+  const updated = await repository.patchBlock("board", "todo", (current) =>
+    current.type === "todo"
+      ? { ...current, items: [{ id: "new", text: "New", completed: true }] }
+      : current,
+  );
+
+  assert.ok(updated);
+  const saved = updated.blocks[0] as typeof todo;
+  assert.equal(saved.futureField, "preserve me");
+  assert.equal(saved.hideCompleted, true);
+  assert.equal(saved.type, "todo");
+  assert.deepEqual(saved.items, [{ id: "new", text: "New", completed: true }]);
+  assert.equal(await repository.patchBlock("board", "missing", (current) => current), undefined);
+  assert.equal(db.boardSaves, 1);
+});
+
 test("createBoard stamps updatedAt and publishes the saved board", async () => {
   const db = new FakeDatabase();
   const published: Board[] = [];

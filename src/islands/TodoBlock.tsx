@@ -52,8 +52,9 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     const nextHide = next.hideCompleted ?? hideCompletedRef.current;
     updateItems(nextItems);
     updateHideCompleted(nextHide);
-    await service.flush();
-    await service.updateBlock({ ...block, items: nextItems, hideCompleted: nextHide });
+    await service.patchBlock(block.id, (current) =>
+      current.type === "todo" ? { ...current, items: nextItems, hideCompleted: nextHide } : current,
+    );
   }
 
   function addItem(event: Event) {
