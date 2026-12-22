@@ -12,6 +12,8 @@ type TodoItemRowProps = {
   dragging: boolean;
   dragHandlers: DragHandleHandlers;
   onChange: (item: TodoItem) => void;
+  onTextChange: (item: TodoItem) => void;
+  onFlush: () => void;
   onRemove: (id: string) => void;
 };
 
@@ -22,11 +24,17 @@ export default function TodoItemRow({
   dragging,
   dragHandlers,
   onChange,
+  onTextChange,
+  onFlush,
   onRemove,
 }: TodoItemRowProps) {
   const classes = ["todo-drag-item"];
   if (item.completed) classes.push("todo-item-done");
   if (dragging) classes.push("is-dragging");
+
+  function flushOnEnter(event: KeyboardEvent) {
+    if (event.key === "Enter") onFlush();
+  }
 
   return (
     <li data-todo-id={item.id} data-drag-id={item.id} class={classes.join(" ")}>
@@ -55,7 +63,11 @@ export default function TodoItemRow({
         value={item.text}
         class="todo-text"
         disabled={disabled}
-        onInput={(event) => onChange({ ...item, text: (event.target as HTMLInputElement).value })}
+        onInput={(event) =>
+          onTextChange({ ...item, text: (event.target as HTMLInputElement).value })
+        }
+        onBlur={onFlush}
+        onKeyDown={flushOnEnter}
       />
       <IconButton
         label="Remove to-do"

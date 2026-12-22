@@ -10,6 +10,8 @@ type TodoDragListProps = {
   onDraggingChange: (dragging: boolean) => void;
   onReorder: (id: string, targetIndex: number) => Promise<void>;
   onChange: (item: TodoItem) => void;
+  onTextChange: (item: TodoItem) => void;
+  onFlush: () => void;
   onRemove: (id: string) => void;
 };
 
@@ -20,6 +22,8 @@ export default function TodoDragList({
   onDraggingChange,
   onReorder,
   onChange,
+  onTextChange,
+  onFlush,
   onRemove,
 }: TodoDragListProps) {
   const { listRef, drag, displayItems, saving, announcement, getHandleProps } = useDragReorder({
@@ -53,6 +57,8 @@ export default function TodoDragList({
               dragging={dragging}
               dragHandlers={getHandleProps(item.id)}
               onChange={onChange}
+              onTextChange={onTextChange}
+              onFlush={onFlush}
               onRemove={onRemove}
             />
           );

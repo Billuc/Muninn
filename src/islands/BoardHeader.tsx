@@ -21,10 +21,15 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
   const service = useBoardService(resolvedBoardId);
 
   useEffect(() => {
+    if (!resolvedBoardId) return;
+    let active = true;
     getBoard(resolvedBoardId).then((value) => {
-      setBoard(value);
+      if (active) setBoard(value);
     });
-  }, [boardId, revision.value]);
+    return () => {
+      active = false;
+    };
+  }, [resolvedBoardId, revision.value]);
 
   async function save() {
     if (!board || !title.trim()) return;

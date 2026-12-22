@@ -4,6 +4,7 @@ import test from "node:test";
 
 import {
   completedCount,
+  patchTodoText,
   reorderTodos,
   todoDropIndex,
   todoEmptyText,
@@ -11,7 +12,7 @@ import {
   withoutCompleted,
 } from "../src/data/todos";
 
-import type { TodoItem } from "../src/data/models";
+import type { Board, TodoItem } from "../src/data/models";
 
 const items: TodoItem[] = [
   { id: "a", text: "buy milk", completed: false },
@@ -78,6 +79,31 @@ test("reorderTodos keeps hidden completed items in their original slots", () => 
     ["c", "b", "a", "d"],
   );
   assert.equal(reorderTodos(items, true, "b", 0), items);
+});
+
+test("patchTodoText updates only the target text on the latest board", () => {
+  const board: Board = {
+    id: "board",
+    title: "Board",
+    createdAt: 1,
+    updatedAt: 1,
+    favorite: true,
+    blocks: [
+      { id: "todo", type: "todo", items, hideCompleted: true },
+      { id: "note", type: "note", text: "unchanged" },
+    ],
+  };
+
+  const patched = patchTodoText(board, "todo", "a", "latest text");
+
+  assert.equal(patched.blocks[0].type, "todo");
+  if (patched.blocks[0].type !== "todo") return;
+  assert.equal(patched.blocks[0].items[0].text, "latest text");
+  assert.equal(patched.blocks[0].items[0].completed, false);
+  assert.equal(patched.blocks[0].hideCompleted, true);
+  assert.equal(patched.blocks[1], board.blocks[1]);
+  assert.equal(board.blocks[0].type, "todo");
+  if (board.blocks[0].type === "todo") assert.equal(board.blocks[0].items[0].text, "buy milk");
 });
 
 test("completedCount counts checked items", () => {

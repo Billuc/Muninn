@@ -42,7 +42,13 @@ export default function BlockList({ boardId }: { boardId: string }) {
 
   useEffect(() => {
     if (!resolvedBoardId) return;
-    getBoard(resolvedBoardId).then(setBoard);
+    let active = true;
+    getBoard(resolvedBoardId).then((value) => {
+      if (active) setBoard(value);
+    });
+    return () => {
+      active = false;
+    };
   }, [resolvedBoardId, revision.value]);
 
   async function placeBlock(id: string, targetIndex: number) {

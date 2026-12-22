@@ -1,4 +1,4 @@
-import type { TodoItem } from "./models";
+import type { Board, TodoItem } from "./models";
 import { moveItemToIndex } from "./reorder";
 
 export function visibleTodos(items: TodoItem[], hideCompleted: boolean): TodoItem[] {
@@ -29,6 +29,19 @@ export function reorderTodos(
     visibleIndex += 1;
     return next;
   });
+}
+
+export function patchTodoText(board: Board, blockId: string, itemId: string, text: string): Board {
+  return {
+    ...board,
+    blocks: board.blocks.map((block) => {
+      if (block.id !== blockId || block.type !== "todo") return block;
+      return {
+        ...block,
+        items: block.items.map((item) => (item.id === itemId ? { ...item, text } : item)),
+      };
+    }),
+  };
 }
 
 export function completedCount(items: TodoItem[]): number {
