@@ -13,8 +13,7 @@ import {
 import BlockActions from "./BlockActions";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
-import PickPlaceReorder from "../components/PickPlaceReorder";
-import TodoItemRow from "../components/TodoItemRow";
+import TodoDragList from "../components/TodoDragList";
 
 type TodoBlockProps = {
   boardId: string;
@@ -27,7 +26,12 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   const [items, setItems] = useState(block.items);
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
   const [text, setText] = useState("");
+  const [dragging, setDragging] = useState(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
+  const activity = sharedSignal("muninn:pickPlaceActivity", "");
+  const scope = `todo:${boardId}:${block.id}`;
+  const reorderDisabled = activity.value !== "" && activity.value !== scope;
+  const controlsDisabled = reorderDisabled || dragging;
 
   useEffect(() => {
     setItems(block.items);
@@ -71,79 +75,60 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     persist({ items: items.filter((item) => item.id !== id) });
   }
 
-  async function placeTodo(id: string, targetIndex: number) {
+  async function reorderTodo(id: string, targetIndex: number) {
     await persist({ items: reorderTodos(items, hideCompleted, id, targetIndex) });
   }
 
   const shown = visibleTodos(items, hideCompleted);
 
   return (
-    <PickPlaceReorder
-      scope={`todo:${boardId}:${block.id}`}
-      label="To-do item reordering"
-      itemCount={shown.length}
-      resetKey={block}
-      onPlace={placeTodo}
-    >
-      {(reorder) => {
-        const controlsDisabled = reorder.disabled || reorder.picked !== null;
-        return (
-          <article class="card block-card">
-            <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-            <form class="row" onSubmit={addItem}>
-              <Input
-                ariaLabel="To-do item"
-                placeholder="New to-do"
-                value={text}
-                disabled={controlsDisabled}
-                onInput={(event) => setText((event.target as HTMLInputElement).value)}
-              />
-              <Button type="submit" variant="primary" size="sm" disabled={controlsDisabled}>
-                Add
-              </Button>
-            </form>
-            <div class="todo-controls">
-              <label class="todo-toggle">
-                <input
-                  type="checkbox"
-                  class="checkbox"
-                  checked={hideCompleted}
-                  disabled={controlsDisabled}
-                  onChange={toggleHideCompleted}
-                />
-                Hide checked
-              </label>
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={controlsDisabled || completedCount(items) === 0}
-                onClick={clearCompleted}
-              >
-                Clear checked
-              </Button>
-            </div>
-            {shown.length === 0 ? (
-              <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
-            ) : (
-              <ul
-                class={`todo-list${reorder.picked ? " is-reordering" : ""}`}
-                inert={reorder.picked ? true : undefined}
-              >
-                {shown.map((item, index) => (
-                  <TodoItemRow
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    reorder={reorder}
-                    onChange={changeItem}
-                    onRemove={removeItem}
-                  />
-                ))}
-              </ul>
-            )}
-          </article>
-        );
-      }}
-    </PickPlaceReorder>
+    <article class="card block-card">
+      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <form class="row" onSubmit={addItem}>
+        <Input
+          ariaLabel="To-do item"
+          placeholder="New to-do"
+          value={text}
+          disabled={controlsDisabled}
+          onInput={(event) => setText((event.target as HTMLInputElement).value)}
+        />
+        <Button type="submit" variant="primary" size="sm" disabled={controlsDisabled}>
+          Add
+        </Button>
+      </form>
+      <div class="todo-controls">
+        <label class="todo-toggle">
+          <input
+            type="checkbox"
+            class="checkbox"
+            checked={hideCompleted}
+            disabled={controlsDisabled}
+            onChange={toggleHideCompleted}
+          />
+          Hide checked
+        </label>
+        <Button
+          variant="danger"
+          size="sm"
+          disabled={controlsDisabled || completedCount(items) === 0}
+          onClick={clearCompleted}
+        >
+          Clear checked
+        </Button>
+      </div>
+      {shown.length === 0 ? (
+        <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
+      ) : (
+        <TodoDragList
+          items={shown}
+          scope={scope}
+          disabled={reorderDisabled}
+          onDraggingChange={setDragging}
+          onReorder={reorderTodo}
+          onChange={changeItem}
+          onRemove={removeItem}
+        />
+      )}
+    </article>
   );
 }

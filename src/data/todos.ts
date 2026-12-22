@@ -5,6 +5,14 @@ export function visibleTodos(items: TodoItem[], hideCompleted: boolean): TodoIte
   return hideCompleted ? items.filter((item) => !item.completed) : items;
 }
 
+export function todoDropIndex(
+  rects: readonly { top: number; height: number }[],
+  pointerY: number,
+): number {
+  const index = rects.findIndex((rect) => pointerY < rect.top + rect.height / 2);
+  return index < 0 ? rects.length : index;
+}
+
 export function reorderTodos(
   items: TodoItem[],
   hideCompleted: boolean,

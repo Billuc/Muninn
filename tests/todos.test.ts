@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   completedCount,
   reorderTodos,
+  todoDropIndex,
   todoEmptyText,
   visibleTodos,
   withoutCompleted,
@@ -42,6 +43,20 @@ test("withoutCompleted deletes completed items and leaves the rest intact", () =
 test("withoutCompleted returns an empty list when everything is completed", () => {
   const done = items.filter((item) => item.completed);
   assert.deepEqual(withoutCompleted(done), []);
+});
+
+test("todoDropIndex uses row midpoints and clamps to the list boundaries", () => {
+  const rects = [
+    { top: 0, height: 40 },
+    { top: 48, height: 40 },
+    { top: 96, height: 40 },
+  ];
+  assert.equal(todoDropIndex(rects, 19), 0);
+  assert.equal(todoDropIndex(rects, 21), 1);
+  assert.equal(todoDropIndex(rects, 67), 1);
+  assert.equal(todoDropIndex(rects, 69), 2);
+  assert.equal(todoDropIndex(rects, 200), 3);
+  assert.equal(todoDropIndex([], 200), 0);
 });
 
 test("reorderTodos moves visible items without mutating the input", () => {
