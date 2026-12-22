@@ -25,6 +25,7 @@ export default function TodoDragList({
   const { listRef, drag, displayItems, saving, announcement, getHandleProps } = useDragReorder({
     items,
     scope,
+    itemNoun: "to-do",
     disabled,
     onDraggingChange,
     onReorder,

@@ -29,6 +29,7 @@ export default function BlockReorderDialog({
   const { listRef, drag, displayItems, saving, announcement, getHandleProps } = useDragReorder({
     items: blocks,
     scope,
+    itemNoun: "block",
     disabled,
     keepActivity: true,
     scrollRoot: "list",

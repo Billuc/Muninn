@@ -2,6 +2,8 @@ export type MutableRef<T> = { current: T };
 
 export type DragItem = { id: string };
 
+export type DragItemNoun = "block" | "to-do";
+
 export type DragState<T extends DragItem> = {
   id: string;
   pointerId: number;
@@ -40,6 +42,7 @@ export type DragAnnounce = {
 export type UseDragReorderOptions<T extends DragItem> = {
   items: T[];
   scope: string;
+  itemNoun: DragItemNoun;
   disabled: boolean;
   keepActivity?: boolean;
   scrollRoot?: "window" | "list";

@@ -6,6 +6,7 @@ import useDragAnnouncer from "./useDragAnnouncer";
 export default function useDragContext<T extends DragItem>({
   items,
   scope,
+  itemNoun,
   disabled,
   keepActivity = false,
   scrollRoot = "window",
@@ -21,7 +22,7 @@ export default function useDragContext<T extends DragItem>({
   const onReorderRef = useRef(onReorder);
   const onDraggingChangeRef = useRef(onDraggingChange);
   const activity = sharedSignal("muninn:reorderActivity", "");
-  const { announcement, announce } = useDragAnnouncer();
+  const { announcement, announce } = useDragAnnouncer(itemNoun);
   itemsRef.current = items;
   onReorderRef.current = onReorder;
   onDraggingChangeRef.current = onDraggingChange;
