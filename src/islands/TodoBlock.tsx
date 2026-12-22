@@ -1,5 +1,5 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { TodoBlock as TodoBlockData, TodoItem } from "../data/models";
 import { createId, updateBlock } from "../data/storage";
@@ -32,11 +32,6 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   const scope = `todo:${boardId}:${block.id}`;
   const reorderDisabled = activity.value !== "" && activity.value !== scope;
   const controlsDisabled = reorderDisabled || dragging;
-
-  useEffect(() => {
-    setItems(block.items);
-    setHideCompleted(block.hideCompleted ?? false);
-  }, [block]);
 
   async function persist(next: { items?: TodoItem[]; hideCompleted?: boolean }) {
     const nextItems = next.items ?? items;

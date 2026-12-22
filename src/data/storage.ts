@@ -1,9 +1,12 @@
 import { openMuninnDB } from "./schema";
 import { expandEvent } from "./recurrence";
 import { moveItemToIndex } from "./reorder";
+import createWriteQueue from "./writeQueue";
 
 import type { Block, Board, MediaRecord } from "./models";
 import type { Occurrence } from "./recurrence";
+
+const blockWrites = createWriteQueue();
 
 export function createId(): string {
   return crypto.randomUUID();
@@ -85,13 +88,15 @@ export async function deleteBoard(id: string): Promise<void> {
   await (await boardsTable()).delete(id);
 }
 
-export async function updateBlock(boardId: string, block: Block): Promise<Board | undefined> {
-  const board = await getBoard(boardId);
-  if (!board) return undefined;
-  const blocks = board.blocks.map((item) => (item.id === block.id ? block : item));
-  const updated = { ...board, blocks };
-  await saveBoard(updated);
-  return updated;
+export function updateBlock(boardId: string, block: Block): Promise<Board | undefined> {
+  return blockWrites(boardId, async () => {
+    const board = await getBoard(boardId);
+    if (!board) return undefined;
+    const blocks = board.blocks.map((item) => (item.id === block.id ? block : item));
+    const updated = { ...board, blocks };
+    await saveBoard(updated);
+    return updated;
+  });
 }
 
 async function saveBlockOrder(
