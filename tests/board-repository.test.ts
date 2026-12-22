@@ -247,6 +247,19 @@ test("write failures are reported without publishing", async () => {
   assert.equal(db.boards.has("new"), false);
 });
 
+test("schedule skips writes when the fresh patch changes nothing", async () => {
+  const db = new FakeDatabase();
+  db.boards.set("board", makeBoard());
+  const published: (Board | undefined)[] = [];
+  const repository = createBoardRepository({ db, publish: (board) => published.push(board) });
+  repository.schedule("board", "noop", (board) => board);
+
+  await repository.flush("board");
+
+  assert.equal(db.boardSaves, 0);
+  assert.deepEqual(published, []);
+});
+
 test("scheduled failures are reported and flush resolves", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());

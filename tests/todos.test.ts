@@ -104,6 +104,7 @@ test("patchTodoText updates only the target text on the latest board", () => {
   assert.equal(patched.blocks[1], board.blocks[1]);
   assert.equal(board.blocks[0].type, "todo");
   if (board.blocks[0].type === "todo") assert.equal(board.blocks[0].items[0].text, "buy milk");
+  assert.equal(patchTodoText(patched, "todo", "a", "latest text"), patched);
 });
 
 test("completedCount counts checked items", () => {

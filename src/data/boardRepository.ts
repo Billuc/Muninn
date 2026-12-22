@@ -216,7 +216,7 @@ class BoardRepository {
     const id = pendingKey(boardId, key);
     const previous = this.pending.get(id);
     if (previous) clearTimeout(previous.timer);
-    const run = () => this.mutate(boardId, (board) => ({ board: fn(board), result: undefined }));
+    const run = () => this.mutateBoard(boardId, fn);
     const timer = setTimeout(() => {
       const current = this.pending.get(id);
       if (current?.timer === timer) void this.runPending(id, current);

@@ -32,16 +32,19 @@ export function reorderTodos(
 }
 
 export function patchTodoText(board: Board, blockId: string, itemId: string, text: string): Board {
-  return {
-    ...board,
-    blocks: board.blocks.map((block) => {
-      if (block.id !== blockId || block.type !== "todo") return block;
-      return {
-        ...block,
-        items: block.items.map((item) => (item.id === itemId ? { ...item, text } : item)),
-      };
-    }),
-  };
+  let changed = false;
+  const blocks = board.blocks.map((block) => {
+    if (block.id !== blockId || block.type !== "todo") return block;
+    let blockChanged = false;
+    const items = block.items.map((item) => {
+      if (item.id !== itemId || item.text === text) return item;
+      blockChanged = true;
+      return { ...item, text };
+    });
+    changed ||= blockChanged;
+    return blockChanged ? { ...block, items } : block;
+  });
+  return changed ? { ...board, blocks } : board;
 }
 
 export function completedCount(items: TodoItem[]): number {
