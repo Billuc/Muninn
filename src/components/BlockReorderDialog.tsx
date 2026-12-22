@@ -4,7 +4,6 @@ import { sharedSignal } from "noxt/runtime";
 import type { Block } from "../data/models";
 import BlockReorderCard, { BlockReorderPreview } from "./BlockReorderCard";
 import Button from "./ui/Button";
-import IconButton from "./ui/IconButton";
 import useDragReorder from "./useDragReorder";
 
 type BlockReorderDialogProps = {
@@ -62,26 +61,9 @@ export default function BlockReorderDialog({
     <dialog
       ref={dialogRef}
       class="block-reorder-dialog"
-      aria-labelledby="block-reorder-title"
-      aria-describedby="block-reorder-instructions"
+      aria-label="Reorder blocks"
       onClose={onClose}
     >
-      <div class="block-reorder-header">
-        <div>
-          <h2 id="block-reorder-title">Reorder blocks</h2>
-          <p id="block-reorder-instructions">
-            Drag the cards, or focus a handle and use the arrow keys. Drops save immediately.
-          </p>
-        </div>
-        <IconButton
-          label="Close block reordering"
-          size="sm"
-          disabled={busy}
-          onClick={() => dialogRef.current?.close()}
-        >
-          ×
-        </IconButton>
-      </div>
       <ul
         ref={listRef}
         class={`block-reorder-cards${drag?.active ? " is-dragging" : ""}`}
