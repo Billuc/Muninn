@@ -1,0 +1,3 @@
+var r={note:"Note block",todo:"To-do list",media:"Media block",event:"Event block",code:"Code block"},d={note:"\u270E",todo:"\u2611",media:"\u25A7",event:"\u25A6",code:"</>"};function s(t){return(t.title??"").trim()}function m(t){if(t.type==="note")return t.text.split(`
+`)[0].trim()||"Empty note";if(t.type==="todo"){let e=t.items.length;if(!e)return"No to-dos";let i=t.items.find(n=>!n.completed)??t.items[0];return`${e} ${e===1?"item":"items"} \xB7 ${i.text}`}if(t.type==="media"){let e=t.mediaIds.length;return e?`${e} ${e===1?"file":"files"}`:"No media"}if(t.type==="event")return t.title.trim()||"Untitled event";let o=t.code.split(`
+`)[0].trim();return`${t.language}${o?` \xB7 ${o}`:" \xB7 Empty code"}`}export{r as a,d as b,s as c,m as d};
