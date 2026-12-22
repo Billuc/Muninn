@@ -8,6 +8,8 @@ export type InputProps = {
   ariaLabel?: string;
   onInput?: (event: Event) => void;
   onChange?: (event: Event) => void;
+  onBlur?: (event: FocusEvent) => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
   disabled?: boolean;
   invalid?: boolean;
   class?: string;

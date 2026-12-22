@@ -3,6 +3,12 @@ import { h } from "preact";
 export type IconButtonProps = {
   label: string;
   onClick?: (event: MouseEvent) => void;
+  onPointerDown?: (event: PointerEvent) => void;
+  onPointerUp?: (event: PointerEvent) => void;
+  onPointerCancel?: (event: PointerEvent) => void;
+  onKeyDown?: (event: KeyboardEvent) => void;
+  shortcuts?: string;
+  title?: string;
   disabled?: boolean;
   danger?: boolean;
   size?: "sm" | "md";
@@ -14,6 +20,12 @@ export type IconButtonProps = {
 export default function IconButton({
   label,
   onClick,
+  onPointerDown,
+  onPointerUp,
+  onPointerCancel,
+  onKeyDown,
+  shortcuts,
+  title,
   disabled = false,
   danger = false,
   size = "md",
@@ -32,8 +44,14 @@ export default function IconButton({
       class={classes.join(" ")}
       type="button"
       aria-label={label}
+      aria-keyshortcuts={shortcuts}
+      title={title}
       disabled={disabled}
       onClick={onClick}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerCancel}
+      onKeyDown={onKeyDown}
     >
       {children}
     </button>

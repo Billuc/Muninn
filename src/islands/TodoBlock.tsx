@@ -1,13 +1,21 @@
 import { h } from "preact";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { TodoBlock as TodoBlockData, TodoItem } from "../data/models";
-import { createId, updateBlock } from "../data/storage";
-import { completedCount, todoEmptyText, visibleTodos, withoutCompleted } from "../data/todos";
+import { createId } from "../data/storage";
+import useBoardService from "../components/useBoardService";
+import {
+  completedCount,
+  patchTodoText,
+  reorderTodos,
+  todoEmptyText,
+  visibleTodos,
+  withoutCompleted,
+} from "../data/todos";
 import BlockActions from "./BlockActions";
 import Button from "../components/ui/Button";
-import IconButton from "../components/ui/IconButton";
 import Input from "../components/ui/Input";
+import TodoDragList from "../components/TodoDragList";
 
 type TodoBlockProps = {
   boardId: string;
@@ -18,37 +26,88 @@ type TodoBlockProps = {
 
 export default function TodoBlock({ boardId, block, first, last }: TodoBlockProps) {
   const [items, setItems] = useState(block.items);
+  const itemsRef = useRef(items);
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
+  const hideCompletedRef = useRef(hideCompleted);
   const [text, setText] = useState("");
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const [dragging, setDragging] = useState(false);
+  const activity = sharedSignal("muninn:reorderActivity", "");
+  const service = useBoardService(boardId);
+  const scope = `todo:${boardId}:${block.id}`;
+  const reorderDisabled = activity.value !== "" && activity.value !== scope;
+  const controlsDisabled = reorderDisabled || dragging;
+
+  function updateItems(next: TodoItem[]) {
+    itemsRef.current = next;
+    setItems(next);
+  }
+
+  function updateHideCompleted(next: boolean) {
+    hideCompletedRef.current = next;
+    setHideCompleted(next);
+  }
 
   async function persist(next: { items?: TodoItem[]; hideCompleted?: boolean }) {
-    const nextItems = next.items ?? items;
-    const nextHide = next.hideCompleted ?? hideCompleted;
-    if (next.items) setItems(nextItems);
-    if (next.hideCompleted !== undefined) setHideCompleted(next.hideCompleted);
-    await updateBlock(boardId, { ...block, items: nextItems, hideCompleted: nextHide });
-    revision.value += 1;
+    const nextItems = next.items ?? itemsRef.current;
+    const nextHide = next.hideCompleted ?? hideCompletedRef.current;
+    updateItems(nextItems);
+    updateHideCompleted(nextHide);
+    return service.patchBlock(block.id, (current) =>
+      current.type === "todo" ? { ...current, items: nextItems, hideCompleted: nextHide } : current,
+    );
   }
 
   function addItem(event: Event) {
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
-    persist({ items: [...items, { id: createId(), text: value, completed: false }] });
+    persist({ items: [...itemsRef.current, { id: createId(), text: value, completed: false }] });
     setText("");
   }
 
   function toggleHideCompleted() {
-    persist({ hideCompleted: !hideCompleted });
+    persist({ hideCompleted: !hideCompletedRef.current });
   }
 
   function clearCompleted() {
-    const checked = completedCount(items);
+    const current = itemsRef.current;
+    const checked = completedCount(current);
     if (!checked) return;
     const label = checked === 1 ? "1 checked item" : `${checked} checked items`;
     if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
-    persist({ items: withoutCompleted(items) });
+    persist({ items: withoutCompleted(current) });
+  }
+
+  function changeItem(next: TodoItem) {
+    persist({
+      items: itemsRef.current.map((item) =>
+        item.id === next.id ? { ...item, completed: next.completed } : item,
+      ),
+    });
+  }
+
+  function changeText(next: TodoItem) {
+    updateItems(
+      itemsRef.current.map((item) => (item.id === next.id ? { ...item, text: next.text } : item)),
+    );
+    service.schedule(`todo:${block.id}:${next.id}`, (board) =>
+      patchTodoText(board, block.id, next.id, next.text),
+    );
+  }
+
+  function flushText() {
+    void service.flush();
+  }
+
+  function removeItem(id: string) {
+    persist({ items: itemsRef.current.filter((item) => item.id !== id) });
+  }
+
+  async function reorderTodo(id: string, targetIndex: number) {
+    const updated = await persist({
+      items: reorderTodos(itemsRef.current, hideCompletedRef.current, id, targetIndex),
+    });
+    if (!updated) throw new Error("The to-do order could not be saved.");
   }
 
   const shown = visibleTodos(items, hideCompleted);
@@ -61,9 +120,10 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
           ariaLabel="To-do item"
           placeholder="New to-do"
           value={text}
+          disabled={controlsDisabled}
           onInput={(event) => setText((event.target as HTMLInputElement).value)}
         />
-        <Button type="submit" variant="primary" size="sm">
+        <Button type="submit" variant="primary" size="sm" disabled={controlsDisabled}>
           Add
         </Button>
       </form>
@@ -73,6 +133,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
             type="checkbox"
             class="checkbox"
             checked={hideCompleted}
+            disabled={controlsDisabled}
             onChange={toggleHideCompleted}
           />
           Hide checked
@@ -80,7 +141,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
         <Button
           variant="danger"
           size="sm"
-          disabled={completedCount(items) === 0}
+          disabled={controlsDisabled || completedCount(items) === 0}
           onClick={clearCompleted}
         >
           Clear checked
@@ -89,45 +150,17 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
       {shown.length === 0 ? (
         <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
       ) : (
-        <ul class="todo-list">
-          {shown.map((item) => (
-            <li key={item.id} class={item.completed ? "todo-item-done" : ""}>
-              <input
-                type="checkbox"
-                class="checkbox"
-                checked={item.completed}
-                onChange={() =>
-                  persist({
-                    items: items.map((entry) =>
-                      entry.id === item.id ? { ...entry, completed: !entry.completed } : entry,
-                    ),
-                  })
-                }
-              />
-              <Input
-                value={item.text}
-                class="todo-text"
-                onInput={(event) =>
-                  persist({
-                    items: items.map((entry) =>
-                      entry.id === item.id
-                        ? { ...entry, text: (event.target as HTMLInputElement).value }
-                        : entry,
-                    ),
-                  })
-                }
-              />
-              <IconButton
-                label="Remove to-do"
-                size="sm"
-                danger
-                onClick={() => persist({ items: items.filter((entry) => entry.id !== item.id) })}
-              >
-                ×
-              </IconButton>
-            </li>
-          ))}
-        </ul>
+        <TodoDragList
+          items={shown}
+          scope={scope}
+          disabled={reorderDisabled}
+          onDraggingChange={setDragging}
+          onReorder={reorderTodo}
+          onChange={changeItem}
+          onTextChange={changeText}
+          onFlush={flushText}
+          onRemove={removeItem}
+        />
       )}
     </article>
   );

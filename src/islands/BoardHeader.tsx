@@ -1,8 +1,9 @@
 import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
-import { getBoard, saveBoard, setFavorite } from "../data/storage";
+import { getBoard } from "../data/storage";
 import type { Board } from "../data/models";
+import useBoardService from "../components/useBoardService";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import Input from "../components/ui/Input";
@@ -17,26 +18,28 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState("");
   const revision = sharedSignal("muninn:boardRevision", 0);
-  const boardsRevision = sharedSignal("muninn:boardsRevision", 0);
+  const service = useBoardService(resolvedBoardId);
 
   useEffect(() => {
+    if (!resolvedBoardId) return;
+    let active = true;
     getBoard(resolvedBoardId).then((value) => {
-      setBoard(value);
+      if (active) setBoard(value);
     });
-  }, [boardId, revision.value]);
+    return () => {
+      active = false;
+    };
+  }, [resolvedBoardId, revision.value]);
 
   async function save() {
     if (!board || !title.trim()) return;
-    await saveBoard({ ...board, title: title.trim() });
-    revision.value += 1;
-    setEditing(false);
+    const updated = await service.updateBoardMeta(title.trim());
+    if (updated) setEditing(false);
   }
 
   async function toggleFavorite() {
     if (!board) return;
-    await setFavorite(board.id, !board.favorite);
-    revision.value += 1;
-    boardsRevision.value += 1;
+    await service.setFavorite(!board.favorite);
   }
 
   if (!resolvedBoardId) return <h1>Select a board</h1>;

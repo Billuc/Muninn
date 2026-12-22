@@ -1,8 +1,8 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
-import { createId, getBoard, saveBoard } from "../data/storage";
+import { createId } from "../data/storage";
 import type { Block } from "../data/models";
+import useBoardService from "../components/useBoardService";
 import { localTimeZone } from "../data/recurrence";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
@@ -41,16 +41,13 @@ export default function AddBlockFab({ boardId }: { boardId: string }) {
       ? ""
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [open, setOpen] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const service = useBoardService(resolvedBoardId);
 
   if (!resolvedBoardId) return null;
 
   async function add(type: BlockType) {
-    const board = await getBoard(resolvedBoardId);
-    if (!board) return;
-    await saveBoard({ ...board, blocks: [...board.blocks, createBlock(type)] });
-    revision.value += 1;
-    setOpen(false);
+    const updated = await service.addBlock(createBlock(type));
+    if (updated) setOpen(false);
   }
 
   return (

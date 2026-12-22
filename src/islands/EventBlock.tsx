@@ -1,13 +1,12 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
 import type {
   EventBlock as EventBlockData,
   RecurrenceEnd,
   RecurrenceFrequency,
   RecurrenceRule,
 } from "../data/models";
-import { updateBlock } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import {
   dateKeyOf,
   expandEvent,
@@ -125,7 +124,7 @@ type EventBlockProps = {
 export default function EventBlock({ boardId, block, first, last }: EventBlockProps) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(block));
   const [editing, setEditing] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const service = useBoardService(boardId);
 
   function update(patch: Partial<Draft>) {
     setDraft({ ...draft, ...patch });
@@ -133,9 +132,8 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
 
   async function save() {
     if (!isTimeZone(draft.timeZone)) return;
-    await updateBlock(boardId, blockOf(draft, block));
-    revision.value += 1;
-    setEditing(false);
+    const updated = await service.updateBlock(blockOf(draft, block));
+    if (updated) setEditing(false);
   }
 
   function cancel() {

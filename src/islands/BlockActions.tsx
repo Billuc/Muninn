@@ -1,7 +1,8 @@
 import { h } from "preact";
-import { sharedSignal } from "noxt/runtime";
-import { deleteBlock, moveBlock } from "../data/storage";
+import { useContext } from "preact/hooks";
+import useBoardService from "../components/useBoardService";
 import IconButton from "../components/ui/IconButton";
+import { BlockReorderContext } from "../components/blockReorderContext";
 
 type BlockActionsProps = {
   boardId: string;
@@ -11,27 +12,51 @@ type BlockActionsProps = {
 };
 
 export default function BlockActions({ boardId, blockId, first, last }: BlockActionsProps) {
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const reorder = useContext(BlockReorderContext);
+  const service = useBoardService(boardId);
 
   async function move(direction: -1 | 1) {
-    await moveBlock(boardId, blockId, direction);
-    revision.value += 1;
+    await service.moveBlock(blockId, direction);
   }
 
   async function remove() {
-    await deleteBlock(boardId, blockId);
-    revision.value += 1;
+    await service.deleteBlock(blockId);
   }
 
   return (
     <div class="block-actions">
-      <IconButton label="Move block up" size="sm" disabled={first} onClick={() => move(-1)}>
+      <IconButton
+        label="Reorder blocks"
+        size="sm"
+        disabled={reorder.disabled}
+        class="block-reorder-open"
+        onClick={() => reorder.onOpenReorder(blockId)}
+      >
+        ↕
+      </IconButton>
+      <IconButton
+        label="Move block up"
+        size="sm"
+        disabled={first || reorder.disabled}
+        onClick={() => move(-1)}
+      >
         ↑
       </IconButton>
-      <IconButton label="Move block down" size="sm" disabled={last} onClick={() => move(1)}>
+      <IconButton
+        label="Move block down"
+        size="sm"
+        disabled={last || reorder.disabled}
+        onClick={() => move(1)}
+      >
         ↓
       </IconButton>
-      <IconButton label="Delete block" size="sm" danger onClick={remove}>
+      <IconButton
+        label="Delete block"
+        size="sm"
+        danger
+        disabled={reorder.disabled}
+        onClick={remove}
+      >
         ×
       </IconButton>
     </div>

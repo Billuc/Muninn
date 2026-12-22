@@ -1,8 +1,7 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
 import type { NoteBlock as NoteBlockData } from "../data/models";
-import { updateBlock } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import BlockActions from "./BlockActions";
 import Button from "../components/ui/Button";
 
@@ -16,12 +15,11 @@ type NoteBlockProps = {
 export default function NoteBlock({ boardId, block, first, last }: NoteBlockProps) {
   const [text, setText] = useState(block.text);
   const [editing, setEditing] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const service = useBoardService(boardId);
 
   async function save() {
-    await updateBlock(boardId, { ...block, text });
-    revision.value += 1;
-    setEditing(false);
+    const updated = await service.updateBlock({ ...block, text });
+    if (updated) setEditing(false);
   }
 
   return (

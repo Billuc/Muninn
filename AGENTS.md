@@ -47,6 +47,7 @@ src
 -> assets : static assets like images and stylesheets
 -> components : component that are shared between islands or pages or components used in islands that aren't islands
 -> data : data-related sources
+-> services : application services that implement board use cases
 -> islands : Preact-components to be rendered on the client-side
 -> media : media-related sources
 -> pages : Preact-components defining the pages of the application
@@ -54,6 +55,14 @@ tests : node:test tests
 build.ts : the build script that prerenders the pages and bundles the islands
 serve.ts : the script that starts the dev server
 ```
+
+## Board data access
+
+- Repositories in `src/data` are limited to generic CRUD and patch infrastructure, including patch scheduling, flushing, and error reporting. Domain use cases such as `reorderBlock`, `moveBlock`, `addBlock`, `updateBoardMeta`, and `setFavorite` belong in `src/services`, not in repositories.
+- Repository singletons must be constructed lazily in the browser and shared per window through the signal slots in `boardSignals.ts`. Never construct independent repository singletons in islands, components, or hooks.
+- Islands and component hooks must not import or expose repositories. Access them only through `src/services/boardService.ts` or the binding hook `src/components/useBoardService.ts`. Do not create `useBoardRepository`-style hooks.
+- Services own use-case logic and must perform read-modify-write operations through repository patch/delete critical sections so serialization, commit-order publishing, and error handling remain intact.
+- Keep repository fields TypeScript `private`, not JavaScript `#private`, so an instance created by one bundle remains usable by another bundle sharing the signal slot.
 
 Here are coding guidelines to follow:
 

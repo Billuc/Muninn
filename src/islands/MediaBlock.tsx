@@ -1,8 +1,8 @@
 import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
 import type { MediaBlock as MediaBlockData, MediaRecord } from "../data/models";
-import { createId, deleteMedia, getMedia, saveMedia, updateBlock } from "../data/storage";
+import { createId, getMedia } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import { useObjectUrls } from "../media/objectUrls";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
@@ -33,7 +33,7 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const urls = useObjectUrls(media);
   const openerRef = useRef<HTMLButtonElement | null>(null);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const service = useBoardService(boardId);
 
   useEffect(() => {
     let active = true;
@@ -53,12 +53,13 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
 
   async function upload(event: Event) {
     const records = imageFilesOf(event.target as HTMLInputElement).map(mediaRecordFromFile);
-    await Promise.all(records.map(saveMedia));
-    await updateBlock(boardId, {
+    if (records.length === 0) return;
+    const saved = await Promise.all(records.map(service.saveMedia));
+    if (!saved.every(Boolean)) return;
+    await service.updateBlock({
       ...block,
       mediaIds: [...block.mediaIds, ...records.map((record) => record.id)],
     });
-    revision.value += 1;
   }
 
   async function remove(mediaId: string) {
@@ -67,9 +68,13 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
     if (viewerIndex !== null) {
       setViewerIndex(mediaIndexAfterDelete(viewerIndex, next.length));
     }
-    await deleteMedia(mediaId);
-    await updateBlock(boardId, { ...block, mediaIds: mediaIdsWithout(block.mediaIds, mediaId) });
-    revision.value += 1;
+    const deleted = await service.deleteMedia(mediaId);
+    if (!deleted) {
+      setMedia(media);
+      setViewerIndex(viewerIndex);
+      return;
+    }
+    await service.updateBlock({ ...block, mediaIds: mediaIdsWithout(block.mediaIds, mediaId) });
   }
 
   function openViewer(event: MouseEvent, index: number) {
