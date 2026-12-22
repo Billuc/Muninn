@@ -13,14 +13,14 @@ export default function CreateBoard() {
     const name = title.trim();
     if (!name) return;
     const now = Date.now();
-    await boardRepository.createBoard({
+    const created = await boardRepository.createBoard({
       id: createId(),
       title: name,
       blocks: [],
       createdAt: now,
       favorite: false,
     });
-    setTitle("");
+    if (created) setTitle("");
   }
 
   return (

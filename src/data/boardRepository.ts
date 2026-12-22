@@ -9,11 +9,12 @@ type Deps = {
   db: Database;
   publish: (board?: Board) => void;
   now?: () => number;
+  reportError?: (error: unknown) => void;
 };
 
 type Options = { debounceMs?: number };
 type MaybePromise<T> = T | Promise<T>;
-type Mutation<T> = { board: Board; result: T };
+type Mutation<T> = { board: Board; result: T; save?: boolean };
 type Pending = {
   boardId: string;
   timer: ReturnType<typeof setTimeout>;
@@ -26,8 +27,9 @@ function pendingKey(boardId: string, key: string): string {
 }
 
 function orderedBoard(board: Board, blockId: string, targetIndex: number): Board | undefined {
+  if (!board.blocks.some((block) => block.id === blockId)) return undefined;
   const blocks = moveItemToIndex(board.blocks, blockId, targetIndex);
-  return blocks === board.blocks ? undefined : { ...board, blocks };
+  return blocks === board.blocks ? board : { ...board, blocks };
 }
 
 function mediaIdsOf(board: Board): string[] {
@@ -39,6 +41,7 @@ class BoardRepository {
   private readonly pending = new Map<string, Pending>();
   private readonly now: () => number;
   private readonly debounceMs: number;
+  private readonly reportWriteError: (error: unknown) => void;
 
   constructor(
     private readonly deps: Deps,
@@ -46,6 +49,11 @@ class BoardRepository {
   ) {
     this.now = deps.now ?? Date.now;
     this.debounceMs = options.debounceMs ?? 400;
+    this.reportWriteError = deps.reportError ?? ((error) => console.error(error));
+  }
+
+  reportError(error: unknown): void {
+    this.reportWriteError(error);
   }
 
   get(boardId: string): Promise<Board | undefined> {
@@ -61,14 +69,20 @@ class BoardRepository {
     fn: (board: Board) => MaybePromise<Mutation<T> | undefined>,
   ): Promise<Mutation<T> | undefined> {
     return this.writes(boardId, async () => {
-      const board = await this.deps.db.get("boards", boardId);
-      if (!board) return undefined;
-      const patch = await fn(board);
-      if (!patch) return undefined;
-      const saved = { ...patch.board, updatedAt: this.now() };
-      await this.deps.db.save("boards", saved);
-      this.deps.publish(saved);
-      return { board: saved, result: patch.result };
+      try {
+        const board = await this.deps.db.get("boards", boardId);
+        if (!board) return undefined;
+        const patch = await fn(board);
+        if (!patch) return undefined;
+        if (patch.save === false) return { board: patch.board, result: patch.result };
+        const saved = { ...patch.board, updatedAt: this.now() };
+        await this.deps.db.save("boards", saved);
+        this.deps.publish(saved);
+        return { board: saved, result: patch.result };
+      } catch (error) {
+        this.reportError(error);
+        return undefined;
+      }
     });
   }
 
@@ -78,17 +92,24 @@ class BoardRepository {
   ): Promise<Board | undefined> {
     const mutation = await this.mutate(boardId, async (board) => {
       const next = await fn(board);
-      return next ? { board: next, result: undefined } : undefined;
+      return next ? { board: next, result: undefined, save: next !== board } : undefined;
     });
     return mutation?.board;
   }
 
-  async createBoard(board: Omit<Board, "updatedAt"> & { updatedAt?: number }): Promise<Board> {
+  async createBoard(
+    board: Omit<Board, "updatedAt"> & { updatedAt?: number },
+  ): Promise<Board | undefined> {
     return this.writes(board.id, async () => {
-      const saved = { ...board, updatedAt: this.now() };
-      await this.deps.db.save("boards", saved);
-      this.deps.publish(saved);
-      return saved;
+      try {
+        const saved = { ...board, updatedAt: this.now() };
+        await this.deps.db.save("boards", saved);
+        this.deps.publish(saved);
+        return saved;
+      } catch (error) {
+        this.reportError(error);
+        return undefined;
+      }
     });
   }
 
@@ -102,7 +123,7 @@ class BoardRepository {
       if (index < 0) return undefined;
       const current = board.blocks[index];
       const next = patch(current);
-      if (next === current) return undefined;
+      if (next === current) return board;
       const blocks = [...board.blocks];
       blocks[index] = next;
       return { ...board, blocks };
@@ -150,23 +171,41 @@ class BoardRepository {
     });
   }
 
-  async deleteBoard(boardId: string): Promise<void> {
+  async deleteBoard(boardId: string): Promise<boolean> {
     return this.writes(boardId, async () => {
-      const board = await this.deps.db.get("boards", boardId);
-      if (board) {
-        await Promise.all(mediaIdsOf(board).map((id) => this.deps.db.delete("media", id)));
+      try {
+        const board = await this.deps.db.get("boards", boardId);
+        if (board) {
+          await Promise.all(mediaIdsOf(board).map((id) => this.deps.db.delete("media", id)));
+        }
+        await this.deps.db.delete("boards", boardId);
+        this.deps.publish(undefined);
+        return true;
+      } catch (error) {
+        this.reportError(error);
+        return false;
       }
-      await this.deps.db.delete("boards", boardId);
-      this.deps.publish(undefined);
     });
   }
 
-  async saveMedia(media: MediaRecord): Promise<void> {
-    await this.deps.db.save("media", media);
+  async saveMedia(media: MediaRecord): Promise<boolean> {
+    try {
+      await this.deps.db.save("media", media);
+      return true;
+    } catch (error) {
+      this.reportError(error);
+      return false;
+    }
   }
 
-  async deleteMedia(mediaId: string): Promise<void> {
-    await this.deps.db.delete("media", mediaId);
+  async deleteMedia(mediaId: string): Promise<boolean> {
+    try {
+      await this.deps.db.delete("media", mediaId);
+      return true;
+    } catch (error) {
+      this.reportError(error);
+      return false;
+    }
   }
 
   schedule(
@@ -218,7 +257,7 @@ export const boardRepository = createBoardRepository(
 );
 
 function flushInBackground(): void {
-  void boardRepository.flush().catch(() => undefined);
+  void boardRepository.flush().catch((error) => boardRepository.reportError(error));
 }
 
 if (typeof window !== "undefined") {

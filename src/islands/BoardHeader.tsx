@@ -33,8 +33,8 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
 
   async function save() {
     if (!board || !title.trim()) return;
-    await service.updateBoardMeta(title.trim());
-    setEditing(false);
+    const updated = await service.updateBoardMeta(title.trim());
+    if (updated) setEditing(false);
   }
 
   async function toggleFavorite() {

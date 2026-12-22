@@ -10,6 +10,8 @@ class FakeDatabase implements Database {
   readonly media = new Map<string, MediaRecord>();
   readonly events: string[] = [];
   boardSaves = 0;
+  saveError: Error | null = null;
+  deleteError: Error | null = null;
 
   private table<K extends TableName>(store: K): Map<string, Tables[K]> {
     return (store === "boards" ? this.boards : this.media) as Map<string, Tables[K]>;
@@ -24,6 +26,11 @@ class FakeDatabase implements Database {
   }
 
   async save<K extends TableName>(store: K, value: Tables[K]): Promise<void> {
+    if (this.saveError) {
+      const error = this.saveError;
+      this.saveError = null;
+      throw error;
+    }
     if (store === "boards") {
       this.boardSaves += 1;
       this.events.push(`save:boards:${value.id}`);
@@ -32,6 +39,11 @@ class FakeDatabase implements Database {
   }
 
   async delete<K extends TableName>(store: K, key: string): Promise<void> {
+    if (this.deleteError) {
+      const error = this.deleteError;
+      this.deleteError = null;
+      throw error;
+    }
     this.events.push(`delete:${store}:${key}`);
     this.table(store).delete(key);
   }
@@ -194,8 +206,65 @@ test("patchBlock preserves fields from the freshly read block", async () => {
   assert.equal(saved.hideCompleted, true);
   assert.equal(saved.type, "todo");
   assert.deepEqual(saved.items, [{ id: "new", text: "New", completed: true }]);
+  assert.equal(await repository.patchBlock("board", "todo", (current) => current), updated);
   assert.equal(await repository.patchBlock("board", "missing", (current) => current), undefined);
   assert.equal(db.boardSaves, 1);
+});
+
+test("write failures are reported without publishing", async () => {
+  const db = new FakeDatabase();
+  db.boards.set("board", makeBoard());
+  const errors: unknown[] = [];
+  const published: (Board | undefined)[] = [];
+  const repository = createBoardRepository({
+    db,
+    publish: (board) => published.push(board),
+    reportError: (error) => errors.push(error),
+  });
+  const error = new Error("write failed");
+  const media: MediaRecord = {
+    id: "media",
+    blob: new Blob(),
+    name: "image.png",
+    type: "image/png",
+    createdAt: 1,
+  };
+
+  db.saveError = error;
+  assert.equal(await repository.updateBoardMeta("board", "changed"), undefined);
+  db.saveError = error;
+  assert.equal(await repository.createBoard(makeBoard("new")), undefined);
+  db.deleteError = error;
+  assert.equal(await repository.deleteBoard("board"), false);
+  db.saveError = error;
+  assert.equal(await repository.saveMedia(media), false);
+  db.deleteError = error;
+  assert.equal(await repository.deleteMedia(media.id), false);
+
+  assert.deepEqual(errors, [error, error, error, error, error]);
+  assert.deepEqual(published, []);
+  assert.equal(db.boards.get("board")?.title, "board");
+  assert.equal(db.boards.has("new"), false);
+});
+
+test("scheduled failures are reported and flush resolves", async () => {
+  const db = new FakeDatabase();
+  db.boards.set("board", makeBoard());
+  const errors: unknown[] = [];
+  const repository = createBoardRepository({
+    db,
+    publish: () => {},
+    reportError: (error) => errors.push(error),
+  });
+  const error = new Error("patch failed");
+  repository.schedule("board", "bad", () => {
+    throw error;
+  });
+
+  await repository.flush("board");
+
+  assert.deepEqual(errors, [error]);
+  assert.equal(db.boardSaves, 0);
 });
 
 test("createBoard stamps updatedAt and publishes the saved board", async () => {
@@ -209,6 +278,7 @@ test("createBoard stamps updatedAt and publishes the saved board", async () => {
 
   const saved = await repository.createBoard(makeBoard("new"));
 
+  assert.ok(saved);
   assert.equal(saved.updatedAt, 99);
   assert.equal(db.boards.get("new"), saved);
   assert.deepEqual(published, [saved]);

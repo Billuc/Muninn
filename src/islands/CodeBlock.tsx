@@ -22,8 +22,8 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
   const service = useBoardService(boardId);
 
   async function save() {
-    await service.updateBlock({ ...block, language, code });
-    setEditing(false);
+    const updated = await service.updateBlock({ ...block, language, code });
+    if (updated) setEditing(false);
   }
 
   function cancel() {

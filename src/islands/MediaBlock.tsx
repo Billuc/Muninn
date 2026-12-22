@@ -53,7 +53,9 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
 
   async function upload(event: Event) {
     const records = imageFilesOf(event.target as HTMLInputElement).map(mediaRecordFromFile);
-    await Promise.all(records.map(service.saveMedia));
+    if (records.length === 0) return;
+    const saved = await Promise.all(records.map(service.saveMedia));
+    if (!saved.every(Boolean)) return;
     await service.updateBlock({
       ...block,
       mediaIds: [...block.mediaIds, ...records.map((record) => record.id)],
@@ -66,7 +68,12 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
     if (viewerIndex !== null) {
       setViewerIndex(mediaIndexAfterDelete(viewerIndex, next.length));
     }
-    await service.deleteMedia(mediaId);
+    const deleted = await service.deleteMedia(mediaId);
+    if (!deleted) {
+      setMedia(media);
+      setViewerIndex(viewerIndex);
+      return;
+    }
     await service.updateBlock({ ...block, mediaIds: mediaIdsWithout(block.mediaIds, mediaId) });
   }
 

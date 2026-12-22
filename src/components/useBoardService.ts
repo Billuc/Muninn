@@ -19,7 +19,8 @@ function createBoardService(boardId: string) {
     deleteMedia: (mediaId: string) => boardRepository.deleteMedia(mediaId),
     schedule: (key: string, fn: (board: Board) => Board, delay?: number) =>
       boardRepository.schedule(boardId, key, fn, delay),
-    flush: () => boardRepository.flush(boardId),
+    flush: () =>
+      boardRepository.flush(boardId).catch((error) => boardRepository.reportError(error)),
   };
 }
 

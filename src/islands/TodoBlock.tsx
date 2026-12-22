@@ -52,7 +52,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     const nextHide = next.hideCompleted ?? hideCompletedRef.current;
     updateItems(nextItems);
     updateHideCompleted(nextHide);
-    await service.patchBlock(block.id, (current) =>
+    return service.patchBlock(block.id, (current) =>
       current.type === "todo" ? { ...current, items: nextItems, hideCompleted: nextHide } : current,
     );
   }
@@ -104,9 +104,10 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   }
 
   async function reorderTodo(id: string, targetIndex: number) {
-    await persist({
+    const updated = await persist({
       items: reorderTodos(itemsRef.current, hideCompletedRef.current, id, targetIndex),
     });
+    if (!updated) throw new Error("The to-do order could not be saved.");
   }
 
   const shown = visibleTodos(items, hideCompleted);

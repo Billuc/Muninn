@@ -53,7 +53,8 @@ export default function BlockList({ boardId }: { boardId: string }) {
 
   async function placeBlock(id: string, targetIndex: number) {
     const updated = await service.reorderBlock(id, targetIndex);
-    if (updated) setBoard(updated);
+    if (!updated) throw new Error("The block order could not be saved.");
+    setBoard(updated);
   }
 
   function closeReorder() {

@@ -132,8 +132,8 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
 
   async function save() {
     if (!isTimeZone(draft.timeZone)) return;
-    await service.updateBlock(blockOf(draft, block));
-    setEditing(false);
+    const updated = await service.updateBlock(blockOf(draft, block));
+    if (updated) setEditing(false);
   }
 
   function cancel() {

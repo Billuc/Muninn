@@ -18,8 +18,8 @@ export default function NoteBlock({ boardId, block, first, last }: NoteBlockProp
   const service = useBoardService(boardId);
 
   async function save() {
-    await service.updateBlock({ ...block, text });
-    setEditing(false);
+    const updated = await service.updateBlock({ ...block, text });
+    if (updated) setEditing(false);
   }
 
   return (
