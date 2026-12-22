@@ -83,7 +83,7 @@ class BoardRepository {
     return mutation?.board;
   }
 
-  async createBoard(board: Board): Promise<Board> {
+  async createBoard(board: Omit<Board, "updatedAt"> & { updatedAt?: number }): Promise<Board> {
     return this.writes(board.id, async () => {
       const saved = { ...board, updatedAt: this.now() };
       await this.deps.db.save("boards", saved);

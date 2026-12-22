@@ -18,7 +18,6 @@ export default function CreateBoard() {
       title: name,
       blocks: [],
       createdAt: now,
-      updatedAt: now,
       favorite: false,
     });
     setTitle("");
