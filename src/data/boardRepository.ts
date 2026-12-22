@@ -1,7 +1,7 @@
 import { database } from "./database";
 import type { Database } from "./database";
 import type { Block, Board, MediaRecord } from "./models";
-import { publishBoard } from "./boardSignals";
+import { publishBoard, sharedSlot } from "./boardSignals";
 import { moveItemToIndex } from "./reorder";
 import createWriteQueue from "./writeQueue";
 
@@ -250,18 +250,29 @@ export function createBoardRepository(deps: Deps, options: Options = {}) {
   return new BoardRepository(deps, options);
 }
 
-export const boardRepository = createBoardRepository(
-  { db: database, publish: publishBoard, now: Date.now },
-  { debounceMs: 400 },
-);
-
-function flushInBackground(): void {
-  void boardRepository.flush().catch((error) => boardRepository.reportError(error));
+function createDefaultRepository(): BoardRepository {
+  return createBoardRepository(
+    { db: database, publish: publishBoard, now: Date.now },
+    { debounceMs: 400 },
+  );
 }
 
-if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", flushInBackground);
+function registerFlushListeners(repository: BoardRepository): void {
+  const flush = () => void repository.flush().catch((error) => repository.reportError(error));
+  window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushInBackground();
+    if (document.visibilityState === "hidden") flush();
   });
 }
+
+function sharedRepository(): BoardRepository {
+  if (typeof window === "undefined") return createDefaultRepository();
+  const slot = sharedSlot<BoardRepository | null>("muninn:boardRepository", null);
+  if (slot.value) return slot.value;
+  const created = createDefaultRepository();
+  slot.value = created;
+  registerFlushListeners(created);
+  return created;
+}
+
+export const boardRepository = sharedRepository();
