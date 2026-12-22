@@ -265,8 +265,10 @@ function registerFlushListeners(repository: BoardRepository): void {
   });
 }
 
-function sharedRepository(): BoardRepository {
-  if (typeof window === "undefined") return createDefaultRepository();
+export function getBoardRepository(): BoardRepository {
+  if (typeof window === "undefined") {
+    throw new Error("The board repository is only available in the browser.");
+  }
   const slot = sharedSlot<BoardRepository | null>("muninn:boardRepository", null);
   if (slot.value) return slot.value;
   const created = createDefaultRepository();
@@ -274,5 +276,3 @@ function sharedRepository(): BoardRepository {
   registerFlushListeners(created);
   return created;
 }
-
-export const boardRepository = sharedRepository();

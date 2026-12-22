@@ -1,26 +1,28 @@
 import { useEffect, useMemo } from "preact/hooks";
-import { boardRepository } from "../data/boardRepository";
+import { getBoardRepository } from "../data/boardRepository";
 import type { Block, Board, MediaRecord } from "../data/models";
 
 function createBoardService(boardId: string) {
   return {
-    addBlock: (block: Block) => boardRepository.addBlock(boardId, block),
-    updateBlock: (block: Block) => boardRepository.updateBlock(boardId, block),
+    addBlock: (block: Block) => getBoardRepository().addBlock(boardId, block),
+    updateBlock: (block: Block) => getBoardRepository().updateBlock(boardId, block),
     patchBlock: (blockId: string, patch: (block: Block) => Block) =>
-      boardRepository.patchBlock(boardId, blockId, patch),
+      getBoardRepository().patchBlock(boardId, blockId, patch),
     moveBlock: (blockId: string, direction: -1 | 1) =>
-      boardRepository.moveBlock(boardId, blockId, direction),
+      getBoardRepository().moveBlock(boardId, blockId, direction),
     reorderBlock: (blockId: string, targetIndex: number) =>
-      boardRepository.reorderBlock(boardId, blockId, targetIndex),
-    deleteBlock: (blockId: string) => boardRepository.deleteBlock(boardId, blockId),
-    updateBoardMeta: (title: string) => boardRepository.updateBoardMeta(boardId, title),
-    setFavorite: (favorite: boolean) => boardRepository.setFavorite(boardId, favorite),
-    saveMedia: (media: MediaRecord) => boardRepository.saveMedia(media),
-    deleteMedia: (mediaId: string) => boardRepository.deleteMedia(mediaId),
+      getBoardRepository().reorderBlock(boardId, blockId, targetIndex),
+    deleteBlock: (blockId: string) => getBoardRepository().deleteBlock(boardId, blockId),
+    updateBoardMeta: (title: string) => getBoardRepository().updateBoardMeta(boardId, title),
+    setFavorite: (favorite: boolean) => getBoardRepository().setFavorite(boardId, favorite),
+    saveMedia: (media: MediaRecord) => getBoardRepository().saveMedia(media),
+    deleteMedia: (mediaId: string) => getBoardRepository().deleteMedia(mediaId),
     schedule: (key: string, fn: (board: Board) => Board, delay?: number) =>
-      boardRepository.schedule(boardId, key, fn, delay),
+      getBoardRepository().schedule(boardId, key, fn, delay),
     flush: () =>
-      boardRepository.flush(boardId).catch((error) => boardRepository.reportError(error)),
+      getBoardRepository()
+        .flush(boardId)
+        .catch((error) => getBoardRepository().reportError(error)),
   };
 }
 

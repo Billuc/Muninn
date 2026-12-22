@@ -1,14 +1,14 @@
 import { useMemo } from "preact/hooks";
-import { boardRepository } from "../data/boardRepository";
+import { getBoardRepository } from "../data/boardRepository";
 import type { NewBoard } from "../data/boardRepository";
 
 export default function useBoardRepository() {
   return useMemo(
     () => ({
-      createBoard: (board: NewBoard) => boardRepository.createBoard(board),
-      deleteBoard: (boardId: string) => boardRepository.deleteBoard(boardId),
+      createBoard: (board: NewBoard) => getBoardRepository().createBoard(board),
+      deleteBoard: (boardId: string) => getBoardRepository().deleteBoard(boardId),
       setFavorite: (boardId: string, favorite: boolean) =>
-        boardRepository.setFavorite(boardId, favorite),
+        getBoardRepository().setFavorite(boardId, favorite),
     }),
     [],
   );
