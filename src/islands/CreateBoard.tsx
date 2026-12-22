@@ -1,20 +1,19 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
-import { createId, saveBoard } from "../data/storage";
+import { createId } from "../data/storage";
+import { boardRepository } from "../data/boardRepository";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 
 export default function CreateBoard() {
   const [title, setTitle] = useState("");
-  const boardsRevision = sharedSignal("muninn:boardsRevision", 0);
 
   async function submit(event: Event) {
     event.preventDefault();
     const name = title.trim();
     if (!name) return;
     const now = Date.now();
-    await saveBoard({
+    await boardRepository.createBoard({
       id: createId(),
       title: name,
       blocks: [],
@@ -23,7 +22,6 @@ export default function CreateBoard() {
       favorite: false,
     });
     setTitle("");
-    boardsRevision.value += 1;
   }
 
   return (

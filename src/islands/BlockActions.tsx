@@ -1,7 +1,6 @@
 import { h } from "preact";
 import { useContext } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
-import { deleteBlock, moveBlock } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import IconButton from "../components/ui/IconButton";
 import { BlockReorderContext } from "../components/blockReorderContext";
 
@@ -13,17 +12,15 @@ type BlockActionsProps = {
 };
 
 export default function BlockActions({ boardId, blockId, first, last }: BlockActionsProps) {
-  const revision = sharedSignal("muninn:boardRevision", 0);
   const reorder = useContext(BlockReorderContext);
+  const service = useBoardService(boardId);
 
   async function move(direction: -1 | 1) {
-    await moveBlock(boardId, blockId, direction);
-    revision.value += 1;
+    await service.moveBlock(blockId, direction);
   }
 
   async function remove() {
-    await deleteBlock(boardId, blockId);
-    revision.value += 1;
+    await service.deleteBlock(blockId);
   }
 
   return (

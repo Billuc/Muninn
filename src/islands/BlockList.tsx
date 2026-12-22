@@ -2,7 +2,8 @@ import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
-import { getBoard, reorderBlock } from "../data/storage";
+import { getBoard } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
@@ -35,6 +36,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const [reorderId, setReorderId] = useState<string | null>(null);
   const revision = sharedSignal("muninn:boardRevision", 0);
   const activity = sharedSignal("muninn:reorderActivity", "");
+  const service = useBoardService(resolvedBoardId);
   const reorderScope = `blocks:${resolvedBoardId}`;
   const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
@@ -44,9 +46,8 @@ export default function BlockList({ boardId }: { boardId: string }) {
   }, [resolvedBoardId, revision.value]);
 
   async function placeBlock(id: string, targetIndex: number) {
-    const updated = await reorderBlock(resolvedBoardId, id, targetIndex);
+    const updated = await service.reorderBlock(id, targetIndex);
     if (updated) setBoard(updated);
-    revision.value += 1;
   }
 
   function closeReorder() {

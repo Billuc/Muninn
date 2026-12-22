@@ -2,7 +2,8 @@ import { h } from "preact";
 import { useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { TodoBlock as TodoBlockData, TodoItem } from "../data/models";
-import { createId, updateBlock } from "../data/storage";
+import { createId } from "../data/storage";
+import useBoardService from "../components/useBoardService";
 import {
   completedCount,
   reorderTodos,
@@ -27,8 +28,8 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
   const [text, setText] = useState("");
   const [dragging, setDragging] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
   const activity = sharedSignal("muninn:reorderActivity", "");
+  const service = useBoardService(boardId);
   const scope = `todo:${boardId}:${block.id}`;
   const reorderDisabled = activity.value !== "" && activity.value !== scope;
   const controlsDisabled = reorderDisabled || dragging;
@@ -38,8 +39,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     const nextHide = next.hideCompleted ?? hideCompleted;
     if (next.items) setItems(nextItems);
     if (next.hideCompleted !== undefined) setHideCompleted(next.hideCompleted);
-    await updateBlock(boardId, { ...block, items: nextItems, hideCompleted: nextHide });
-    revision.value += 1;
+    await service.updateBlock({ ...block, items: nextItems, hideCompleted: nextHide });
   }
 
   function addItem(event: Event) {

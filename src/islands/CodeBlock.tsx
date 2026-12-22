@@ -1,9 +1,8 @@
 import { h } from "preact";
 import { useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
 import type { CodeBlock as CodeBlockData } from "../data/models";
-import { updateBlock } from "../data/storage";
 import { highlightCode, LANGUAGES } from "../data/highlight";
+import useBoardService from "../components/useBoardService";
 import BlockActions from "./BlockActions";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
@@ -20,11 +19,10 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
   const [code, setCode] = useState(block.code);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const service = useBoardService(boardId);
 
   async function save() {
-    await updateBlock(boardId, { ...block, language, code });
-    revision.value += 1;
+    await service.updateBlock({ ...block, language, code });
     setEditing(false);
   }
 
