@@ -1,5 +1,5 @@
 import { h, Fragment } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
@@ -32,7 +32,12 @@ export default function BlockList({ boardId }: { boardId: string }) {
     (typeof window === "undefined"
       ? ""
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
+  const highlightBlockId =
+    typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("block") ?? "");
   const [board, setBoard] = useState<Board>();
+  const highlighted = useRef(false);
   const [reorderId, setReorderId] = useState<string | null>(null);
   const revision = sharedSignal("muninn:boardRevision", 0);
   const activity = sharedSignal("muninn:reorderActivity", "");
@@ -50,6 +55,17 @@ export default function BlockList({ boardId }: { boardId: string }) {
       active = false;
     };
   }, [resolvedBoardId, revision.value]);
+
+  useEffect(() => {
+    if (!board || !highlightBlockId || highlighted.current) return;
+    highlighted.current = true;
+    const element = Array.from(document.querySelectorAll<HTMLElement>("[data-block-id]")).find(
+      (candidate) => candidate.dataset.blockId === highlightBlockId,
+    );
+    if (!element) return;
+    element.scrollIntoView({ block: "center" });
+    element.classList.add("block-search-hit");
+  }, [board, highlightBlockId]);
 
   async function placeBlock(id: string, targetIndex: number) {
     const updated = await service.reorderBlock(id, targetIndex);
