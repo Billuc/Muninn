@@ -1,6 +1,6 @@
 import { h } from "preact";
 import type { TodoItem } from "../data/models";
-import type { DragHandleHandlers } from "./useDragReorder";
+import type { DragHandleHandlers } from "./dragTypes";
 import IconButton from "./ui/IconButton";
 import Input from "./ui/Input";
 

@@ -1,7 +1,8 @@
 import { h } from "preact";
 import type { Block } from "../data/models";
-import { BLOCK_TYPE_LABELS, blockSummary } from "../data/blockPresentation";
-import type { DragHandleHandlers, DragState } from "./useDragReorder";
+import { BLOCK_TYPE_LABELS } from "../data/blockPresentation";
+import type { DragHandleHandlers } from "./dragTypes";
+import BlockCardContent from "./BlockCardContent";
 import IconButton from "./ui/IconButton";
 
 type BlockReorderCardProps = {
@@ -12,43 +13,6 @@ type BlockReorderCardProps = {
   dragging: boolean;
   dragHandlers: DragHandleHandlers;
 };
-
-type BlockCardContentProps = {
-  block: Block;
-};
-
-export function BlockCardContent({ block }: BlockCardContentProps) {
-  return (
-    <div class="block-reorder-card-text">
-      <strong>{BLOCK_TYPE_LABELS[block.type]}</strong>
-      <span>{blockSummary(block)}</span>
-    </div>
-  );
-}
-
-type BlockReorderPreviewProps = {
-  block: Block;
-  drag: DragState<Block>;
-};
-
-export function BlockReorderPreview({ block, drag }: BlockReorderPreviewProps) {
-  return (
-    <div
-      class="block-reorder-preview"
-      data-drag-preview={drag.id}
-      aria-hidden="true"
-      style={{
-        left: `${drag.left}px`,
-        top: `${drag.top}px`,
-        width: `${drag.width}px`,
-        height: `${drag.height}px`,
-      }}
-    >
-      <span class="block-reorder-preview-handle">⠿</span>
-      <BlockCardContent block={block} />
-    </div>
-  );
-}
 
 export default function BlockReorderCard({
   block,

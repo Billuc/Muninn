@@ -2,7 +2,8 @@ import { h } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block } from "../data/models";
-import BlockReorderCard, { BlockReorderPreview } from "./BlockReorderCard";
+import BlockReorderCard from "./BlockReorderCard";
+import BlockReorderPreview from "./BlockReorderPreview";
 import Button from "./ui/Button";
 import useDragReorder from "./useDragReorder";
 
