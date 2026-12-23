@@ -688,10 +688,17 @@ body.reorder-dragging {
   color: var(--color-text-muted);
 }
 
-.media-grid figcaption span {
+.media-grid figcaption > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.media-item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
 }
 
 .media-thumb {
@@ -701,6 +708,62 @@ body.reorder-dragging {
   border: 0;
   background: none;
   cursor: zoom-in;
+}
+
+.media-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 160px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.media-file:hover {
+  background: var(--color-surface-hover);
+}
+
+.media-file-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.media-file-size {
+  font-size: var(--text-xs);
+}
+
+.media-audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 160px;
+  padding: var(--space-3);
+  box-sizing: border-box;
+}
+
+.media-audio audio {
+  width: 100%;
+}
+
+.media-video {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 160px;
+  background: var(--color-bg);
+}
+
+.media-video video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 /* ---- Media viewer dialog ---- */
@@ -753,6 +816,25 @@ body.reorder-dragging {
   max-height: 100%;
   object-fit: contain;
   border-radius: var(--radius-sm);
+}
+
+.media-viewer-stage video {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.media-viewer-audio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-4);
+}
+
+.media-viewer-audio audio {
+  width: min(500px, 100%);
 }
 
 .media-viewer-nav {
@@ -1379,6 +1461,23 @@ body.reorder-dragging {
   }
 
   .media-grid img {
+    height: 100px;
+  }
+
+  .media-file {
+    height: 100px;
+  }
+
+  .media-file-icon {
+    font-size: 2rem;
+  }
+
+  .media-audio {
+    height: 100px;
+    padding: var(--space-2);
+  }
+
+  .media-video {
     height: 100px;
   }
 
