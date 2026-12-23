@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { formatFileSize, isImageFile } from "../src/media/files";
+import { formatFileSize, isAudioFile, isImageFile, isVideoFile } from "../src/media/files";
 
 test("isImageFile returns true for image MIME types", () => {
   assert.equal(isImageFile("image/png"), true);
@@ -18,6 +18,35 @@ test("isImageFile returns false for non-image MIME types", () => {
   assert.equal(isImageFile("application/msword"), false);
   assert.equal(isImageFile("video/mp4"), false);
   assert.equal(isImageFile(""), false);
+});
+
+test("isAudioFile returns true for audio MIME types", () => {
+  assert.equal(isAudioFile("audio/mpeg"), true);
+  assert.equal(isAudioFile("audio/ogg"), true);
+  assert.equal(isAudioFile("audio/wav"), true);
+  assert.equal(isAudioFile("audio/webm"), true);
+  assert.equal(isAudioFile("audio/flac"), true);
+});
+
+test("isAudioFile returns false for non-audio MIME types", () => {
+  assert.equal(isAudioFile("image/png"), false);
+  assert.equal(isAudioFile("video/mp4"), false);
+  assert.equal(isAudioFile("application/pdf"), false);
+  assert.equal(isAudioFile(""), false);
+});
+
+test("isVideoFile returns true for video MIME types", () => {
+  assert.equal(isVideoFile("video/mp4"), true);
+  assert.equal(isVideoFile("video/webm"), true);
+  assert.equal(isVideoFile("video/ogg"), true);
+  assert.equal(isVideoFile("video/quicktime"), true);
+});
+
+test("isVideoFile returns false for non-video MIME types", () => {
+  assert.equal(isVideoFile("image/png"), false);
+  assert.equal(isVideoFile("audio/mpeg"), false);
+  assert.equal(isVideoFile("application/pdf"), false);
+  assert.equal(isVideoFile(""), false);
 });
 
 test("formatFileSize formats bytes under 1 KB as-is", () => {

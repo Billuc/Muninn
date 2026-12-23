@@ -4,12 +4,12 @@ import type { MediaBlock as MediaBlockData, MediaRecord } from "../data/models";
 import { createId, getMedia } from "../data/storage";
 import useBoardService from "../components/useBoardService";
 import { useObjectUrls } from "../media/objectUrls";
-import { formatFileSize, isImageFile } from "../media/files";
+import { isImageFile } from "../media/files";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
 import BlockTitle from "../components/BlockTitle";
 import MediaViewer from "./MediaViewer";
-import IconButton from "../components/ui/IconButton";
+import MediaPreview from "../components/MediaPreview";
 
 function filesOf(input: HTMLInputElement): File[] {
   return Array.from(input.files ?? []);
@@ -97,42 +97,14 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
       <input class="input" type="file" multiple aria-label="Upload files" onChange={upload} />
       <div class="media-grid">
         {media.map((record) => (
-          <figure key={record.id}>
-            {isImageFile(record.type) ? (
-              <button
-                class="media-thumb"
-                type="button"
-                aria-label={`Open ${record.name}`}
-                onClick={(event) => openViewer(event, images.indexOf(record))}
-              >
-                {urls[record.id] && <img src={urls[record.id]} alt={record.name} />}
-              </button>
-            ) : (
-              <a
-                class="media-file"
-                href={urls[record.id]}
-                download={record.name}
-                target="_blank"
-                rel="noopener"
-              >
-                <span class="media-file-icon" aria-hidden="true">
-                  📄
-                </span>
-                <span class="media-file-size">{formatFileSize(record.blob.size)}</span>
-              </a>
-            )}
-            <figcaption>
-              <span>{record.name}</span>
-              <IconButton
-                label={`Delete ${record.name}`}
-                size="sm"
-                danger
-                onClick={() => remove(record.id)}
-              >
-                ×
-              </IconButton>
-            </figcaption>
-          </figure>
+          <MediaPreview
+            key={record.id}
+            record={record}
+            url={urls[record.id] ?? ""}
+            imageIndex={images.indexOf(record)}
+            onOpenViewer={openViewer}
+            onDelete={remove}
+          />
         ))}
       </div>
       {currentIndex !== null && (
