@@ -17,6 +17,8 @@ import {
 } from "../data/calendar";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import CalendarEventDialog from "../components/CalendarEventDialog";
+import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 
 type ViewMode = "month" | "week";
 
@@ -48,6 +50,8 @@ export default function CalendarView() {
   const [view, setView] = useState<ViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
   const revision = sharedSignal("muninn:boardsRevision", 0);
 
   useEffect(() => {
@@ -64,14 +68,14 @@ export default function CalendarView() {
   };
 
   const occurrences: Occurrence[] = [];
-  const boardTitles = new Map<string, string>();
+  const eventBoards = new Map<string, { boardId: string; boardTitle: string }>();
   for (const board of boards) {
     if (boardId !== "all" && board.id !== boardId) continue;
     for (const block of board.blocks) {
       if (block.type !== "event") continue;
+      eventBoards.set(block.id, { boardId: board.id, boardTitle: board.title });
       for (const occurrence of expandEvent(block, range)) {
         occurrences.push(occurrence);
-        boardTitles.set(occurrence.blockId, board.title);
       }
     }
   }
@@ -82,6 +86,13 @@ export default function CalendarView() {
       ? formatMonthLabel(anchorParts.year, anchorParts.month)
       : formatWeekLabel(first, last);
 
+  const selectedEvents: DayEventEntry[] = selectedDay
+    ? (byDay.get(selectedDay) ?? []).flatMap((entry) => {
+        const board = eventBoards.get(entry.occurrence.blockId);
+        return board ? [{ ...entry, boardId: board.boardId, boardTitle: board.boardTitle }] : [];
+      })
+    : [];
+
   function move(delta: number) {
     if (view === "month") {
       const next = shiftMonth(anchorParts.year, anchorParts.month, delta);
@@ -89,6 +100,10 @@ export default function CalendarView() {
       return;
     }
     setAnchor(shiftDayKey(anchor, delta * 7));
+  }
+
+  function toggleDay(dayKey: string) {
+    setSelectedDay((current) => (current === dayKey ? null : dayKey));
   }
 
   return (
@@ -128,6 +143,13 @@ export default function CalendarView() {
             </option>
           ))}
         </select>
+        <Button
+          variant="primary"
+          size="sm"
+          onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
+        >
+          New event
+        </Button>
       </div>
 
       <div
@@ -143,37 +165,58 @@ export default function CalendarView() {
           const classes = ["calendar-day"];
           if (!day.inMonth) classes.push("is-outside");
           if (day.key === todayKey) classes.push("is-today");
+          if (day.key === selectedDay) classes.push("is-selected");
           return (
-            <div class={classes.join(" ")} key={day.key}>
+            <div class={classes.join(" ")} key={day.key} onClick={() => toggleDay(day.key)}>
               <span class="calendar-day-number">{day.dayOfMonth}</span>
               <ul class="calendar-events">
-                {dayOccurrences.map(({ occurrence, continued, continues }) => (
-                  <li
-                    class={continued ? "calendar-event is-continued" : "calendar-event"}
-                    key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
-                  >
-                    <span class="calendar-event-time">
-                      {continued ? "…" : formatTime(occurrence.start)}
-                    </span>
-                    <span class="calendar-event-title">{occurrence.title || "Untitled event"}</span>
-                    {continues ? <span class="calendar-event-more">→</span> : null}
-                    {boardId === "all" ? (
-                      <span class="calendar-event-board">
-                        {boardTitles.get(occurrence.blockId)}
+                {dayOccurrences.map(({ occurrence, continued, continues }) => {
+                  const board = eventBoards.get(occurrence.blockId);
+                  return (
+                    <li
+                      class={continued ? "calendar-event is-continued" : "calendar-event"}
+                      key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
+                    >
+                      <span class="calendar-event-time">
+                        {continued ? "…" : formatTime(occurrence.start)}
                       </span>
-                    ) : null}
-                  </li>
-                ))}
+                      <span class="calendar-event-title">
+                        {occurrence.title || "Untitled event"}
+                      </span>
+                      {continues ? <span class="calendar-event-more">→</span> : null}
+                      {boardId === "all" && board ? (
+                        <span class="calendar-event-board">{board.boardTitle}</span>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           );
         })}
       </div>
 
+      {selectedDay ? (
+        <CalendarDayPanel
+          dayKey={selectedDay}
+          events={selectedEvents}
+          onAddEvent={() => setCreating({ dayKey: selectedDay })}
+          onClose={() => setSelectedDay(null)}
+        />
+      ) : null}
+
       <p class="calendar-hint">
-        Events from every board are shown, each labelled with its board; use the board picker to
-        narrow the view. Add and edit events as blocks on a board.
+        Click a day to see its events and add new ones. Selecting an event in the day list opens its
+        board.
       </p>
+
+      {creating ? (
+        <CalendarEventDialog
+          boards={boards}
+          initialDayKey={creating.dayKey}
+          onClose={() => setCreating(null)}
+        />
+      ) : null}
     </section>
   );
 }
