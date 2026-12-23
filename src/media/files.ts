@@ -23,6 +23,14 @@ export function isVideoFile(type: string): boolean {
 }
 
 /**
+ * Returns true when the MIME type can be displayed in the media viewer
+ * (images, audio, and video). Other file types are download-only.
+ */
+export function isPlayableInViewer(type: string): boolean {
+  return isImageFile(type) || isAudioFile(type) || isVideoFile(type);
+}
+
+/**
  * Formats a byte count as a short human-readable string, e.g. "512 B",
  * "1.4 KB", "3.2 MB". Uses binary units (1 KB = 1024 B).
  */

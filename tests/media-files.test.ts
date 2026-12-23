@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 
 import test from "node:test";
 
-import { formatFileSize, isAudioFile, isImageFile, isVideoFile } from "../src/media/files";
+import {
+  formatFileSize,
+  isAudioFile,
+  isImageFile,
+  isPlayableInViewer,
+  isVideoFile,
+} from "../src/media/files";
 
 test("isImageFile returns true for image MIME types", () => {
   assert.equal(isImageFile("image/png"), true);
@@ -69,4 +75,21 @@ test("formatFileSize formats megabytes", () => {
 
 test("formatFileSize formats gigabytes", () => {
   assert.equal(formatFileSize(1073741824), "1.0 GB");
+});
+
+test("isPlayableInViewer returns true for images, audio, and video", () => {
+  assert.equal(isPlayableInViewer("image/png"), true);
+  assert.equal(isPlayableInViewer("image/svg+xml"), true);
+  assert.equal(isPlayableInViewer("audio/mpeg"), true);
+  assert.equal(isPlayableInViewer("audio/wav"), true);
+  assert.equal(isPlayableInViewer("video/mp4"), true);
+  assert.equal(isPlayableInViewer("video/webm"), true);
+});
+
+test("isPlayableInViewer returns false for other file types", () => {
+  assert.equal(isPlayableInViewer("application/pdf"), false);
+  assert.equal(isPlayableInViewer("text/plain"), false);
+  assert.equal(isPlayableInViewer("application/msword"), false);
+  assert.equal(isPlayableInViewer("application/zip"), false);
+  assert.equal(isPlayableInViewer(""), false);
 });

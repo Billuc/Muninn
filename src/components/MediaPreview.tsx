@@ -1,36 +1,56 @@
 import { h } from "preact";
 import type { MediaRecord } from "../data/models";
-import { formatFileSize, isAudioFile, isImageFile, isVideoFile } from "../media/files";
+import {
+  formatFileSize,
+  isAudioFile,
+  isImageFile,
+  isPlayableInViewer,
+  isVideoFile,
+} from "../media/files";
 import IconButton from "./ui/IconButton";
 
 type MediaPreviewProps = {
   record: MediaRecord;
   url: string;
-  imageIndex: number;
-  onOpenViewer: (event: MouseEvent, imageIndex: number) => void;
+  viewerIndex: number;
+  onOpenViewer: (event: MouseEvent, viewerIndex: number) => void;
   onDelete: (mediaId: string) => void;
 };
 
 export default function MediaPreview({
   record,
   url,
-  imageIndex,
+  viewerIndex,
   onOpenViewer,
   onDelete,
 }: MediaPreviewProps) {
+  const playable = isPlayableInViewer(record.type);
+  const isImage = isImageFile(record.type);
+
   return (
     <figure>
       {preview()}
       <figcaption>
         <span>{record.name}</span>
-        <IconButton
-          label={`Delete ${record.name}`}
-          size="sm"
-          danger
-          onClick={() => onDelete(record.id)}
-        >
-          ×
-        </IconButton>
+        <span class="media-item-actions">
+          {playable && !isImage && (
+            <IconButton
+              label={`Expand ${record.name}`}
+              size="sm"
+              onClick={(event) => onOpenViewer(event, viewerIndex)}
+            >
+              ⛶
+            </IconButton>
+          )}
+          <IconButton
+            label={`Delete ${record.name}`}
+            size="sm"
+            danger
+            onClick={() => onDelete(record.id)}
+          >
+            ×
+          </IconButton>
+        </span>
       </figcaption>
     </figure>
   );
@@ -42,7 +62,7 @@ export default function MediaPreview({
           class="media-thumb"
           type="button"
           aria-label={`Open ${record.name}`}
-          onClick={(event) => onOpenViewer(event, imageIndex)}
+          onClick={(event) => onOpenViewer(event, viewerIndex)}
         >
           {url && <img src={url} alt={record.name} />}
         </button>

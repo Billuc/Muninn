@@ -4,7 +4,7 @@ import type { MediaBlock as MediaBlockData, MediaRecord } from "../data/models";
 import { createId, getMedia } from "../data/storage";
 import useBoardService from "../components/useBoardService";
 import { useObjectUrls } from "../media/objectUrls";
-import { isImageFile } from "../media/files";
+import { isPlayableInViewer } from "../media/files";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockActions from "./BlockActions";
 import BlockTitle from "../components/BlockTitle";
@@ -37,7 +37,7 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const service = useBoardService(boardId);
 
-  const images = media.filter((record) => isImageFile(record.type));
+  const playable = media.filter((record) => isPlayableInViewer(record.type));
 
   useEffect(() => {
     let active = true;
@@ -70,8 +70,8 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
     const next = media.filter((record) => record.id !== mediaId);
     setMedia(next);
     if (viewerIndex !== null) {
-      const nextImages = next.filter((record) => isImageFile(record.type));
-      setViewerIndex(mediaIndexAfterDelete(viewerIndex, nextImages.length));
+      const nextPlayable = next.filter((record) => isPlayableInViewer(record.type));
+      setViewerIndex(mediaIndexAfterDelete(viewerIndex, nextPlayable.length));
     }
     const deleted = await service.deleteMedia(mediaId);
     if (!deleted) {
@@ -82,13 +82,15 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
     await service.updateBlock({ ...block, mediaIds: mediaIdsWithout(block.mediaIds, mediaId) });
   }
 
-  function openViewer(event: MouseEvent, imageIndex: number) {
+  function openViewer(event: MouseEvent, playableIndex: number) {
     openerRef.current = event.currentTarget as HTMLButtonElement;
-    setViewerIndex(imageIndex);
+    setViewerIndex(playableIndex);
   }
 
   const currentIndex =
-    viewerIndex === null || images.length === 0 ? null : Math.min(viewerIndex, images.length - 1);
+    viewerIndex === null || playable.length === 0
+      ? null
+      : Math.min(viewerIndex, playable.length - 1);
 
   return (
     <article class="card block-card">
@@ -101,7 +103,7 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
             key={record.id}
             record={record}
             url={urls[record.id] ?? ""}
-            imageIndex={images.indexOf(record)}
+            viewerIndex={playable.indexOf(record)}
             onOpenViewer={openViewer}
             onDelete={remove}
           />
@@ -109,14 +111,15 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
       </div>
       {currentIndex !== null && (
         <MediaViewer
-          images={images.map((record) => ({
+          items={playable.map((record) => ({
             id: record.id,
             name: record.name,
             url: urls[record.id] ?? "",
+            type: record.type,
           }))}
           index={currentIndex}
           onNavigate={(direction) =>
-            setViewerIndex(stepMediaIndex(currentIndex, direction, images.length))
+            setViewerIndex(stepMediaIndex(currentIndex, direction, playable.length))
           }
           onDelete={remove}
           onClose={() => setViewerIndex(null)}

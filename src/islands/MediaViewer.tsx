@@ -2,15 +2,17 @@ import { Fragment, h } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import { isAudioFile, isImageFile, isVideoFile } from "../media/files";
 
-export interface MediaViewerImage {
+export interface MediaViewerItem {
   id: string;
   name: string;
   url: string;
+  type: string;
 }
 
 type MediaViewerProps = {
-  images: MediaViewerImage[];
+  items: MediaViewerItem[];
   index: number;
   onNavigate: (direction: -1 | 1) => void;
   onDelete: (mediaId: string) => void;
@@ -18,14 +20,14 @@ type MediaViewerProps = {
 };
 
 export default function MediaViewer({
-  images,
+  items,
   index,
   onNavigate,
   onDelete,
   onClose,
 }: MediaViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const current = images[index];
+  const current = items[index];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -43,7 +45,7 @@ export default function MediaViewer({
     <dialog
       ref={dialogRef}
       class="media-viewer"
-      aria-label={current ? `Image ${current.name}` : "Image viewer"}
+      aria-label={current ? `Media viewer: ${current.name}` : "Media viewer"}
       onClose={onClose}
       onKeyDown={handleKeyDown}
     >
@@ -65,18 +67,18 @@ export default function MediaViewer({
             <button
               class="media-viewer-nav media-viewer-prev"
               type="button"
-              aria-label="Previous image"
+              aria-label="Previous item"
               disabled={index <= 0}
               onClick={() => onNavigate(-1)}
             >
               ‹
             </button>
-            {current.url && <img src={current.url} alt={current.name} />}
+            {stage()}
             <button
               class="media-viewer-nav media-viewer-next"
               type="button"
-              aria-label="Next image"
-              disabled={index >= images.length - 1}
+              aria-label="Next item"
+              disabled={index >= items.length - 1}
               onClick={() => onNavigate(1)}
             >
               ›
@@ -86,4 +88,26 @@ export default function MediaViewer({
       )}
     </dialog>
   );
+
+  function stage() {
+    if (!current?.url) return null;
+    if (isImageFile(current.type)) {
+      return <img src={current.url} alt={current.name} />;
+    }
+    if (isAudioFile(current.type)) {
+      return (
+        <div class="media-viewer-audio">
+          {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+          <audio controls src={current.url} preload="metadata" />
+        </div>
+      );
+    }
+    if (isVideoFile(current.type)) {
+      return (
+        // eslint-disable-next-line jsx-a11y/media-has-caption
+        <video controls src={current.url} preload="metadata" />
+      );
+    }
+    return null;
+  }
 }
