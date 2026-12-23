@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
+import { reorderRequest } from "../data/boardSignals";
 import useBoardService from "../components/useBoardService";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
@@ -66,6 +67,11 @@ export default function BlockList({ boardId }: { boardId: string }) {
     element.scrollIntoView({ block: "center" });
     element.classList.add("block-search-hit");
   }, [board, highlightBlockId]);
+
+  useEffect(() => {
+    if (reorderRequest.value === 0 || !board || board.blocks.length === 0) return;
+    setReorderId(board.blocks[0].id);
+  }, [reorderRequest.value]);
 
   async function placeBlock(id: string, targetIndex: number) {
     const updated = await service.reorderBlock(id, targetIndex);

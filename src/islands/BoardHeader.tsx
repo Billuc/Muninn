@@ -2,6 +2,7 @@ import { Fragment, h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import { getBoard } from "../data/storage";
+import { renameRequest } from "../data/boardSignals";
 import type { Board } from "../data/models";
 import useBoardService from "../components/useBoardService";
 import Button from "../components/ui/Button";
@@ -30,6 +31,12 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
       active = false;
     };
   }, [resolvedBoardId, revision.value]);
+
+  useEffect(() => {
+    if (renameRequest.value === 0 || !board) return;
+    setTitle(board.title);
+    setEditing(true);
+  }, [renameRequest.value]);
 
   async function save() {
     if (!board || !title.trim()) return;
