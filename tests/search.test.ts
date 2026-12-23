@@ -118,7 +118,7 @@ test("searchBoards groups matches by board and omits boards without matches", ()
   assert.equal(results[1].matches.length, 1);
 });
 
-test("searchBoards does not search media or code blocks", () => {
+test("searchBoards does not search media or code block content", () => {
   const boards = [
     board("b1", "Trip", [
       { id: "m1", type: "media", mediaIds: ["paris"] },
@@ -127,6 +127,76 @@ test("searchBoards does not search media or code blocks", () => {
   ];
 
   assert.deepEqual(searchBoards(boards, "paris"), []);
+});
+
+test("searchBoards matches block titles of every block type", () => {
+  const boards = [
+    board("b1", "Trip", [
+      { id: "n1", type: "note", title: "Packing list", text: "Socks and shirts" },
+      {
+        id: "t1",
+        type: "todo",
+        title: "Groceries",
+        items: [{ id: "i1", text: "Buy milk", completed: false }],
+      },
+      { id: "m1", type: "media", title: "Vacation photos", mediaIds: [] },
+      { id: "c1", type: "code", title: "Useful snippet", language: "javascript", code: "1 + 1" },
+    ]),
+  ];
+
+  const cases: Array<[string, string, string]> = [
+    ["packing", "n1", "Packing list"],
+    ["groceries", "t1", "Groceries"],
+    ["vacation", "m1", "Vacation photos"],
+    ["snippet", "c1", "Useful snippet"],
+  ];
+  for (const [query, blockId, snippet] of cases) {
+    const results = searchBoards(boards, query);
+    assert.equal(results.length, 1, `query ${query}`);
+    assert.deepEqual(results[0].matches, [
+      { kind: "block-title", label: "Block title", blockId, snippet },
+    ]);
+  }
+});
+
+test("searchBoards matches block titles case-insensitively", () => {
+  const boards = [
+    board("b1", "Trip", [{ id: "n1", type: "note", title: "Packing List", text: "Socks" }]),
+  ];
+
+  const results = searchBoards(boards, "PACKING");
+
+  assert.equal(results.length, 1);
+  assert.equal(results[0].matches[0].kind, "block-title");
+  assert.equal(results[0].matches[0].snippet, "Packing List");
+});
+
+test("searchBoards reports both title and content matches for the same block", () => {
+  const boards = [
+    board("b1", "Trip", [
+      { id: "n1", type: "note", title: "Packing list", text: "Remember the packing cubes" },
+    ]),
+  ];
+
+  const results = searchBoards(boards, "packing");
+
+  assert.equal(results.length, 1);
+  assert.deepEqual(
+    results[0].matches.map((match) => match.kind),
+    ["block-title", "note"],
+  );
+});
+
+test("searchBoards ignores blank block titles", () => {
+  const boards = [board("b1", "Trip", [{ id: "n1", type: "note", title: "   ", text: "Socks" }])];
+
+  const results = searchBoards(boards, "socks");
+
+  assert.equal(results.length, 1);
+  assert.deepEqual(
+    results[0].matches.map((match) => match.kind),
+    ["note"],
+  );
 });
 
 test("searchSnippet flattens multi-line text", () => {
