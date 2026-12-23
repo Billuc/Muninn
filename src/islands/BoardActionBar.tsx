@@ -90,7 +90,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             title={label}
             onClick={() => add(type)}
           >
-            <span class="action-bar-icon">{BLOCK_TYPE_ICONS[type]}</span>
+            <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
             <span class="action-bar-label">{label}</span>
           </button>
         ))}
