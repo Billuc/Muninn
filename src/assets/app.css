@@ -701,6 +701,33 @@ body.reorder-dragging {
   cursor: zoom-in;
 }
 
+.media-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 160px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.media-file:hover {
+  background: var(--color-surface-hover);
+}
+
+.media-file-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.media-file-size {
+  font-size: var(--text-xs);
+}
+
 /* ---- Media viewer dialog ---- */
 .media-viewer {
   width: min(1000px, calc(100vw - 32px));
@@ -1378,6 +1405,14 @@ body.reorder-dragging {
 
   .media-grid img {
     height: 100px;
+  }
+
+  .media-file {
+    height: 100px;
+  }
+
+  .media-file-icon {
+    font-size: 2rem;
   }
 
   .block-card {
