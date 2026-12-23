@@ -1,6 +1,6 @@
 import type { Block, Board } from "./models";
 
-export type SearchMatchKind = "board-title" | "note" | "todo" | "event";
+export type SearchMatchKind = "board-title" | "block-title" | "note" | "todo" | "event";
 
 export interface SearchMatch {
   kind: SearchMatchKind;
@@ -19,6 +19,7 @@ const SNIPPET_RADIUS = 40;
 
 const KIND_LABELS: Record<SearchMatchKind, string> = {
   "board-title": "Board title",
+  "block-title": "Block title",
   note: "Note",
   todo: "To-do item",
   event: "Event",
@@ -49,9 +50,29 @@ export function searchSnippet(text: string, query: string): string {
   return `${prefix}${flat.slice(start, end)}${suffix}`;
 }
 
+/**
+ * Matches a block's own title. Event titles are reported as event matches by
+ * blockMatches instead, so they are excluded here to avoid duplicates.
+ */
+function blockTitleMatches(block: Block, query: string): SearchMatch[] {
+  if (block.type === "event" || !block.title || !includesQuery(block.title, query)) {
+    return [];
+  }
+  return [
+    {
+      kind: "block-title",
+      label: KIND_LABELS["block-title"],
+      blockId: block.id,
+      snippet: searchSnippet(block.title, query),
+    },
+  ];
+}
+
 function blockMatches(block: Block, query: string): SearchMatch[] {
+  const titleMatches = blockTitleMatches(block, query);
   if (block.type === "note" && includesQuery(block.text, query)) {
     return [
+      ...titleMatches,
       {
         kind: "note",
         label: KIND_LABELS.note,
@@ -61,14 +82,17 @@ function blockMatches(block: Block, query: string): SearchMatch[] {
     ];
   }
   if (block.type === "todo") {
-    return block.items
-      .filter((item) => includesQuery(item.text, query))
-      .map((item) => ({
-        kind: "todo" as const,
-        label: KIND_LABELS.todo,
-        blockId: block.id,
-        snippet: searchSnippet(item.text, query),
-      }));
+    return [
+      ...titleMatches,
+      ...block.items
+        .filter((item) => includesQuery(item.text, query))
+        .map((item) => ({
+          kind: "todo" as const,
+          label: KIND_LABELS.todo,
+          blockId: block.id,
+          snippet: searchSnippet(item.text, query),
+        })),
+    ];
   }
   if (block.type === "event" && includesQuery(block.title, query)) {
     return [
@@ -80,7 +104,7 @@ function blockMatches(block: Block, query: string): SearchMatch[] {
       },
     ];
   }
-  return [];
+  return titleMatches;
 }
 
 function boardMatches(board: Board, query: string): SearchMatch[] {
@@ -100,9 +124,10 @@ function boardMatches(board: Board, query: string): SearchMatch[] {
 }
 
 /**
- * Case-insensitive search across board titles, note text, to-do item text and
- * event titles. Results are grouped by board in the order boards are given;
- * boards without matches are omitted. Media and code blocks are not searched.
+ * Case-insensitive search across board titles, block titles, note text, to-do
+ * item text and event titles. Results are grouped by board in the order boards
+ * are given; boards without matches are omitted. Media and code block content
+ * is not searched, only their titles.
  */
 export function searchBoards(boards: Board[], query: string): BoardSearchResult[] {
   const trimmed = query.trim();
