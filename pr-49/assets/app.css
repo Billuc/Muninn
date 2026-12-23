@@ -1377,7 +1377,7 @@ body.reorder-dragging {
 
 .action-bar-icon {
   font-size: var(--text-lg);
-  width: 24px;
+  min-width: 32px;
   text-align: center;
   flex-shrink: 0;
 }
@@ -1399,7 +1399,8 @@ body.reorder-dragging {
   }
 
   .app-content {
-    padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-5));
+    padding: var(--space-4) calc(var(--space-3) + 48px)
+      calc(var(--bottom-nav-height) + var(--space-5)) var(--space-3);
   }
 
   .block-reorder-cards {
@@ -1592,7 +1593,7 @@ body.reorder-dragging {
 @media (max-width: 380px) {
   .app-content {
     padding-left: var(--space-2);
-    padding-right: var(--space-2);
+    padding-right: calc(var(--space-2) + 48px);
   }
 
   .bottom-nav-link {
