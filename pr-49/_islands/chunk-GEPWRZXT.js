@@ -1,0 +1,1 @@
+var e={note:"Note block",todo:"To-do list",media:"Media block",event:"Event block",code:"Code block"},o={note:"\u270E",todo:"\u2611",media:"\u25A7",event:"\u25A6",code:"</>"};function i(t){return(t.title??"").trim()}export{e as a,o as b,i as c};
