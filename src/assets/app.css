@@ -288,23 +288,15 @@
   min-width: 0;
 }
 
-.block-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
-}
-
-/* ---- Block title ---- */
-.block-title-row {
+/* ---- Block header ---- */
+.block-header {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
 }
 
-.block-title-row .input {
+.block-header .input {
   flex: 1;
   min-width: 0;
 }
@@ -312,6 +304,14 @@
 .block-title {
   flex: 1;
   min-width: 0;
+}
+
+.block-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 /* ---- Block reordering dialog ---- */

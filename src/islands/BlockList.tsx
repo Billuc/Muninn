@@ -11,8 +11,6 @@ import CodeBlock from "./CodeBlock";
 
 type BlockComponentProps = {
   boardId: string;
-  first: boolean;
-  last: boolean;
 };
 
 function renderBlock(block: Block, props: BlockComponentProps) {
@@ -69,13 +67,9 @@ export default function BlockList({ boardId }: { boardId: string }) {
 
   return (
     <div class="block-list">
-      {board.blocks.map((block, index) => (
+      {board.blocks.map((block) => (
         <div key={block.id} data-block-id={block.id} class="block-reorder-item">
-          {renderBlock(block, {
-            boardId: resolvedBoardId,
-            first: index === 0,
-            last: index === board.blocks.length - 1,
-          })}
+          {renderBlock(block, { boardId: resolvedBoardId })}
         </div>
       ))}
     </div>

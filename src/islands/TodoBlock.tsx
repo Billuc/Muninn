@@ -12,8 +12,7 @@ import {
   visibleTodos,
   withoutCompleted,
 } from "../data/todos";
-import BlockActions from "./BlockActions";
-import BlockTitle from "../components/BlockTitle";
+import BlockHeader from "./BlockHeader";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import TodoDragList from "../components/TodoDragList";
@@ -21,11 +20,9 @@ import TodoDragList from "../components/TodoDragList";
 type TodoBlockProps = {
   boardId: string;
   block: TodoBlockData;
-  first: boolean;
-  last: boolean;
 };
 
-export default function TodoBlock({ boardId, block, first, last }: TodoBlockProps) {
+export default function TodoBlock({ boardId, block }: TodoBlockProps) {
   const [items, setItems] = useState(block.items);
   const itemsRef = useRef(items);
   const [hideCompleted, setHideCompleted] = useState(block.hideCompleted ?? false);
@@ -127,8 +124,7 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
 
   return (
     <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-      <BlockTitle boardId={boardId} block={block} />
+      <BlockHeader boardId={boardId} block={block} />
       <div class="todo-controls">
         <label class="todo-toggle">
           <input

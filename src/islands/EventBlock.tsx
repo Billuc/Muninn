@@ -17,8 +17,7 @@ import {
   zonedParts,
   zonedToInstant,
 } from "../data/recurrence";
-import BlockActions from "./BlockActions";
-import BlockTitle from "../components/BlockTitle";
+import BlockHeader from "./BlockHeader";
 import EventEditor from "../components/EventEditor";
 import Button from "../components/ui/Button";
 
@@ -118,11 +117,9 @@ export function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
 type EventBlockProps = {
   boardId: string;
   block: EventBlockData;
-  first: boolean;
-  last: boolean;
 };
 
-export default function EventBlock({ boardId, block, first, last }: EventBlockProps) {
+export default function EventBlock({ boardId, block }: EventBlockProps) {
   const [draft, setDraft] = useState<Draft>(() => draftOf(block));
   const [editing, setEditing] = useState(false);
   const service = useBoardService(boardId);
@@ -145,8 +142,7 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
   if (!editing) {
     return (
       <article class="card block-card">
-        <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-        <BlockTitle boardId={boardId} block={block} />
+        <BlockHeader boardId={boardId} block={block} />
         <div class="event-summary">
           <p class="event-when">
             {formatZoneDateTime(block.startsAt, block.timeZone || localTimeZone())} ·{" "}
@@ -182,7 +178,7 @@ export default function EventBlock({ boardId, block, first, last }: EventBlockPr
 
   return (
     <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
+      <BlockHeader boardId={boardId} block={block} hideTitle />
       <p class="event-hint">Editing applies to the whole series.</p>
       <EventEditor
         draft={draft}
