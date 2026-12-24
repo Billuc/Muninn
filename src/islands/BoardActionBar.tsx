@@ -1,0 +1,187 @@
+import { h, Fragment } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { createId, boardDeletionMessage, getBoard } from "../data/storage";
+import type { Block, Board } from "../data/models";
+import { localTimeZone } from "../data/recurrence";
+import { BLOCK_TYPE_ICONS } from "../data/blockPresentation";
+import useBoardService from "../components/useBoardService";
+import { boardService } from "../services/boardService";
+import BlockReorderDialog from "../components/BlockReorderDialog";
+import BoardRenameDialog from "../components/BoardRenameDialog";
+
+type BlockType = "note" | "todo" | "media" | "event" | "code";
+
+const BLOCK_TYPES: { type: BlockType; label: string }[] = [
+  { type: "note", label: "Add note" },
+  { type: "todo", label: "Add to-do list" },
+  { type: "media", label: "Add media" },
+  { type: "event", label: "Add event" },
+  { type: "code", label: "Add code" },
+];
+
+function createBlock(type: BlockType): Block {
+  const id = createId();
+  if (type === "todo") return { id, type: "todo", items: [] };
+  if (type === "media") return { id, type: "media", mediaIds: [] };
+  if (type === "code") return { id, type: "code", language: "plain", code: "" };
+  if (type === "event") {
+    return {
+      id,
+      type: "event",
+      title: "",
+      startsAt: new Date().toISOString(),
+      timeZone: localTimeZone(),
+      durationMinutes: 60,
+      recurrence: null,
+    };
+  }
+  return { id, type: "note", text: "" };
+}
+
+export default function BoardActionBar({ boardId }: { boardId: string }) {
+  const resolvedBoardId =
+    boardId ||
+    (typeof window === "undefined"
+      ? ""
+      : (new URLSearchParams(window.location.search).get("id") ?? ""));
+  const [board, setBoard] = useState<Board>();
+  const [reorderOpen, setReorderOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const revision = sharedSignal("muninn:boardRevision", 0);
+  const activity = sharedSignal("muninn:reorderActivity", "");
+  const { page } = useUtilsContext();
+  const service = useBoardService(resolvedBoardId);
+  const reorderScope = `blocks:${resolvedBoardId}`;
+  const externalReorder = activity.value !== "" && activity.value !== reorderScope;
+
+  useEffect(() => {
+    if (!resolvedBoardId) return;
+    let active = true;
+    getBoard(resolvedBoardId).then((value) => {
+      if (active) setBoard(value);
+    });
+    return () => {
+      active = false;
+    };
+  }, [resolvedBoardId, revision.value]);
+
+  if (!resolvedBoardId) return null;
+
+  async function add(type: BlockType) {
+    await service.addBlock(createBlock(type));
+  }
+
+  async function toggleFavorite() {
+    if (!board) return;
+    await service.setFavorite(!board.favorite);
+    setBoard({ ...board, favorite: !board.favorite });
+  }
+
+  async function remove() {
+    if (!board) return;
+    if (!window.confirm(boardDeletionMessage(board))) return;
+    await boardService.deleteBoard(resolvedBoardId);
+    window.location.href = page("/boards");
+  }
+
+  async function placeBlock(id: string, targetIndex: number) {
+    const updated = await service.reorderBlock(id, targetIndex);
+    if (!updated) throw new Error("The block order could not be saved.");
+    setBoard(updated);
+  }
+
+  async function saveRename(title: string) {
+    const updated = await service.updateBoardMeta(title);
+    if (updated) {
+      setBoard(updated);
+      setRenaming(false);
+    }
+  }
+
+  return (
+    <Fragment>
+      <nav class="action-bar" aria-label="Board actions">
+        <div class="action-bar-group">
+          <button
+            type="button"
+            class="action-bar-button"
+            aria-label="Rename board"
+            title="Rename board"
+            disabled={!board}
+            onClick={() => setRenaming(true)}
+          >
+            <span class="action-bar-icon">✏</span>
+            <span class="action-bar-label">Rename</span>
+          </button>
+          <button
+            type="button"
+            class={`action-bar-button${board?.favorite ? " is-active" : ""}`}
+            aria-label={board?.favorite ? "Unfavorite board" : "Favorite board"}
+            title={board?.favorite ? "Unfavorite" : "Favorite"}
+            disabled={!board}
+            onClick={toggleFavorite}
+          >
+            <span class="action-bar-icon">{board?.favorite ? "★" : "☆"}</span>
+            <span class="action-bar-label">Favorite</span>
+          </button>
+          <button
+            type="button"
+            class="action-bar-button action-bar-danger"
+            aria-label="Delete board"
+            title="Delete board"
+            disabled={!board}
+            onClick={remove}
+          >
+            <span class="action-bar-icon">🗑</span>
+            <span class="action-bar-label">Delete</span>
+          </button>
+          <button
+            type="button"
+            class="action-bar-button"
+            aria-label="Reorder blocks"
+            title="Reorder blocks"
+            disabled={!board || board.blocks.length === 0 || externalReorder}
+            onClick={() => setReorderOpen(true)}
+          >
+            <span class="action-bar-icon">↕</span>
+            <span class="action-bar-label">Reorder</span>
+          </button>
+        </div>
+        <div class="action-bar-divider" />
+        <div class="action-bar-group">
+          {BLOCK_TYPES.map(({ type, label }) => (
+            <button
+              key={type}
+              type="button"
+              class="action-bar-button"
+              aria-label={label}
+              title={label}
+              onClick={() => add(type)}
+            >
+              <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
+              <span class="action-bar-label">{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      {reorderOpen && board && board.blocks.length > 0 && (
+        <BlockReorderDialog
+          blocks={board.blocks}
+          initialBlockId={board.blocks[0].id}
+          scope={reorderScope}
+          disabled={externalReorder}
+          onClose={() => setReorderOpen(false)}
+          onReorder={placeBlock}
+        />
+      )}
+      {renaming && board && (
+        <BoardRenameDialog
+          initialTitle={board.title}
+          onSave={saveRename}
+          onClose={() => setRenaming(false)}
+        />
+      )}
+    </Fragment>
+  );
+}
