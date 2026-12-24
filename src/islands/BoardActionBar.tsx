@@ -103,33 +103,6 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
     <Fragment>
       <nav class="action-bar" aria-label="Board actions">
         <div class="action-bar-group">
-          {BLOCK_TYPES.map(({ type, label }) => (
-            <button
-              key={type}
-              type="button"
-              class="action-bar-button"
-              aria-label={label}
-              title={label}
-              onClick={() => add(type)}
-            >
-              <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
-              <span class="action-bar-label">{label}</span>
-            </button>
-          ))}
-        </div>
-        <div class="action-bar-divider" />
-        <div class="action-bar-group">
-          <button
-            type="button"
-            class="action-bar-button"
-            aria-label="Reorder blocks"
-            title="Reorder blocks"
-            disabled={!board || board.blocks.length === 0 || externalReorder}
-            onClick={() => setReorderOpen(true)}
-          >
-            <span class="action-bar-icon">↕</span>
-            <span class="action-bar-label">Reorder</span>
-          </button>
           <button
             type="button"
             class="action-bar-button"
@@ -163,6 +136,33 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             <span class="action-bar-icon">🗑</span>
             <span class="action-bar-label">Delete</span>
           </button>
+          <button
+            type="button"
+            class="action-bar-button"
+            aria-label="Reorder blocks"
+            title="Reorder blocks"
+            disabled={!board || board.blocks.length === 0 || externalReorder}
+            onClick={() => setReorderOpen(true)}
+          >
+            <span class="action-bar-icon">↕</span>
+            <span class="action-bar-label">Reorder</span>
+          </button>
+        </div>
+        <div class="action-bar-divider" />
+        <div class="action-bar-group">
+          {BLOCK_TYPES.map(({ type, label }) => (
+            <button
+              key={type}
+              type="button"
+              class="action-bar-button"
+              aria-label={label}
+              title={label}
+              onClick={() => add(type)}
+            >
+              <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
+              <span class="action-bar-label">{label}</span>
+            </button>
+          ))}
         </div>
       </nav>
       {reorderOpen && board && board.blocks.length > 0 && (
