@@ -58,12 +58,24 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     );
   }
 
-  function addItem(event: Event) {
-    event.preventDefault();
+  function submitNewItem(): boolean {
     const value = text.trim();
-    if (!value) return;
+    if (!value) return false;
     persist({ items: [...itemsRef.current, { id: createId(), text: value, completed: false }] });
     setText("");
+    return true;
+  }
+
+  function addItem(event: Event) {
+    event.preventDefault();
+    submitNewItem();
+  }
+
+  function handleAddKeyDown(event: KeyboardEvent) {
+    if (event.key !== "Tab" || !text.trim()) return;
+    event.preventDefault();
+    submitNewItem();
+    (event.target as HTMLInputElement).focus();
   }
 
   function toggleHideCompleted() {
@@ -117,18 +129,6 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
     <article class="card block-card">
       <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
       <BlockTitle boardId={boardId} block={block} />
-      <form class="row" onSubmit={addItem}>
-        <Input
-          ariaLabel="To-do item"
-          placeholder="New to-do"
-          value={text}
-          disabled={controlsDisabled}
-          onInput={(event) => setText((event.target as HTMLInputElement).value)}
-        />
-        <Button type="submit" variant="primary" size="sm" disabled={controlsDisabled}>
-          Add
-        </Button>
-      </form>
       <div class="todo-controls">
         <label class="todo-toggle">
           <input
@@ -164,6 +164,24 @@ export default function TodoBlock({ boardId, block, first, last }: TodoBlockProp
           onRemove={removeItem}
         />
       )}
+      <form class="todo-add-row" onSubmit={addItem}>
+        <button
+          type="submit"
+          class="todo-add-button"
+          aria-label="Add to-do"
+          disabled={controlsDisabled}
+        >
+          +
+        </button>
+        <Input
+          ariaLabel="To-do item"
+          placeholder="New to-do"
+          value={text}
+          disabled={controlsDisabled}
+          onInput={(event) => setText((event.target as HTMLInputElement).value)}
+          onKeyDown={handleAddKeyDown}
+        />
+      </form>
     </article>
   );
 }
