@@ -1,4 +1,4 @@
-import type { Block } from "./models";
+import type { Block, Board } from "./models";
 
 export const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
   note: "Note block",
@@ -35,4 +35,19 @@ export function blockSummary(block: Block): string {
   if (block.type === "event") return block.title.trim() || "Untitled event";
   const firstLine = block.code.split("\n")[0].trim();
   return `${block.language}${firstLine ? ` · ${firstLine}` : " · Empty code"}`;
+}
+
+/**
+ * Returns a new board with the given block's title updated. Returns the
+ * original board when the title is unchanged so scheduled patches can skip
+ * writes that would not change anything.
+ */
+export function patchBlockTitle(board: Board, blockId: string, title: string): Board {
+  let changed = false;
+  const blocks = board.blocks.map((block) => {
+    if (block.id !== blockId || (block.title ?? "") === title) return block;
+    changed = true;
+    return { ...block, title };
+  });
+  return changed ? { ...board, blocks } : board;
 }

@@ -6,8 +6,9 @@ import {
   BLOCK_TYPE_LABELS,
   blockSummary,
   blockTitle,
+  patchBlockTitle,
 } from "../src/data/blockPresentation";
-import type { Block } from "../src/data/models";
+import type { Block, Board } from "../src/data/models";
 
 const blocks: Block[] = [
   { id: "note", type: "note", text: "First line\nSecond line" },
@@ -77,4 +78,31 @@ test("blockSummary provides a short distinguishing label for each block", () => 
   ]);
   assert.equal(blockSummary({ id: "empty", type: "note", text: "\n" }), "Empty note");
   assert.equal(blockSummary({ id: "empty", type: "todo", items: [] }), "No to-dos");
+});
+
+test("patchBlockTitle updates the matching block title", () => {
+  const board: Board = {
+    id: "board",
+    title: "Board",
+    blocks,
+    createdAt: 0,
+    updatedAt: 0,
+    favorite: false,
+  };
+  const next = patchBlockTitle(board, "note", "Groceries");
+  assert.equal(next.blocks[0].title, "Groceries");
+  assert.equal(next.blocks[1], board.blocks[1]);
+});
+
+test("patchBlockTitle returns the same board when the title is unchanged", () => {
+  const board: Board = {
+    id: "board",
+    title: "Board",
+    blocks,
+    createdAt: 0,
+    updatedAt: 0,
+    favorite: false,
+  };
+  assert.equal(patchBlockTitle(board, "event", "Flight"), board);
+  assert.equal(patchBlockTitle(board, "missing", "Title"), board);
 });
