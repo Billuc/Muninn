@@ -6,8 +6,7 @@ import useBoardService from "../components/useBoardService";
 import { useObjectUrls } from "../media/objectUrls";
 import { isPlayableInViewer } from "../media/files";
 import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
-import BlockActions from "./BlockActions";
-import BlockTitle from "../components/BlockTitle";
+import BlockHeader from "./BlockHeader";
 import MediaViewer from "./MediaViewer";
 import MediaPreview from "../components/MediaPreview";
 
@@ -26,11 +25,9 @@ function mediaIdsWithout(ids: string[], mediaId: string): string[] {
 type MediaBlockProps = {
   boardId: string;
   block: MediaBlockData;
-  first: boolean;
-  last: boolean;
 };
 
-export default function MediaBlock({ boardId, block, first, last }: MediaBlockProps) {
+export default function MediaBlock({ boardId, block }: MediaBlockProps) {
   const [media, setMedia] = useState<MediaRecord[]>([]);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const urls = useObjectUrls(media);
@@ -94,8 +91,7 @@ export default function MediaBlock({ boardId, block, first, last }: MediaBlockPr
 
   return (
     <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-      <BlockTitle boardId={boardId} block={block} />
+      <BlockHeader boardId={boardId} block={block} />
       <input class="input" type="file" multiple aria-label="Upload files" onChange={upload} />
       <div class="media-grid">
         {media.map((record) => (

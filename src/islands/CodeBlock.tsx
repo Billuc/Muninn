@@ -3,19 +3,16 @@ import { useState } from "preact/hooks";
 import type { CodeBlock as CodeBlockData } from "../data/models";
 import { highlightCode, LANGUAGES } from "../data/highlight";
 import useBoardService from "../components/useBoardService";
-import BlockActions from "./BlockActions";
-import BlockTitle from "../components/BlockTitle";
+import BlockHeader from "./BlockHeader";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 
 type CodeBlockProps = {
   boardId: string;
   block: CodeBlockData;
-  first: boolean;
-  last: boolean;
 };
 
-export default function CodeBlock({ boardId, block, first, last }: CodeBlockProps) {
+export default function CodeBlock({ boardId, block }: CodeBlockProps) {
   const [language, setLanguage] = useState(block.language);
   const [code, setCode] = useState(block.code);
   const [editing, setEditing] = useState(false);
@@ -42,8 +39,7 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
   if (editing) {
     return (
       <article class="card block-card">
-        <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-        <BlockTitle boardId={boardId} block={block} />
+        <BlockHeader boardId={boardId} block={block} />
         <div class="code-editor">
           <Field label="Language">
             <select
@@ -85,8 +81,7 @@ export default function CodeBlock({ boardId, block, first, last }: CodeBlockProp
 
   return (
     <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-      <BlockTitle boardId={boardId} block={block} />
+      <BlockHeader boardId={boardId} block={block} />
       <div class="code-header">
         <span class="badge">{languageLabel}</span>
         <Button variant="ghost" size="sm" onClick={copy}>

@@ -2,18 +2,15 @@ import { h } from "preact";
 import { useState } from "preact/hooks";
 import type { NoteBlock as NoteBlockData } from "../data/models";
 import useBoardService from "../components/useBoardService";
-import BlockActions from "./BlockActions";
-import BlockTitle from "../components/BlockTitle";
+import BlockHeader from "./BlockHeader";
 import Button from "../components/ui/Button";
 
 type NoteBlockProps = {
   boardId: string;
   block: NoteBlockData;
-  first: boolean;
-  last: boolean;
 };
 
-export default function NoteBlock({ boardId, block, first, last }: NoteBlockProps) {
+export default function NoteBlock({ boardId, block }: NoteBlockProps) {
   const [text, setText] = useState(block.text);
   const [editing, setEditing] = useState(false);
   const service = useBoardService(boardId);
@@ -25,8 +22,7 @@ export default function NoteBlock({ boardId, block, first, last }: NoteBlockProp
 
   return (
     <article class="card block-card">
-      <BlockActions boardId={boardId} blockId={block.id} first={first} last={last} />
-      <BlockTitle boardId={boardId} block={block} />
+      <BlockHeader boardId={boardId} block={block} />
       {editing ? (
         <div>
           <textarea
