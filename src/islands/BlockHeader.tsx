@@ -47,7 +47,7 @@ export default function BlockHeader({ boardId, block, hideTitle = false }: Block
       )}
       <div class="block-header-actions">
         <IconButton label="Delete block" size="sm" danger disabled={reorderActive} onClick={remove}>
-          ×
+          <span class="block-delete-glyph">×</span>
         </IconButton>
       </div>
     </div>
