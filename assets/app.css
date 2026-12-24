@@ -571,6 +571,46 @@ body.reorder-dragging {
   padding: var(--space-1) var(--space-2);
 }
 
+.todo-add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.todo-add-row .input {
+  flex: 1;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+}
+
+.todo-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.todo-add-button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.todo-add-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .todo-item-done .todo-text,
 .todo-drag-preview-text.todo-item-done {
   color: var(--color-text-muted);
