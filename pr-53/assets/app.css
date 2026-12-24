@@ -296,14 +296,12 @@
   margin-bottom: var(--space-3);
 }
 
-.block-header .input {
+.block-title-input {
   flex: 1;
   min-width: 0;
-}
-
-.block-title {
-  flex: 1;
-  min-width: 0;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  font-weight: var(--weight-medium);
 }
 
 .block-header-actions {
