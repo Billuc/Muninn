@@ -1,13 +1,14 @@
-import { h } from "preact";
+import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { useUtilsContext } from "noxt/runtime";
+import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
 import { BLOCK_TYPE_ICONS } from "../data/blockPresentation";
-import { renameRequest, reorderRequest } from "../data/boardSignals";
 import useBoardService from "../components/useBoardService";
 import { boardService } from "../services/boardService";
+import BlockReorderDialog from "../components/BlockReorderDialog";
+import BoardRenameDialog from "../components/BoardRenameDialog";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
 
@@ -45,8 +46,14 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
       ? ""
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
+  const [reorderOpen, setReorderOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const revision = sharedSignal("muninn:boardRevision", 0);
+  const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
   const service = useBoardService(resolvedBoardId);
+  const reorderScope = `blocks:${resolvedBoardId}`;
+  const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
   useEffect(() => {
     if (!resolvedBoardId) return;
@@ -57,7 +64,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
     return () => {
       active = false;
     };
-  }, [resolvedBoardId]);
+  }, [resolvedBoardId, revision.value]);
 
   if (!resolvedBoardId) return null;
 
@@ -78,70 +85,103 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
     window.location.href = page("/boards");
   }
 
+  async function placeBlock(id: string, targetIndex: number) {
+    const updated = await service.reorderBlock(id, targetIndex);
+    if (!updated) throw new Error("The block order could not be saved.");
+    setBoard(updated);
+  }
+
+  async function saveRename(title: string) {
+    const updated = await service.updateBoardMeta(title);
+    if (updated) {
+      setBoard(updated);
+      setRenaming(false);
+    }
+  }
+
   return (
-    <nav class="action-bar" aria-label="Board actions">
-      <div class="action-bar-group">
-        {BLOCK_TYPES.map(({ type, label }) => (
+    <Fragment>
+      <nav class="action-bar" aria-label="Board actions">
+        <div class="action-bar-group">
+          {BLOCK_TYPES.map(({ type, label }) => (
+            <button
+              key={type}
+              type="button"
+              class="action-bar-button"
+              aria-label={label}
+              title={label}
+              onClick={() => add(type)}
+            >
+              <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
+              <span class="action-bar-label">{label}</span>
+            </button>
+          ))}
+        </div>
+        <div class="action-bar-divider" />
+        <div class="action-bar-group">
           <button
-            key={type}
             type="button"
             class="action-bar-button"
-            aria-label={label}
-            title={label}
-            onClick={() => add(type)}
+            aria-label="Reorder blocks"
+            title="Reorder blocks"
+            disabled={!board || board.blocks.length === 0 || externalReorder}
+            onClick={() => setReorderOpen(true)}
           >
-            <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
-            <span class="action-bar-label">{label}</span>
+            <span class="action-bar-icon">↕</span>
+            <span class="action-bar-label">Reorder</span>
           </button>
-        ))}
-      </div>
-      <div class="action-bar-divider" />
-      <div class="action-bar-group">
-        <button
-          type="button"
-          class="action-bar-button"
-          aria-label="Reorder blocks"
-          title="Reorder blocks"
-          onClick={() => {
-            reorderRequest.value += 1;
-          }}
-        >
-          <span class="action-bar-icon">↕</span>
-          <span class="action-bar-label">Reorder</span>
-        </button>
-        <button
-          type="button"
-          class="action-bar-button"
-          aria-label="Rename board"
-          title="Rename board"
-          onClick={() => {
-            renameRequest.value += 1;
-          }}
-        >
-          <span class="action-bar-icon">✏</span>
-          <span class="action-bar-label">Rename</span>
-        </button>
-        <button
-          type="button"
-          class={`action-bar-button${board?.favorite ? " is-active" : ""}`}
-          aria-label={board?.favorite ? "Unfavorite board" : "Favorite board"}
-          title={board?.favorite ? "Unfavorite" : "Favorite"}
-          onClick={toggleFavorite}
-        >
-          <span class="action-bar-icon">{board?.favorite ? "★" : "☆"}</span>
-          <span class="action-bar-label">Favorite</span>
-        </button>
-        <button
-          type="button"
-          class="action-bar-button action-bar-danger"
-          aria-label="Delete board"
-          title="Delete board"
-          onClick={remove}
-        >
-          <span class="action-bar-icon">🗑</span>
-          <span class="action-bar-label">Delete</span>
-        </button>
-      </div>
-    </nav>
+          <button
+            type="button"
+            class="action-bar-button"
+            aria-label="Rename board"
+            title="Rename board"
+            disabled={!board}
+            onClick={() => setRenaming(true)}
+          >
+            <span class="action-bar-icon">✏</span>
+            <span class="action-bar-label">Rename</span>
+          </button>
+          <button
+            type="button"
+            class={`action-bar-button${board?.favorite ? " is-active" : ""}`}
+            aria-label={board?.favorite ? "Unfavorite board" : "Favorite board"}
+            title={board?.favorite ? "Unfavorite" : "Favorite"}
+            disabled={!board}
+            onClick={toggleFavorite}
+          >
+            <span class="action-bar-icon">{board?.favorite ? "★" : "☆"}</span>
+            <span class="action-bar-label">Favorite</span>
+          </button>
+          <button
+            type="button"
+            class="action-bar-button action-bar-danger"
+            aria-label="Delete board"
+            title="Delete board"
+            disabled={!board}
+            onClick={remove}
+          >
+            <span class="action-bar-icon">🗑</span>
+            <span class="action-bar-label">Delete</span>
+          </button>
+        </div>
+      </nav>
+      {reorderOpen && board && board.blocks.length > 0 && (
+        <BlockReorderDialog
+          blocks={board.blocks}
+          initialBlockId={board.blocks[0].id}
+          scope={reorderScope}
+          disabled={externalReorder}
+          onClose={() => setReorderOpen(false)}
+          onReorder={placeBlock}
+        />
+      )}
+      {renaming && board && (
+        <BoardRenameDialog
+          initialTitle={board.title}
+          onSave={saveRename}
+          onClose={() => setRenaming(false)}
+        />
+      )}
+    </Fragment>
   );
 }

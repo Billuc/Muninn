@@ -1,8 +1,7 @@
 import { h } from "preact";
-import { useContext } from "preact/hooks";
+import { sharedSignal } from "noxt/runtime";
 import useBoardService from "../components/useBoardService";
 import IconButton from "../components/ui/IconButton";
-import { BlockReorderContext } from "../components/blockReorderContext";
 
 type BlockActionsProps = {
   boardId: string;
@@ -12,7 +11,8 @@ type BlockActionsProps = {
 };
 
 export default function BlockActions({ boardId, blockId, first, last }: BlockActionsProps) {
-  const reorder = useContext(BlockReorderContext);
+  const activity = sharedSignal("muninn:reorderActivity", "");
+  const reorderActive = activity.value !== "";
   const service = useBoardService(boardId);
 
   async function move(direction: -1 | 1) {
@@ -26,18 +26,9 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
   return (
     <div class="block-actions">
       <IconButton
-        label="Reorder blocks"
-        size="sm"
-        disabled={reorder.disabled}
-        class="block-reorder-open"
-        onClick={() => reorder.onOpenReorder(blockId)}
-      >
-        ↕
-      </IconButton>
-      <IconButton
         label="Move block up"
         size="sm"
-        disabled={first || reorder.disabled}
+        disabled={first || reorderActive}
         onClick={() => move(-1)}
       >
         ↑
@@ -45,18 +36,12 @@ export default function BlockActions({ boardId, blockId, first, last }: BlockAct
       <IconButton
         label="Move block down"
         size="sm"
-        disabled={last || reorder.disabled}
+        disabled={last || reorderActive}
         onClick={() => move(1)}
       >
         ↓
       </IconButton>
-      <IconButton
-        label="Delete block"
-        size="sm"
-        danger
-        disabled={reorder.disabled}
-        onClick={remove}
-      >
+      <IconButton label="Delete block" size="sm" danger disabled={reorderActive} onClick={remove}>
         ×
       </IconButton>
     </div>

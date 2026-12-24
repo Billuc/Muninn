@@ -12,9 +12,3 @@ export function publishBoard(_board?: Board): void {
   boardRevision.value += 1;
   boardsRevision.value += 1;
 }
-
-/** Incremented by the action bar to ask BlockList to open the reorder dialog. */
-export const reorderRequest = sharedSignal("muninn:reorderRequest", 0);
-
-/** Incremented by the action bar to ask BoardHeader to enter rename mode. */
-export const renameRequest = sharedSignal("muninn:renameRequest", 0);
