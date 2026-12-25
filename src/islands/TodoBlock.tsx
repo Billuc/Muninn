@@ -15,6 +15,7 @@ import {
 import BlockHeader from "./BlockHeader";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
+import Icon from "../components/Icon";
 import TodoDragList from "../components/TodoDragList";
 
 type TodoBlockProps = {
@@ -167,7 +168,7 @@ export default function TodoBlock({ boardId, block }: TodoBlockProps) {
           aria-label="Add to-do"
           disabled={controlsDisabled}
         >
-          +
+          <Icon name="plus" />
         </button>
         <Input
           ariaLabel="To-do item"

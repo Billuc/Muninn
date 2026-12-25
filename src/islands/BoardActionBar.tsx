@@ -4,11 +4,12 @@ import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
-import { BLOCK_TYPE_ICONS } from "../data/blockPresentation";
+import { BLOCK_TYPE_ADD_ICONS } from "../data/blockPresentation";
 import useBoardService from "../components/useBoardService";
 import { boardService } from "../services/boardService";
 import BlockReorderDialog from "../components/BlockReorderDialog";
 import BoardRenameDialog from "../components/BoardRenameDialog";
+import Icon from "../components/Icon";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
 
@@ -111,7 +112,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             disabled={!board}
             onClick={() => setRenaming(true)}
           >
-            <span class="action-bar-icon">✏</span>
+            <span class="action-bar-icon">
+              <Icon name="pencil" />
+            </span>
             <span class="action-bar-label">Rename</span>
           </button>
           <button
@@ -122,7 +125,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             disabled={!board}
             onClick={toggleFavorite}
           >
-            <span class="action-bar-icon">{board?.favorite ? "★" : "☆"}</span>
+            <span class="action-bar-icon">
+              <Icon name={board?.favorite ? "star-filled" : "star"} />
+            </span>
             <span class="action-bar-label">Favorite</span>
           </button>
           <button
@@ -133,7 +138,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             disabled={!board}
             onClick={remove}
           >
-            <span class="action-bar-icon">🗑</span>
+            <span class="action-bar-icon">
+              <Icon name="trash" />
+            </span>
             <span class="action-bar-label">Delete</span>
           </button>
           <button
@@ -144,7 +151,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             disabled={!board || board.blocks.length === 0 || externalReorder}
             onClick={() => setReorderOpen(true)}
           >
-            <span class="action-bar-icon">↕</span>
+            <span class="action-bar-icon">
+              <Icon name="arrow-up-down" />
+            </span>
             <span class="action-bar-label">Reorder</span>
           </button>
         </div>
@@ -159,7 +168,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
               title={label}
               onClick={() => add(type)}
             >
-              <span class="action-bar-icon">+{BLOCK_TYPE_ICONS[type]}</span>
+              <span class="action-bar-icon">
+                <Icon name={BLOCK_TYPE_ADD_ICONS[type]} />
+              </span>
               <span class="action-bar-label">{label}</span>
             </button>
           ))}

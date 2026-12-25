@@ -17,6 +17,7 @@ import {
 } from "../data/calendar";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 
@@ -110,11 +111,11 @@ export default function CalendarView() {
     <section class="calendar">
       <div class="row row-wrap calendar-toolbar">
         <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
-          ‹
+          <Icon name="chevron-left" />
         </IconButton>
         <h2 class="calendar-label">{label}</h2>
         <IconButton label="Next" size="sm" onClick={() => move(1)}>
-          ›
+          <Icon name="chevron-right" />
         </IconButton>
         <Button variant="secondary" size="sm" onClick={() => setAnchor(localDayKey(new Date()))}>
           Today

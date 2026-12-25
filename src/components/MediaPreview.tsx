@@ -8,6 +8,7 @@ import {
   isVideoFile,
 } from "../media/files";
 import IconButton from "./ui/IconButton";
+import Icon from "./Icon";
 
 type MediaPreviewProps = {
   record: MediaRecord;
@@ -39,7 +40,7 @@ export default function MediaPreview({
               size="sm"
               onClick={(event) => onOpenViewer(event, viewerIndex)}
             >
-              ⛶
+              <Icon name="maximize-2" />
             </IconButton>
           )}
           <IconButton
@@ -48,7 +49,7 @@ export default function MediaPreview({
             danger
             onClick={() => onDelete(record.id)}
           >
-            ×
+            <Icon name="trash" />
           </IconButton>
         </span>
       </figcaption>
@@ -87,7 +88,7 @@ export default function MediaPreview({
     return (
       <a class="media-file" href={url} download={record.name} target="_blank" rel="noopener">
         <span class="media-file-icon" aria-hidden="true">
-          📄
+          <Icon name="file" />
         </span>
         <span class="media-file-size">{formatFileSize(record.blob.size)}</span>
       </a>

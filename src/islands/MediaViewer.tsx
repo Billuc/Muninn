@@ -2,6 +2,7 @@ import { Fragment, h } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 import { isAudioFile, isImageFile, isVideoFile } from "../media/files";
 
 export interface MediaViewerItem {
@@ -60,7 +61,7 @@ export default function MediaViewer({
               Delete
             </Button>
             <IconButton label="Close viewer" size="sm" onClick={() => dialogRef.current?.close()}>
-              ×
+              <Icon name="x" />
             </IconButton>
           </div>
           <div class="media-viewer-stage">
@@ -71,7 +72,7 @@ export default function MediaViewer({
               disabled={index <= 0}
               onClick={() => onNavigate(-1)}
             >
-              ‹
+              <Icon name="chevron-left" />
             </button>
             {stage()}
             <button
@@ -81,7 +82,7 @@ export default function MediaViewer({
               disabled={index >= items.length - 1}
               onClick={() => onNavigate(1)}
             >
-              ›
+              <Icon name="chevron-right" />
             </button>
           </div>
         </Fragment>

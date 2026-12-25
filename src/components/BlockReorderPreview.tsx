@@ -2,6 +2,7 @@ import { h } from "preact";
 import type { Block } from "../data/models";
 import type { DragState } from "./dragTypes";
 import BlockCardContent from "./BlockCardContent";
+import Icon from "./Icon";
 
 type BlockReorderPreviewProps = {
   block: Block;
@@ -21,7 +22,9 @@ export default function BlockReorderPreview({ block, drag }: BlockReorderPreview
         height: `${drag.height}px`,
       }}
     >
-      <span class="block-reorder-preview-handle">⠿</span>
+      <span class="block-reorder-preview-handle">
+        <Icon name="grip-vertical" />
+      </span>
       <BlockCardContent block={block} />
     </div>
   );

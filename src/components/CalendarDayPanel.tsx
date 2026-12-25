@@ -4,6 +4,7 @@ import type { Occurrence } from "../data/recurrence";
 import { parseDayKey } from "../data/calendar";
 import Button from "./ui/Button";
 import IconButton from "./ui/IconButton";
+import Icon from "./Icon";
 
 export interface DayEventEntry {
   occurrence: Occurrence;
@@ -57,7 +58,7 @@ export default function CalendarDayPanel({
           Add event
         </Button>
         <IconButton label="Close day panel" size="sm" onClick={onClose}>
-          ×
+          <Icon name="x" />
         </IconButton>
       </div>
       {events.length === 0 ? (

@@ -3,6 +3,7 @@ import type { TodoItem } from "../data/models";
 import type { DragHandleHandlers } from "./dragTypes";
 import { DRAG_HANDLE_TITLE } from "./dragShared";
 import IconButton from "./ui/IconButton";
+import Icon from "./Icon";
 import Input from "./ui/Input";
 
 type TodoItemRowProps = {
@@ -50,7 +51,7 @@ export default function TodoItemRow({
         onPointerCancel={dragHandlers.onPointerCancel}
         onKeyDown={dragHandlers.onKeyDown}
       >
-        ⠿
+        <Icon name="grip-vertical" />
       </IconButton>
       <input
         type="checkbox"
@@ -76,7 +77,7 @@ export default function TodoItemRow({
         disabled={disabled}
         onClick={() => onRemove(item.id)}
       >
-        ×
+        <Icon name="trash" />
       </IconButton>
     </li>
   );

@@ -1,3 +1,4 @@
+import type { IconName } from "../components/Icon";
 import type { Block, Board } from "./models";
 
 export const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
@@ -8,12 +9,20 @@ export const BLOCK_TYPE_LABELS: Record<Block["type"], string> = {
   code: "Code block",
 };
 
-export const BLOCK_TYPE_ICONS: Record<Block["type"], string> = {
-  note: "✎",
-  todo: "☑",
-  media: "▧",
-  event: "▦",
-  code: "</>",
+export const BLOCK_TYPE_ICONS: Record<Block["type"], IconName> = {
+  note: "sticky-note",
+  todo: "list-todo",
+  media: "image",
+  event: "calendar-days",
+  code: "app-window",
+};
+
+export const BLOCK_TYPE_ADD_ICONS: Record<Block["type"], IconName> = {
+  note: "sticky-note-plus",
+  todo: "list-plus",
+  media: "image-plus",
+  event: "calendar-plus",
+  code: "app-window-plus",
 };
 
 export function blockTitle(block: Block): string {

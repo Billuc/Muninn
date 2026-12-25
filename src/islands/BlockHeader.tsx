@@ -5,6 +5,7 @@ import type { Block } from "../data/models";
 import { blockTitle, patchBlockTitle } from "../data/blockPresentation";
 import useBoardService from "../components/useBoardService";
 import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 import Input from "../components/ui/Input";
 
 type BlockHeaderProps = {
@@ -47,7 +48,9 @@ export default function BlockHeader({ boardId, block, hideTitle = false }: Block
       )}
       <div class="block-header-actions">
         <IconButton label="Delete block" size="sm" danger disabled={reorderActive} onClick={remove}>
-          <span class="block-delete-glyph">×</span>
+          <span class="block-delete-glyph">
+            <Icon name="trash" />
+          </span>
         </IconButton>
       </div>
     </div>

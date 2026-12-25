@@ -2,6 +2,7 @@ import { h } from "preact";
 import AppShell from "../components/AppShell";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Badge from "../components/ui/Badge";
@@ -119,34 +120,44 @@ export default function StyleguidePage() {
         <h2>Icon buttons</h2>
         <div class="styleguide-row">
           <span class="styleguide-label">Default</span>
-          <IconButton label="Edit">✎</IconButton>
-          <IconButton label="Move up">↑</IconButton>
-          <IconButton label="Move down">↓</IconButton>
-          <IconButton label="Close">×</IconButton>
+          <IconButton label="Edit">
+            <Icon name="pencil" />
+          </IconButton>
+          <IconButton label="Move up">
+            <Icon name="arrow-up" />
+          </IconButton>
+          <IconButton label="Move down">
+            <Icon name="arrow-down" />
+          </IconButton>
+          <IconButton label="Close">
+            <Icon name="x" />
+          </IconButton>
         </div>
         <div class="styleguide-row">
           <span class="styleguide-label">Danger</span>
           <IconButton label="Delete" danger>
-            ×
+            <Icon name="trash" />
           </IconButton>
           <IconButton label="Delete" danger disabled>
-            ×
+            <Icon name="trash" />
           </IconButton>
         </div>
         <div class="styleguide-row">
           <span class="styleguide-label">Star</span>
-          <IconButton label="Favorite">☆</IconButton>
+          <IconButton label="Favorite">
+            <Icon name="star" />
+          </IconButton>
           <IconButton label="Unfavorite" active>
-            ★
+            <Icon name="star-filled" />
           </IconButton>
         </div>
         <div class="styleguide-row">
           <span class="styleguide-label">Small</span>
           <IconButton label="Edit" size="sm">
-            ✎
+            <Icon name="pencil" />
           </IconButton>
           <IconButton label="Delete" size="sm" danger>
-            ×
+            <Icon name="trash" />
           </IconButton>
         </div>
       </section>
@@ -183,7 +194,9 @@ export default function StyleguidePage() {
         <div class="styleguide-row">
           <Badge>Default</Badge>
           <Badge variant="primary">Primary</Badge>
-          <Badge variant="star">★ Favorite</Badge>
+          <Badge variant="star">
+            <Icon name="star-filled" /> Favorite
+          </Badge>
         </div>
       </section>
 
