@@ -5,6 +5,7 @@ import type { DragHandleHandlers } from "./dragTypes";
 import { DRAG_HANDLE_TITLE } from "./dragShared";
 import BlockCardContent from "./BlockCardContent";
 import IconButton from "./ui/IconButton";
+import Icon from "./Icon";
 
 type BlockReorderCardProps = {
   block: Block;
@@ -40,7 +41,7 @@ export default function BlockReorderCard({
         onPointerCancel={dragHandlers.onPointerCancel}
         onKeyDown={dragHandlers.onKeyDown}
       >
-        ⠿
+        <Icon name="grip-vertical" />
       </IconButton>
       <BlockCardContent block={block} />
       <span class="block-reorder-position" aria-hidden="true">

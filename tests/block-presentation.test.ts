@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  BLOCK_TYPE_ADD_ICONS,
   BLOCK_TYPE_ICONS,
   BLOCK_TYPE_LABELS,
   blockSummary,
@@ -43,7 +44,14 @@ test("BLOCK_TYPE_LABELS names every block type", () => {
 test("BLOCK_TYPE_ICONS gives an icon to every block type", () => {
   assert.deepEqual(
     blocks.map((block) => BLOCK_TYPE_ICONS[block.type]),
-    ["✎", "☑", "▧", "▦", "</>"],
+    ["sticky-note", "list-todo", "image", "calendar-days", "app-window"],
+  );
+});
+
+test("BLOCK_TYPE_ADD_ICONS gives a plus icon to every block type", () => {
+  assert.deepEqual(
+    blocks.map((block) => BLOCK_TYPE_ADD_ICONS[block.type]),
+    ["sticky-note-plus", "list-plus", "image-plus", "calendar-plus", "app-window-plus"],
   );
 });
 

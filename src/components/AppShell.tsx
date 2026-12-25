@@ -1,18 +1,20 @@
 import { h } from "preact";
 import { useUtilsContext } from "noxt/runtime";
+import Icon from "./Icon";
+import type { IconName } from "./Icon";
 
 export type NavItem = {
   href: string;
   label: string;
-  icon: string;
+  icon: IconName;
   match: string;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Home", icon: "⌂", match: "/" },
-  { href: "/boards", label: "Boards", icon: "▤", match: "/boards" },
-  { href: "/calendar", label: "Calendar", icon: "▦", match: "/calendar" },
-  { href: "/styleguide", label: "Style", icon: "◈", match: "/styleguide" },
+  { href: "/", label: "Home", icon: "house", match: "/" },
+  { href: "/boards", label: "Boards", icon: "layout-grid", match: "/boards" },
+  { href: "/calendar", label: "Calendar", icon: "calendar-days", match: "/calendar" },
+  { href: "/styleguide", label: "Style", icon: "palette", match: "/styleguide" },
 ];
 
 export type AppShellProps = {
@@ -131,7 +133,9 @@ export default function AppShell({
                   href={page(item.href)}
                   class={`sidebar-link${isActive(item, currentPath) ? " is-active" : ""}`}
                 >
-                  <span class="sidebar-link-icon">{item.icon}</span>
+                  <span class="sidebar-link-icon">
+                    <Icon name={item.icon} />
+                  </span>
                   <span>{item.label}</span>
                 </a>
               ))}
@@ -157,7 +161,9 @@ export default function AppShell({
                 href={page(item.href)}
                 class={`bottom-nav-link${isActive(item, currentPath) ? " is-active" : ""}`}
               >
-                <span class="bottom-nav-icon">{item.icon}</span>
+                <span class="bottom-nav-icon">
+                  <Icon name={item.icon} />
+                </span>
                 <span>{item.label}</span>
               </a>
             ))}

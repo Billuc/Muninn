@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { getBoards, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
+import Icon from "../components/Icon";
 
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
@@ -26,7 +27,9 @@ export default function FavoriteBoards() {
           {boards.map((board) => (
             <li key={board.id}>
               <a href={page("/board", { id: board.id })}>
-                <span class="dashboard-favorite-star">★</span>
+                <span class="dashboard-favorite-star">
+                  <Icon name="star-filled" />
+                </span>
                 <span>{board.title}</span>
               </a>
             </li>

@@ -6,6 +6,7 @@ import { boardService } from "../services/boardService";
 import type { Board } from "../data/models";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
@@ -46,7 +47,7 @@ export default function BoardList() {
               onClick={() => toggleFavorite(board)}
               class="star-button"
             >
-              {board.favorite ? "★" : "☆"}
+              <Icon name={board.favorite ? "star-filled" : "star"} />
             </IconButton>
             <Button variant="danger" size="sm" onClick={() => remove(board)}>
               Delete
