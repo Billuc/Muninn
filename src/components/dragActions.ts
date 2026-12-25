@@ -41,10 +41,10 @@ export function startDrag<T extends DragItem>(
   ) {
     return;
   }
-  const handle = event.currentTarget as HTMLButtonElement;
-  const row = handle.closest<HTMLElement>("[data-drag-id]");
+  const row = (event.currentTarget as HTMLElement).closest<HTMLElement>("[data-drag-id]");
+  const handle = row?.querySelector<HTMLButtonElement>("button");
   const originalIndex = context.itemsRef.current.findIndex((item) => item.id === id);
-  if (!row || originalIndex < 0) return;
+  if (!row || !handle || originalIndex < 0) return;
   const rect = row.getBoundingClientRect();
   event.preventDefault();
   handle.focus({ preventScroll: true });
