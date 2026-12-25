@@ -28,6 +28,9 @@ export default function BlockReorderCard({
       data-block-reorder-id={block.id}
       data-drag-id={block.id}
       class={`block-reorder-card${dragging ? " is-dragging" : ""}`}
+      onPointerDown={dragHandlers.onPointerDown}
+      onPointerUp={dragHandlers.onPointerUp}
+      onPointerCancel={dragHandlers.onPointerCancel}
     >
       <IconButton
         label={`Drag ${label} to reorder`}
@@ -36,9 +39,6 @@ export default function BlockReorderCard({
         shortcuts="ArrowUp ArrowDown Home End"
         title={DRAG_HANDLE_TITLE}
         class="block-reorder-handle"
-        onPointerDown={dragHandlers.onPointerDown}
-        onPointerUp={dragHandlers.onPointerUp}
-        onPointerCancel={dragHandlers.onPointerCancel}
         onKeyDown={dragHandlers.onKeyDown}
       >
         <Icon name="grip-vertical" />
