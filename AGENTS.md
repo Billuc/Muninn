@@ -56,6 +56,11 @@ build.ts : the build script that prerenders the pages and bundles the islands
 serve.ts : the script that starts the dev server
 ```
 
+## Icons
+
+- Button icons should use SVG files downloaded from [Lucide](https://lucide.dev/) and vendored in `src/assets/icons/`. Download only the icons needed; do not install `lucide`, `lucide-react`, or another icon package.
+- Replace Unicode/emoji button glyphs with these local SVGs, and keep the Lucide license notice with the vendored files.
+
 ## Board data access
 
 - Repositories in `src/data` are limited to generic CRUD and patch infrastructure, including patch scheduling, flushing, and error reporting. Domain use cases such as `reorderBlock`, `moveBlock`, `addBlock`, `updateBoardMeta`, and `setFavorite` belong in `src/services`, not in repositories.
