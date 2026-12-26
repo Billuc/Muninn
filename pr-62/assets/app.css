@@ -797,7 +797,6 @@ body.reorder-dragging {
 .event-title-field {
   gap: var(--space-2);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .event-title-input.input {
@@ -827,12 +826,10 @@ body.reorder-dragging {
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-border);
 }
 
 .event-editor-section:last-child {
   padding-bottom: 0;
-  border-bottom: 0;
 }
 
 .event-line-field {
@@ -864,7 +861,7 @@ body.reorder-dragging {
 
 .event-time-row {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 88px;
+  grid-template-columns: 40px minmax(0, 1fr) 88px;
   align-items: center;
   gap: var(--space-2);
 }
@@ -875,6 +872,7 @@ body.reorder-dragging {
   font-weight: var(--weight-medium);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .event-time-input {
