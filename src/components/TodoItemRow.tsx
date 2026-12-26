@@ -74,6 +74,7 @@ export default function TodoItemRow({
         label="Remove to-do"
         size="sm"
         danger
+        class="todo-remove-button"
         disabled={disabled}
         onClick={() => onRemove(item.id)}
       >

@@ -1,39 +1,42 @@
-import { h } from "preact";
+import { Fragment, h } from "preact";
 import { useState } from "preact/hooks";
 import { createId } from "../data/storage";
+import type { Board } from "../data/models";
 import { boardService } from "../services/boardService";
+import CreateBoardDialog from "../components/CreateBoardDialog";
 import Button from "../components/ui/Button";
-import Input from "../components/ui/Input";
+import Icon from "../components/Icon";
+
+function newBoard(title: string): Omit<Board, "updatedAt"> {
+  return {
+    id: createId(),
+    title,
+    blocks: [],
+    createdAt: Date.now(),
+    favorite: false,
+  };
+}
 
 export default function CreateBoard() {
-  const [title, setTitle] = useState("");
+  const [open, setOpen] = useState(false);
 
-  async function submit(event: Event) {
-    event.preventDefault();
-    const name = title.trim();
-    if (!name) return;
-    const now = Date.now();
-    const created = await boardService.createBoard({
-      id: createId(),
-      title: name,
-      blocks: [],
-      createdAt: now,
-      favorite: false,
-    });
-    if (created) setTitle("");
+  async function create(title: string): Promise<boolean> {
+    return Boolean(await boardService.createBoard(newBoard(title)));
   }
 
   return (
-    <form class="row" onSubmit={submit}>
-      <Input
-        ariaLabel="Board title"
-        placeholder="New board name"
-        value={title}
-        onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
-      />
-      <Button type="submit" variant="primary">
-        Create board
+    <Fragment>
+      <Button
+        variant="primary"
+        size="sm"
+        class="create-board-trigger"
+        aria-label="Create board"
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="plus" />
+        <span>Create board</span>
       </Button>
-    </form>
+      {open ? <CreateBoardDialog onCreate={create} onClose={() => setOpen(false)} /> : null}
+    </Fragment>
   );
 }

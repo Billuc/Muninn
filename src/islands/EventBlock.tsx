@@ -8,15 +8,19 @@ import type {
 } from "../data/models";
 import useBoardService from "../components/useBoardService";
 import {
-  dateKeyOf,
   expandEvent,
   formatRecurrence,
   formatZoneDateTime,
   isTimeZone,
   localTimeZone,
-  zonedParts,
-  zonedToInstant,
 } from "../data/recurrence";
+import {
+  eventTimingInstants,
+  eventTimingOf,
+  isEventEndValid,
+  isEventTimingValid,
+} from "../data/eventTiming";
+import type { EventTimingDraft } from "../data/eventTiming";
 import BlockHeader from "./BlockHeader";
 import EventEditor from "../components/EventEditor";
 import Button from "../components/ui/Button";
@@ -26,12 +30,8 @@ import Icon from "../components/Icon";
 type Frequency = "none" | RecurrenceFrequency;
 type EndKind = RecurrenceEnd["kind"];
 
-export interface Draft {
+export interface Draft extends EventTimingDraft {
   title: string;
-  date: string;
-  time: string;
-  timeZone: string;
-  durationMinutes: string;
   frequency: Frequency;
   interval: string;
   /** ISO weekdays, 1 is Monday. */
@@ -45,21 +45,15 @@ export interface Draft {
 const PREVIEW_WINDOW_MS = 400 * 86_400_000;
 const PREVIEW_LIMIT = 5;
 
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
 function draftOf(block: EventBlockData): Draft {
   const timeZone = block.timeZone || localTimeZone();
   const startsAt = Date.parse(block.startsAt);
-  const parts = zonedParts(Number.isNaN(startsAt) ? Date.now() : startsAt, timeZone);
+  const timing = eventTimingOf(startsAt, block.durationMinutes, timeZone);
   const rule = block.recurrence;
   return {
     title: block.title,
-    date: dateKeyOf(parts),
-    time: `${pad(parts.hour)}:${pad(parts.minute)}`,
+    ...timing,
     timeZone,
-    durationMinutes: String(block.durationMinutes),
     frequency: rule?.frequency ?? "none",
     interval: String(rule?.interval ?? 1),
     weekdays: rule?.byWeekday ?? [],
@@ -73,19 +67,7 @@ function draftOf(block: EventBlockData): Draft {
 /** The block a draft describes. The wall clock is kept, the zone may change. */
 export function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
   const timeZone = draft.timeZone.trim() || localTimeZone();
-  const [year, month, day] = draft.date.split("-").map(Number);
-  const [hour, minute] = draft.time.split(":").map(Number);
-  const startsAt = zonedToInstant(
-    {
-      year: year || 1970,
-      month: month || 1,
-      day: day || 1,
-      hour: hour || 0,
-      minute: minute || 0,
-      second: 0,
-    },
-    timeZone,
-  );
+  const { startsAt, durationMinutes } = eventTimingInstants(draft);
 
   let recurrence: RecurrenceRule | null = null;
   if (draft.frequency !== "none") {
@@ -111,7 +93,7 @@ export function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
     title: draft.title.trim(),
     startsAt: new Date(startsAt).toISOString(),
     timeZone,
-    durationMinutes: Math.max(0, Math.floor(Number(draft.durationMinutes) || 0)),
+    durationMinutes,
     recurrence,
   };
 }
@@ -131,7 +113,7 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
   }
 
   async function save() {
-    if (!isTimeZone(draft.timeZone)) return;
+    if (!isEventTimingValid(draft)) return;
     const updated = await service.updateBlock(blockOf(draft, block));
     if (updated) setEditing(false);
   }
@@ -176,10 +158,11 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
     );
   }
 
-  // An unparsable zone would throw inside the zone conversion, so the preview
-  // and the save button wait for a zone the runtime accepts.
+  // Invalid zones and end times must not reach the instant conversion or preview.
   const timeZoneValid = isTimeZone(draft.timeZone);
-  const preview = timeZoneValid ? blockOf(draft, block) : null;
+  const endTimeValid = isEventEndValid(draft);
+  const timingValid = timeZoneValid && endTimeValid;
+  const preview = timingValid ? blockOf(draft, block) : null;
   const upcoming =
     !preview || draft.frequency === "none"
       ? []
@@ -189,23 +172,29 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
         );
 
   return (
-    <article class="card block-card">
-      <BlockHeader boardId={boardId} block={block} hideTitle />
+    <article class="card block-card event-editing-card">
+      <div class="event-edit-toolbar">
+        <Button variant="ghost" size="sm" onClick={cancel}>
+          Cancel
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          class="event-save-button"
+          disabled={!timingValid}
+          onClick={save}
+        >
+          Save
+        </Button>
+      </div>
       <p class="event-hint">Editing applies to the whole series.</p>
       <EventEditor
         draft={draft}
         timeZoneValid={timeZoneValid}
+        endTimeValid={endTimeValid}
         upcoming={upcoming}
         onUpdate={update}
       />
-      <div class="row">
-        <Button variant="primary" size="sm" disabled={!timeZoneValid} onClick={save}>
-          Save
-        </Button>
-        <Button variant="ghost" size="sm" onClick={cancel}>
-          Cancel
-        </Button>
-      </div>
     </article>
   );
 }

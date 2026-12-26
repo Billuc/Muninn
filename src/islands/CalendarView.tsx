@@ -20,6 +20,8 @@ import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
+import useCalendarSwipe from "../components/useCalendarSwipe";
+import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
 
 type ViewMode = "month" | "week";
 
@@ -54,6 +56,7 @@ export default function CalendarView() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
   const revision = sharedSignal("muninn:boardsRevision", 0);
+  const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
   useEffect(() => {
     getBoards().then(setBoards);
@@ -95,13 +98,32 @@ export default function CalendarView() {
     : [];
 
   function move(delta: number) {
+    animateGrid(delta < 0 ? "previous" : "next");
+    setSelectedDay(null);
     if (view === "month") {
-      const next = shiftMonth(anchorParts.year, anchorParts.month, delta);
-      setAnchor(dayKeyOf(next.year, next.month, 1));
+      setAnchor((current) => {
+        const parts = parseDayKey(current);
+        const next = shiftMonth(parts.year, parts.month, delta);
+        return dayKeyOf(next.year, next.month, 1);
+      });
       return;
     }
-    setAnchor(shiftDayKey(anchor, delta * 7));
+    setAnchor((current) => shiftDayKey(current, delta * 7));
   }
+
+  function showToday() {
+    animateGrid("fade");
+    setSelectedDay(null);
+    setAnchor(localDayKey(new Date()));
+  }
+
+  function changeView(next: ViewMode) {
+    animateGrid("fade");
+    setSelectedDay(null);
+    setView(next);
+  }
+
+  const swipeHandlers = useCalendarSwipe(move);
 
   function toggleDay(dayKey: string) {
     setSelectedDay((current) => (current === dayKey ? null : dayKey));
@@ -117,22 +139,20 @@ export default function CalendarView() {
         <IconButton label="Next" size="sm" onClick={() => move(1)}>
           <Icon name="chevron-right" />
         </IconButton>
-        <Button variant="secondary" size="sm" onClick={() => setAnchor(localDayKey(new Date()))}>
+        <Button variant="secondary" size="sm" onClick={showToday}>
           Today
         </Button>
         <select
-          class="input"
-          style={{ width: "auto" }}
+          class="input calendar-filter"
           aria-label="View"
           value={view}
-          onChange={(event) => setView((event.target as HTMLSelectElement).value as ViewMode)}
+          onChange={(event) => changeView((event.target as HTMLSelectElement).value as ViewMode)}
         >
           <option value="month">Month</option>
           <option value="week">Week</option>
         </select>
         <select
-          class="input"
-          style={{ width: "auto" }}
+          class="input calendar-filter"
           aria-label="Board"
           value={boardId}
           onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
@@ -147,54 +167,59 @@ export default function CalendarView() {
         <Button
           variant="primary"
           size="sm"
+          class="calendar-new-event"
           onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
         >
           New event
         </Button>
       </div>
 
-      <div
-        class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}
-      >
-        {WEEKDAYS.map((weekday) => (
-          <div class="calendar-weekday" key={weekday}>
-            {weekday}
-          </div>
-        ))}
-        {grid.map((day) => {
-          const dayOccurrences = byDay.get(day.key) ?? [];
-          const classes = ["calendar-day"];
-          if (!day.inMonth) classes.push("is-outside");
-          if (day.key === todayKey) classes.push("is-today");
-          if (day.key === selectedDay) classes.push("is-selected");
-          return (
-            <div class={classes.join(" ")} key={day.key} onClick={() => toggleDay(day.key)}>
-              <span class="calendar-day-number">{day.dayOfMonth}</span>
-              <ul class="calendar-events">
-                {dayOccurrences.map(({ occurrence, continued, continues }) => {
-                  const board = eventBoards.get(occurrence.blockId);
-                  return (
-                    <li
-                      class={continued ? "calendar-event is-continued" : "calendar-event"}
-                      key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
-                    >
-                      <span class="calendar-event-time">
-                        {continued ? "…" : formatTime(occurrence.start)}
-                      </span>
-                      <span class="calendar-event-title">
-                        {occurrence.title || "Untitled event"}
-                      </span>
-                      {continues ? <span class="calendar-event-more">→</span> : null}
-                      {boardId === "all" && board ? (
-                        <span class="calendar-event-board">{board.boardTitle}</span>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
+      <div class="calendar-grid-viewport">
+        <div
+          ref={gridRef}
+          class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}
+          {...swipeHandlers}
+        >
+          {WEEKDAYS.map((weekday) => (
+            <div class="calendar-weekday" key={weekday}>
+              {weekday}
             </div>
-          );
-        })}
+          ))}
+          {grid.map((day) => {
+            const dayOccurrences = byDay.get(day.key) ?? [];
+            const classes = ["calendar-day"];
+            if (!day.inMonth) classes.push("is-outside");
+            if (day.key === todayKey) classes.push("is-today");
+            if (day.key === selectedDay) classes.push("is-selected");
+            return (
+              <div class={classes.join(" ")} key={day.key} onClick={() => toggleDay(day.key)}>
+                <span class="calendar-day-number">{day.dayOfMonth}</span>
+                <ul class="calendar-events">
+                  {dayOccurrences.map(({ occurrence, continued, continues }) => {
+                    const board = eventBoards.get(occurrence.blockId);
+                    return (
+                      <li
+                        class={continued ? "calendar-event is-continued" : "calendar-event"}
+                        key={`${occurrence.blockId}-${occurrence.start}-${day.key}`}
+                      >
+                        <span class="calendar-event-time">
+                          {continued ? "…" : formatTime(occurrence.start)}
+                        </span>
+                        <span class="calendar-event-title">
+                          {occurrence.title || "Untitled event"}
+                        </span>
+                        {continues ? <span class="calendar-event-more">→</span> : null}
+                        {boardId === "all" && board ? (
+                          <span class="calendar-event-board">{board.boardTitle}</span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {selectedDay ? (
@@ -206,10 +231,12 @@ export default function CalendarView() {
         />
       ) : null}
 
-      <p class="calendar-hint">
-        Click a day to see its events and add new ones. Selecting an event in the day list opens its
-        board.
-      </p>
+      {selectedDay ? null : (
+        <p class="calendar-hint">
+          Click a day to see its events and add new ones. Selecting an event in the day list opens
+          its board.
+        </p>
+      )}
 
       {creating ? (
         <CalendarEventDialog

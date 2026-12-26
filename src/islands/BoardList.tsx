@@ -36,14 +36,12 @@ export default function BoardList() {
         <article class="card board-card" key={board.id}>
           <a href={page("/board", { id: board.id })} class="board-card-link">
             <h2 class="board-card-title">{board.title}</h2>
-            <span class="board-card-meta">
-              {board.blocks.length} block{board.blocks.length === 1 ? "" : "s"}
-            </span>
           </a>
           <div class="board-card-actions">
             <IconButton
               label={board.favorite ? "Unfavorite" : "Favorite"}
               active={board.favorite}
+              size="sm"
               onClick={() => toggleFavorite(board)}
               class="star-button"
             >

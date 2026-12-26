@@ -267,15 +267,19 @@ select.input {
   flex-wrap: wrap;
 }
 
-/* Inputs inside a row should flex, not take 100% width */
-.row .input {
+/* Direct inputs inside a row should flex, not take 100% width */
+.row > .input {
   flex: 1 1 120px;
   width: auto;
   min-width: 0;
 }
 
-.row .btn,
-.row .button {
+.row > .field {
+  flex: 1 1 120px;
+}
+
+.row > .btn,
+.row > .button {
   flex: 0 0 auto;
 }
 
