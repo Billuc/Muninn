@@ -2,6 +2,7 @@ import { h } from "preact";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
 import type { IconName } from "./Icon";
+import { DEFAULT_THEME, THEME_IDS, THEME_STORAGE_KEY } from "./themeOptions";
 
 export type NavItem = {
   href: string;
@@ -14,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: "house", match: "/" },
   { href: "/boards", label: "Boards", icon: "layout-grid", match: "/boards" },
   { href: "/calendar", label: "Calendar", icon: "calendar-days", match: "/calendar" },
-  { href: "/styleguide", label: "Style", icon: "palette", match: "/styleguide" },
+  { href: "/settings", label: "Settings", icon: "settings-2", match: "/settings" },
 ];
 
 export type AppShellProps = {
@@ -51,7 +52,9 @@ export default function AppShell({
             __html: `
               (function() {
                 var params = new URLSearchParams(location.search);
-                var theme = params.get('theme') || localStorage.getItem('muninn-theme') || 'dusk';
+                var themes = ${JSON.stringify(THEME_IDS)};
+                var requested = params.get('theme') || localStorage.getItem('${THEME_STORAGE_KEY}');
+                var theme = themes.includes(requested) ? requested : '${DEFAULT_THEME}';
                 document.documentElement.setAttribute('data-theme', theme);
               })();
             `,
