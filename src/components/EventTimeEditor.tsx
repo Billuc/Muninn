@@ -4,46 +4,51 @@ import Input from "./ui/Input";
 
 type EventTimeEditorProps = {
   draft: Draft;
+  endTimeValid: boolean;
   onUpdate: (patch: Partial<Draft>) => void;
 };
 
-export default function EventTimeEditor({ draft, onUpdate }: EventTimeEditorProps) {
+export default function EventTimeEditor({ draft, endTimeValid, onUpdate }: EventTimeEditorProps) {
   return (
     <section class="event-editor-section event-time-section" aria-label="Event time">
       <span class="field-label">Event time</span>
       <div class="event-time-row">
+        <span class="event-time-row-label">Start</span>
         <Input
           type="date"
           class="event-line-input event-date-input"
-          aria-label="Event date"
+          aria-label="Event start date"
           value={draft.date}
           onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
         />
         <Input
           type="time"
           class="event-line-input event-time-input"
-          aria-label="Event time"
+          aria-label="Event start time"
           value={draft.time}
           onInput={(event) => onUpdate({ time: (event.target as HTMLInputElement).value })}
         />
       </div>
-      <div class="event-detail-row">
-        <span class="event-detail-label">Duration</span>
-        <div class="event-duration-control">
-          <Input
-            type="number"
-            min="0"
-            step="5"
-            class="event-line-input event-duration-input"
-            aria-label="Duration in minutes"
-            value={draft.durationMinutes}
-            onInput={(event) =>
-              onUpdate({ durationMinutes: (event.target as HTMLInputElement).value })
-            }
-          />
-          <span class="event-detail-unit">min</span>
-        </div>
+      <div class="event-time-row">
+        <span class="event-time-row-label">End</span>
+        <Input
+          type="date"
+          class="event-line-input event-date-input"
+          aria-label="Event end date"
+          aria-invalid={!endTimeValid}
+          value={draft.endDate}
+          onInput={(event) => onUpdate({ endDate: (event.target as HTMLInputElement).value })}
+        />
+        <Input
+          type="time"
+          class="event-line-input event-time-input"
+          aria-label="Event end time"
+          aria-invalid={!endTimeValid}
+          value={draft.endTime}
+          onInput={(event) => onUpdate({ endTime: (event.target as HTMLInputElement).value })}
+        />
       </div>
+      {!endTimeValid ? <p class="field-error">End must not be before the start.</p> : null}
     </section>
   );
 }

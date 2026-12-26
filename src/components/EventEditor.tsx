@@ -10,6 +10,7 @@ import Input from "./ui/Input";
 type EventEditorProps = {
   draft: Draft;
   timeZoneValid: boolean;
+  endTimeValid: boolean;
   upcoming: Occurrence[];
   onUpdate: (patch: Partial<Draft>) => void;
 };
@@ -17,6 +18,7 @@ type EventEditorProps = {
 export default function EventEditor({
   draft,
   timeZoneValid,
+  endTimeValid,
   upcoming,
   onUpdate,
 }: EventEditorProps) {
@@ -30,7 +32,7 @@ export default function EventEditor({
           onInput={(event) => onUpdate({ title: (event.target as HTMLInputElement).value })}
         />
       </Field>
-      <EventTimeEditor draft={draft} onUpdate={onUpdate} />
+      <EventTimeEditor draft={draft} endTimeValid={endTimeValid} onUpdate={onUpdate} />
       <section class="event-editor-section" aria-label="Time zone">
         <Field
           label="Time zone"

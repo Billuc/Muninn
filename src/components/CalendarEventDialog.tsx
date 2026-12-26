@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { Board, EventBlock as EventBlockData } from "../data/models";
 import { createId } from "../data/storage";
 import { boardService } from "../services/boardService";
-import { isTimeZone, localTimeZone } from "../data/recurrence";
+import { localTimeZone } from "../data/recurrence";
+import { isEventEndValid, isEventTimingValid } from "../data/eventTiming";
 import { localDayKey } from "../data/calendar";
 import { blockOf, type Draft } from "../islands/EventBlock";
 import Button from "./ui/Button";
@@ -20,8 +21,9 @@ function newDraft(dayKey: string): Draft {
     title: "",
     date: dayKey,
     time: "09:00",
+    endDate: dayKey,
+    endTime: "10:00",
     timeZone: localTimeZone(),
-    durationMinutes: "60",
     frequency: "none",
     interval: "1",
     weekdays: [],
@@ -66,10 +68,13 @@ export default function CalendarEventDialog({
   }
 
   async function save() {
-    if (!isTimeZone(draft.timeZone) || !targetBoardId || !draft.date || !draft.time) return;
+    if (!isEventTimingValid(draft) || !targetBoardId) return;
     const updated = await boardService.addBlock(targetBoardId, blockOf(draft, emptyEventBlock()));
     if (updated) onClose();
   }
+
+  const endTimeValid = isEventEndValid(draft);
+  const timingValid = isEventTimingValid(draft);
 
   return (
     <dialog
@@ -83,6 +88,7 @@ export default function CalendarEventDialog({
         boards={boards}
         draft={draft}
         targetBoardId={targetBoardId}
+        endTimeValid={endTimeValid}
         onBoardChange={setTargetBoardId}
         onUpdate={update}
       />
@@ -90,7 +96,7 @@ export default function CalendarEventDialog({
         <Button
           variant="primary"
           size="sm"
-          disabled={!targetBoardId || !draft.date || !draft.time}
+          disabled={!targetBoardId || !timingValid}
           onClick={save}
         >
           Create

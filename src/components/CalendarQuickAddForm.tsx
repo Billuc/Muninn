@@ -8,6 +8,7 @@ type CalendarQuickAddFormProps = {
   boards: Board[];
   draft: Draft;
   targetBoardId: string;
+  endTimeValid: boolean;
   onBoardChange: (boardId: string) => void;
   onUpdate: (patch: Partial<Draft>) => void;
 };
@@ -16,6 +17,7 @@ export default function CalendarQuickAddForm({
   boards,
   draft,
   targetBoardId,
+  endTimeValid,
   onBoardChange,
   onUpdate,
 }: CalendarQuickAddFormProps) {
@@ -41,32 +43,40 @@ export default function CalendarQuickAddForm({
         />
       </Field>
       <div class="row row-wrap">
-        <Field label="Date">
+        <Field label="Start date">
           <Input
             type="date"
             value={draft.date}
             onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
           />
         </Field>
-        <Field label="Time">
+        <Field label="Start time">
           <Input
             type="time"
             value={draft.time}
             onInput={(event) => onUpdate({ time: (event.target as HTMLInputElement).value })}
           />
         </Field>
-        <Field label="Duration (min)">
+      </div>
+      <div class="row row-wrap">
+        <Field label="End date">
           <Input
-            type="number"
-            min="0"
-            step="5"
-            value={draft.durationMinutes}
-            onInput={(event) =>
-              onUpdate({ durationMinutes: (event.target as HTMLInputElement).value })
-            }
+            type="date"
+            invalid={!endTimeValid}
+            value={draft.endDate}
+            onInput={(event) => onUpdate({ endDate: (event.target as HTMLInputElement).value })}
+          />
+        </Field>
+        <Field label="End time">
+          <Input
+            type="time"
+            invalid={!endTimeValid}
+            value={draft.endTime}
+            onInput={(event) => onUpdate({ endTime: (event.target as HTMLInputElement).value })}
           />
         </Field>
       </div>
+      {!endTimeValid ? <p class="field-error">End must not be before the start.</p> : null}
     </div>
   );
 }
