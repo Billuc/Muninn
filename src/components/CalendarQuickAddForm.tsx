@@ -43,14 +43,14 @@ export default function CalendarQuickAddForm({
         />
       </Field>
       <div class="row row-wrap">
-        <Field label="Start date">
+        <Field label="From date">
           <Input
             type="date"
             value={draft.date}
             onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
           />
         </Field>
-        <Field label="Start time">
+        <Field label="From time">
           <Input
             type="time"
             value={draft.time}
@@ -59,7 +59,7 @@ export default function CalendarQuickAddForm({
         </Field>
       </div>
       <div class="row row-wrap">
-        <Field label="End date">
+        <Field label="To date">
           <Input
             type="date"
             invalid={!endTimeValid}
@@ -67,7 +67,7 @@ export default function CalendarQuickAddForm({
             onInput={(event) => onUpdate({ endDate: (event.target as HTMLInputElement).value })}
           />
         </Field>
-        <Field label="End time">
+        <Field label="To time">
           <Input
             type="time"
             invalid={!endTimeValid}
@@ -76,7 +76,7 @@ export default function CalendarQuickAddForm({
           />
         </Field>
       </div>
-      {!endTimeValid ? <p class="field-error">End must not be before the start.</p> : null}
+      {!endTimeValid ? <p class="field-error">To cannot be earlier than From.</p> : null}
     </div>
   );
 }
