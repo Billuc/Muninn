@@ -189,8 +189,21 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
         );
 
   return (
-    <article class="card block-card">
-      <BlockHeader boardId={boardId} block={block} hideTitle />
+    <article class="card block-card event-editing-card">
+      <div class="event-edit-toolbar">
+        <Button variant="ghost" size="sm" onClick={cancel}>
+          Cancel
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          class="event-save-button"
+          disabled={!timeZoneValid}
+          onClick={save}
+        >
+          Save
+        </Button>
+      </div>
       <p class="event-hint">Editing applies to the whole series.</p>
       <EventEditor
         draft={draft}
@@ -198,14 +211,6 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
         upcoming={upcoming}
         onUpdate={update}
       />
-      <div class="row">
-        <Button variant="primary" size="sm" disabled={!timeZoneValid} onClick={save}>
-          Save
-        </Button>
-        <Button variant="ghost" size="sm" onClick={cancel}>
-          Cancel
-        </Button>
-      </div>
     </article>
   );
 }

@@ -2,6 +2,8 @@ import { h } from "preact";
 import type { Occurrence } from "../data/recurrence";
 import { formatZoneDateTime, supportedTimeZones } from "../data/recurrence";
 import type { Draft } from "../islands/EventBlock";
+import EventRecurrenceEditor from "./EventRecurrenceEditor";
+import EventTimeEditor from "./EventTimeEditor";
 import Field from "./ui/Field";
 import Input from "./ui/Input";
 
@@ -12,16 +14,6 @@ type EventEditorProps = {
   onUpdate: (patch: Partial<Draft>) => void;
 };
 
-const WEEKDAY_OPTIONS = [
-  { iso: 1, label: "Mon" },
-  { iso: 2, label: "Tue" },
-  { iso: 3, label: "Wed" },
-  { iso: 4, label: "Thu" },
-  { iso: 5, label: "Fri" },
-  { iso: 6, label: "Sat" },
-  { iso: 7, label: "Sun" },
-];
-
 export default function EventEditor({
   draft,
   timeZoneValid,
@@ -30,155 +22,38 @@ export default function EventEditor({
 }: EventEditorProps) {
   return (
     <div class="event-editor">
-      <Field label="Title">
+      <Field label="Event title" class="event-title-field">
         <Input
+          class="event-title-input"
+          placeholder="Untitled event"
           value={draft.title}
           onInput={(event) => onUpdate({ title: (event.target as HTMLInputElement).value })}
         />
       </Field>
-      <div class="row row-wrap">
-        <Field label="Date">
+      <EventTimeEditor draft={draft} onUpdate={onUpdate} />
+      <section class="event-editor-section" aria-label="Time zone">
+        <Field
+          label="Time zone"
+          class="event-line-field"
+          error={timeZoneValid ? undefined : "Unknown time zone. Pick one from the list."}
+        >
           <Input
-            type="date"
-            value={draft.date}
-            onInput={(event) => onUpdate({ date: (event.target as HTMLInputElement).value })}
+            list="muninn-time-zones"
+            class="event-line-input"
+            invalid={!timeZoneValid}
+            value={draft.timeZone}
+            onInput={(event) => onUpdate({ timeZone: (event.target as HTMLInputElement).value })}
           />
         </Field>
-        <Field label="Time">
-          <Input
-            type="time"
-            value={draft.time}
-            onInput={(event) => onUpdate({ time: (event.target as HTMLInputElement).value })}
-          />
-        </Field>
-        <Field label="Duration (min)">
-          <Input
-            type="number"
-            min="0"
-            step="5"
-            value={draft.durationMinutes}
-            onInput={(event) =>
-              onUpdate({ durationMinutes: (event.target as HTMLInputElement).value })
-            }
-          />
-        </Field>
-      </div>
-      <Field
-        label="Time zone"
-        error={timeZoneValid ? undefined : "Unknown time zone. Pick one from the list."}
-      >
-        <Input
-          list="muninn-time-zones"
-          invalid={!timeZoneValid}
-          value={draft.timeZone}
-          onInput={(event) => onUpdate({ timeZone: (event.target as HTMLInputElement).value })}
-        />
-      </Field>
-      <datalist id="muninn-time-zones">
-        {supportedTimeZones().map((zone) => (
-          <option key={zone} value={zone} />
-        ))}
-      </datalist>
-
-      <div class="row row-wrap">
-        <Field label="Repeats">
-          <select
-            class="input"
-            value={draft.frequency}
-            onChange={(event) =>
-              onUpdate({
-                frequency: (event.target as HTMLSelectElement).value as Draft["frequency"],
-              })
-            }
-          >
-            <option value="none">Does not repeat</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-            <option value="yearly">Yearly</option>
-          </select>
-        </Field>
-        {draft.frequency === "none" ? null : (
-          <Field label="Every N">
-            <Input
-              type="number"
-              min="1"
-              value={draft.interval}
-              onInput={(event) => onUpdate({ interval: (event.target as HTMLInputElement).value })}
-            />
-          </Field>
-        )}
-        {draft.frequency === "none" ? null : (
-          <Field label="Ends">
-            <select
-              class="input"
-              value={draft.endKind}
-              onChange={(event) =>
-                onUpdate({ endKind: (event.target as HTMLSelectElement).value as Draft["endKind"] })
-              }
-            >
-              <option value="never">Never</option>
-              <option value="until">On a date</option>
-              <option value="count">After N occurrences</option>
-            </select>
-          </Field>
-        )}
-        {draft.frequency !== "none" && draft.endKind === "until" ? (
-          <Field label="Until">
-            <Input
-              type="date"
-              value={draft.until}
-              onInput={(event) => onUpdate({ until: (event.target as HTMLInputElement).value })}
-            />
-          </Field>
-        ) : null}
-        {draft.frequency !== "none" && draft.endKind === "count" ? (
-          <Field label="Occurrences">
-            <Input
-              type="number"
-              min="1"
-              value={draft.count}
-              onInput={(event) => onUpdate({ count: (event.target as HTMLInputElement).value })}
-            />
-          </Field>
-        ) : null}
-      </div>
-
-      {draft.frequency === "daily" || draft.frequency === "weekly" ? (
-        <div class="event-weekdays">
-          <span class="field-label">Days</span>
-          <div class="weekday-picker">
-            {WEEKDAY_OPTIONS.map(({ iso, label }) => {
-              const selected = draft.weekdays.includes(iso);
-              return (
-                <button
-                  key={iso}
-                  type="button"
-                  class={selected ? "weekday-button is-selected" : "weekday-button"}
-                  aria-pressed={selected}
-                  onClick={() =>
-                    onUpdate({
-                      weekdays: selected
-                        ? draft.weekdays.filter((day) => day !== iso)
-                        : [...draft.weekdays, iso],
-                    })
-                  }
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-          <p class="event-hint">
-            {draft.frequency === "weekly"
-              ? "Weekly series repeat on every selected day. Leave all days off to repeat on the weekday of the date above."
-              : "Daily series only run on the selected days. Leave all days off to repeat every day."}
-          </p>
-        </div>
-      ) : null}
-
+        <datalist id="muninn-time-zones">
+          {supportedTimeZones().map((zone) => (
+            <option key={zone} value={zone} />
+          ))}
+        </datalist>
+      </section>
+      <EventRecurrenceEditor draft={draft} onUpdate={onUpdate} />
       {upcoming.length > 0 ? (
-        <div class="event-occurrences">
+        <section class="event-editor-section event-occurrences" aria-label="Next occurrences">
           <span class="field-label">Next occurrences</span>
           <ul class="plain-list">
             {upcoming.map((occurrence) => (
@@ -187,7 +62,7 @@ export default function EventEditor({
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
     </div>
   );
