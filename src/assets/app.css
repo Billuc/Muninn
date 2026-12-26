@@ -627,6 +627,14 @@
   touch-action: none;
 }
 
+.todo-drag-handle,
+.todo-remove-button {
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
 .todo-drag-handle:active,
 .todo-list.is-dragging {
   cursor: grabbing;
@@ -679,10 +687,29 @@ body.reorder-dragging {
   border: 0;
 }
 
+.todo-text,
+.todo-add-row .input {
+  min-height: 32px;
+  padding: var(--space-1) 0;
+  border: none;
+  border-bottom: 1px solid var(--color-border-strong);
+  border-radius: 0;
+  background: transparent;
+}
+
+.todo-text:hover,
+.todo-add-row .input:hover {
+  border-bottom-color: var(--color-text-muted);
+}
+
+.todo-text:focus,
+.todo-add-row .input:focus {
+  border-bottom-color: var(--color-primary);
+  box-shadow: none;
+}
+
 .todo-text {
   flex: 1;
-  min-height: 32px;
-  padding: var(--space-1) var(--space-2);
 }
 
 .todo-add-row {
@@ -694,8 +721,6 @@ body.reorder-dragging {
 
 .todo-add-row .input {
   flex: 1;
-  min-height: 32px;
-  padding: var(--space-1) var(--space-2);
 }
 
 .todo-add-button {
