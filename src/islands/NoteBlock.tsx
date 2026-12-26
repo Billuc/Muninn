@@ -4,6 +4,8 @@ import type { NoteBlock as NoteBlockData } from "../data/models";
 import useBoardService from "../components/useBoardService";
 import BlockHeader from "./BlockHeader";
 import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 
 type NoteBlockProps = {
   boardId: string;
@@ -20,9 +22,36 @@ export default function NoteBlock({ boardId, block }: NoteBlockProps) {
     if (updated) setEditing(false);
   }
 
+  function cancel() {
+    setText(block.text);
+    setEditing(false);
+  }
+
+  function startEditing() {
+    setText(block.text);
+    setEditing(true);
+  }
+
   return (
     <article class="card block-card">
-      <BlockHeader boardId={boardId} block={block} />
+      <BlockHeader
+        boardId={boardId}
+        block={block}
+        actions={
+          !editing ? (
+            <IconButton
+              label="Edit note"
+              title="Edit note"
+              size="sm"
+              class="block-header-action"
+              onClick={startEditing}
+            >
+              <Icon name="pencil" />
+              <span class="block-header-action-label">Edit</span>
+            </IconButton>
+          ) : undefined
+        }
+      />
       {editing ? (
         <div>
           <textarea
@@ -35,32 +64,13 @@ export default function NoteBlock({ boardId, block }: NoteBlockProps) {
             <Button variant="primary" size="sm" onClick={save}>
               Save
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setText(block.text);
-                setEditing(false);
-              }}
-            >
+            <Button variant="ghost" size="sm" onClick={cancel}>
               Cancel
             </Button>
           </div>
         </div>
       ) : (
-        <div>
-          <p class="note-text">{block.text || "Empty note"}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setText(block.text);
-              setEditing(true);
-            }}
-          >
-            Edit
-          </Button>
-        </div>
+        <p class="note-text">{block.text || "Empty note"}</p>
       )}
     </article>
   );

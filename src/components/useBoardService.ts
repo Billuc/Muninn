@@ -8,8 +8,6 @@ function createBoardService(boardId: string) {
     updateBlock: (block: Block) => boardService.updateBlock(boardId, block),
     patchBlock: (blockId: string, patch: (block: Block) => Block) =>
       boardService.patchBlock(boardId, blockId, patch),
-    moveBlock: (blockId: string, direction: -1 | 1) =>
-      boardService.moveBlock(boardId, blockId, direction),
     reorderBlock: (blockId: string, targetIndex: number) =>
       boardService.reorderBlock(boardId, blockId, targetIndex),
     deleteBlock: (blockId: string) => boardService.deleteBlock(boardId, blockId),

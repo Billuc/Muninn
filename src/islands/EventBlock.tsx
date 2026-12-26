@@ -20,6 +20,8 @@ import {
 import BlockHeader from "./BlockHeader";
 import EventEditor from "../components/EventEditor";
 import Button from "../components/ui/Button";
+import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 
 type Frequency = "none" | RecurrenceFrequency;
 type EndKind = RecurrenceEnd["kind"];
@@ -139,10 +141,30 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
     setEditing(false);
   }
 
+  function startEditing() {
+    setDraft(draftOf(block));
+    setEditing(true);
+  }
+
   if (!editing) {
     return (
       <article class="card block-card">
-        <BlockHeader boardId={boardId} block={block} />
+        <BlockHeader
+          boardId={boardId}
+          block={block}
+          actions={
+            <IconButton
+              label="Edit event"
+              title="Edit event"
+              size="sm"
+              class="block-header-action"
+              onClick={startEditing}
+            >
+              <Icon name="pencil" />
+              <span class="block-header-action-label">Edit</span>
+            </IconButton>
+          }
+        />
         <div class="event-summary">
           <p class="event-when">
             {formatZoneDateTime(block.startsAt, block.timeZone || localTimeZone())} ·{" "}
@@ -150,16 +172,6 @@ export default function EventBlock({ boardId, block }: EventBlockProps) {
           </p>
           <p class="event-recurrence">{formatRecurrence(block.recurrence)}</p>
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={() => {
-            setDraft(draftOf(block));
-            setEditing(true);
-          }}
-        >
-          Edit
-        </Button>
       </article>
     );
   }

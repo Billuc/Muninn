@@ -1,11 +1,14 @@
-import { h } from "preact";
+import { h, Fragment } from "preact";
 import { useState } from "preact/hooks";
 import type { CodeBlock as CodeBlockData } from "../data/models";
 import { highlightCode, LANGUAGES } from "../data/highlight";
 import useBoardService from "../components/useBoardService";
 import BlockHeader from "./BlockHeader";
+import CodeBlockSettingsDialog from "../components/CodeBlockSettingsDialog";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
+import IconButton from "../components/ui/IconButton";
+import Icon from "../components/Icon";
 
 type CodeBlockProps = {
   boardId: string;
@@ -13,21 +16,25 @@ type CodeBlockProps = {
 };
 
 export default function CodeBlock({ boardId, block }: CodeBlockProps) {
-  const [language, setLanguage] = useState(block.language);
   const [code, setCode] = useState(block.code);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const service = useBoardService(boardId);
 
   async function save() {
-    const updated = await service.updateBlock({ ...block, language, code });
+    const updated = await service.updateBlock({ ...block, code });
     if (updated) setEditing(false);
   }
 
   function cancel() {
-    setLanguage(block.language);
     setCode(block.code);
     setEditing(false);
+  }
+
+  function startEditing() {
+    setCode(block.code);
+    setEditing(true);
   }
 
   async function copy() {
@@ -36,24 +43,68 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
     setTimeout(() => setCopied(false), 2000);
   }
 
+  async function saveLanguage(language: string) {
+    const updated = await service.updateBlock({ ...block, language });
+    if (updated) setSettingsOpen(false);
+  }
+
+  const tokens = highlightCode(block.code, block.language);
+  const languageLabel =
+    LANGUAGES.find((lang) => lang.value === block.language)?.label ?? block.language;
+
+  const header = (
+    <BlockHeader
+      boardId={boardId}
+      block={block}
+      actions={
+        <Fragment>
+          <IconButton
+            label="Copy code"
+            title={copied ? "Copied!" : "Copy code"}
+            size="sm"
+            class="block-header-action"
+            onClick={copy}
+          >
+            <Icon name={copied ? "check" : "copy"} />
+            <span class="block-header-action-label">{copied ? "Copied!" : "Copy"}</span>
+          </IconButton>
+          {!editing && (
+            <IconButton
+              label="Edit code"
+              title="Edit code"
+              size="sm"
+              class="block-header-action"
+              onClick={startEditing}
+            >
+              <Icon name="pencil" />
+              <span class="block-header-action-label">Edit</span>
+            </IconButton>
+          )}
+        </Fragment>
+      }
+      menuItems={[
+        {
+          label: "Language settings...",
+          icon: "settings-2",
+          onSelect: () => setSettingsOpen(true),
+        },
+      ]}
+    />
+  );
+
+  const settingsDialog = settingsOpen ? (
+    <CodeBlockSettingsDialog
+      language={block.language}
+      onSave={saveLanguage}
+      onClose={() => setSettingsOpen(false)}
+    />
+  ) : null;
+
   if (editing) {
     return (
       <article class="card block-card">
-        <BlockHeader boardId={boardId} block={block} />
+        {header}
         <div class="code-editor">
-          <Field label="Language">
-            <select
-              class="input"
-              value={language}
-              onChange={(event) => setLanguage((event.target as HTMLSelectElement).value)}
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.value} value={lang.value}>
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-          </Field>
           <Field label="Code">
             <textarea
               class="input code-textarea"
@@ -71,22 +122,16 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
             Cancel
           </Button>
         </div>
+        {settingsDialog}
       </article>
     );
   }
 
-  const tokens = highlightCode(block.code, block.language);
-  const languageLabel =
-    LANGUAGES.find((lang) => lang.value === block.language)?.label ?? block.language;
-
   return (
     <article class="card block-card">
-      <BlockHeader boardId={boardId} block={block} />
+      {header}
       <div class="code-header">
         <span class="badge">{languageLabel}</span>
-        <Button variant="ghost" size="sm" onClick={copy}>
-          {copied ? "Copied!" : "Copy"}
-        </Button>
       </div>
       <pre class="code-display">
         <code>
@@ -97,17 +142,7 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
           ))}
         </code>
       </pre>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => {
-          setLanguage(block.language);
-          setCode(block.code);
-          setEditing(true);
-        }}
-      >
-        Edit
-      </Button>
+      {settingsDialog}
     </article>
   );
 }

@@ -1,20 +1,29 @@
 import { h } from "preact";
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block } from "../data/models";
 import { blockTitle, patchBlockTitle } from "../data/blockPresentation";
 import useBoardService from "../components/useBoardService";
-import IconButton from "../components/ui/IconButton";
-import Icon from "../components/Icon";
+import BlockActionsMenu from "../components/BlockActionsMenu";
+import type { BlockMenuEntry, BlockMenuItem } from "../components/BlockActionsMenu";
 import Input from "../components/ui/Input";
 
 type BlockHeaderProps = {
   boardId: string;
   block: Block;
   hideTitle?: boolean;
+  actions?: ComponentChildren;
+  menuItems?: BlockMenuItem[];
 };
 
-export default function BlockHeader({ boardId, block, hideTitle = false }: BlockHeaderProps) {
+export default function BlockHeader({
+  boardId,
+  block,
+  hideTitle = false,
+  actions,
+  menuItems,
+}: BlockHeaderProps) {
   const [title, setTitle] = useState(() => blockTitle(block));
   const activity = sharedSignal("muninn:reorderActivity", "");
   const reorderActive = activity.value !== "";
@@ -33,6 +42,16 @@ export default function BlockHeader({ boardId, block, hideTitle = false }: Block
     await service.deleteBlock(block.id);
   }
 
+  const deleteItem: BlockMenuItem = {
+    label: "Delete block",
+    icon: "trash",
+    danger: true,
+    onSelect: remove,
+  };
+  const entries: BlockMenuEntry[] = menuItems?.length
+    ? [...menuItems, "separator", deleteItem]
+    : [deleteItem];
+
   return (
     <div class="block-header">
       {!hideTitle && (
@@ -47,11 +66,8 @@ export default function BlockHeader({ boardId, block, hideTitle = false }: Block
         />
       )}
       <div class="block-header-actions">
-        <IconButton label="Delete block" size="sm" danger disabled={reorderActive} onClick={remove}>
-          <span class="block-delete-glyph">
-            <Icon name="trash" />
-          </span>
-        </IconButton>
+        {actions}
+        <BlockActionsMenu label="Block actions" entries={entries} disabled={reorderActive} />
       </div>
     </div>
   );
