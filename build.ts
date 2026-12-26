@@ -49,6 +49,20 @@ await BuildPipeline.newPipeline()
     pages: [...preactPages, ...markdownPages],
   }))
   .with(generateStaticPages)
-  .with(generateServiceWorker)
+  .with(
+    generateServiceWorker({
+      name: "Muninn",
+      shortName: "Muninn",
+      description: "A local app for notes, lists, events, wiki pages, and code.",
+      icons: [
+        { src: "icons/pwa-192.png", sizes: "192x192", purpose: "any" },
+        { src: "icons/pwa-512.png", sizes: "512x512", purpose: "any" },
+        { src: "icons/pwa-512.png", sizes: "512x512", purpose: "maskable" },
+      ],
+      themeColor: "#1a1714",
+      backgroundColor: "#1a1714",
+      display: "standalone",
+    }),
+  )
   .with(generateRouteMap)
   .build();
