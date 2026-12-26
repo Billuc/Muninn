@@ -41,7 +41,7 @@ export default function AppShell({
   const { asset, page } = useUtilsContext();
 
   return (
-    <html data-theme="dusk">
+    <html data-theme={DEFAULT_THEME}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
