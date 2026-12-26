@@ -7,8 +7,11 @@ import CreateBoard from "../islands/CreateBoard";
 
 export default function BoardsPage() {
   return (
-    <AppShell title="Boards" currentPath="/boards">
-      <Island component={CreateBoard} props={{}} />
+    <AppShell title="Boards" currentPath="/boards" hideHeader>
+      <header class="page-header boards-page-header">
+        <h1>Boards</h1>
+        <Island component={CreateBoard} props={{}} />
+      </header>
       <Island component={BoardSearch} props={{}} />
       <Island component={BoardList} props={{}} />
     </AppShell>
