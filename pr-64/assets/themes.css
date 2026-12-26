@@ -136,10 +136,10 @@
 
 [data-theme="daydream"] {
   color-scheme: light;
-  --color-bg: #f3eff8;
+  --color-bg: #eee8f7;
   --color-surface: #fbfaff;
-  --color-surface-hover: #eee8f5;
-  --color-surface-active: #e2d9ef;
+  --color-surface-hover: #eee5f7;
+  --color-surface-active: #e1d4f0;
   --color-text: #342d40;
   --color-text-muted: #756d82;
   --color-primary: #6d5a92;
@@ -148,8 +148,8 @@
   --color-primary-text: #ffffff;
   --color-danger: #a64f5c;
   --color-danger-soft: #f5e3e8;
-  --color-border: #d9cfe5;
-  --color-border-strong: #b9a9cc;
+  --color-border: #d5c6e5;
+  --color-border-strong: #b39dcc;
   --color-accent: #6d5a92;
   --color-star: #9a7628;
   --color-star-soft: #f3ead2;
@@ -161,15 +161,67 @@
   --color-token-function: #4c6f9d;
   --color-token-operator: #a64f5c;
   --color-token-punctuation: #5d536b;
-  --font-body: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", sans-serif;
-  --font-display: "Trebuchet MS", "Avenir Next", sans-serif;
-  --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
-  --card-padding: 20px;
-  --button-padding-x: 20px;
-  --input-padding-x: 14px;
-  --app-background: linear-gradient(135deg, #f8f1f5 0%, #edf3fa 100%);
+  --app-background: linear-gradient(135deg, #e4d0f5 0%, #cfe4f7 100%);
+}
+
+[data-theme="sunset"] {
+  color-scheme: light;
+  --color-bg: #f8e8e1;
+  --color-surface: #fffaf7;
+  --color-surface-hover: #f8e7de;
+  --color-surface-active: #f1d7cc;
+  --color-text: #49333a;
+  --color-text-muted: #806570;
+  --color-primary: #a84f68;
+  --color-primary-hover: #873c53;
+  --color-primary-soft: #f6dfe7;
+  --color-primary-text: #ffffff;
+  --color-danger: #a64b45;
+  --color-danger-soft: #f7e2dc;
+  --color-border: #e7c6c2;
+  --color-border-strong: #c99ca8;
+  --color-accent: #a84f68;
+  --color-star: #9a6a28;
+  --color-star-soft: #f5e8d2;
+  --shadow-color: 73 51 58;
+  --color-token-keyword: #a84f68;
+  --color-token-string: #3f7460;
+  --color-token-comment: #806570;
+  --color-token-number: #8b6428;
+  --color-token-function: #4c6f9d;
+  --color-token-operator: #a64b45;
+  --color-token-punctuation: #6b535c;
+  --app-background: linear-gradient(135deg, #f8d7c3 0%, #f4d2e4 100%);
+}
+
+[data-theme="lagoon"] {
+  color-scheme: light;
+  --color-bg: #e5f3ef;
+  --color-surface: #f8fdfb;
+  --color-surface-hover: #e0f0eb;
+  --color-surface-active: #cde4dc;
+  --color-text: #263d3d;
+  --color-text-muted: #5b7373;
+  --color-primary: #39757a;
+  --color-primary-hover: #2b5e63;
+  --color-primary-soft: #d9efef;
+  --color-primary-text: #ffffff;
+  --color-danger: #a64f55;
+  --color-danger-soft: #f5e3e5;
+  --color-border: #bfdcd8;
+  --color-border-strong: #93beb9;
+  --color-accent: #39757a;
+  --color-star: #96702c;
+  --color-star-soft: #f1e8d2;
+  --shadow-color: 38 61 61;
+  --color-token-keyword: #39757a;
+  --color-token-string: #3f7460;
+  --color-token-comment: #5b7373;
+  --color-token-number: #8b6428;
+  --color-token-function: #4c6f9d;
+  --color-token-operator: #a64f55;
+  --color-token-punctuation: #526d6d;
+  --app-background: linear-gradient(135deg, #c9ece0 0%, #cfe4f7 100%);
 }
 
 [data-theme="mochi"] {
@@ -219,8 +271,7 @@
 [data-theme="dusk"],
 [data-theme="ember"],
 [data-theme="tide"],
-[data-theme="moss"],
-[data-theme="daydream"] {
+[data-theme="moss"] {
   --weight-medium: 550;
   --weight-bold: 700;
   --border-width: 1px;
@@ -241,4 +292,23 @@
   --button-padding-x: var(--space-4);
   --input-padding-x: var(--space-3);
   --app-background: var(--color-bg);
+}
+
+[data-theme="daydream"],
+[data-theme="sunset"],
+[data-theme="lagoon"] {
+  --font-body: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "Trebuchet MS", "Avenir Next", sans-serif;
+  --weight-medium: 550;
+  --weight-bold: 700;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --border-width: 1px;
+  --card-padding: 20px;
+  --button-padding-x: 20px;
+  --input-padding-x: 14px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.12);
 }

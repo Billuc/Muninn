@@ -1,7 +1,7 @@
 <!DOCTYPE html><html data-theme="dusk"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Calendar</title><link rel="stylesheet" href="/Muninn/pr-64/assets/style.css"/><script>
               (function() {
                 var params = new URLSearchParams(location.search);
-                var themes = ["dusk","ember","tide","moss","daydream","mochi"];
+                var themes = ["dusk","ember","tide","moss","daydream","sunset","lagoon","mochi"];
                 var requested = params.get('theme') || localStorage.getItem('muninn-theme');
                 var theme = themes.includes(requested) ? requested : 'dusk';
                 document.documentElement.setAttribute('data-theme', theme);
