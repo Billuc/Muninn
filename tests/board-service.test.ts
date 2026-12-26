@@ -67,7 +67,7 @@ test("service implements block and board use cases over generic patches", async 
   await service.updateBlock("board", { id: "b", type: "note", text: "updated" });
   await service.updateBoardMeta("board", "renamed");
   await service.setFavorite("board", true);
-  await service.moveBlock("board", "c", -1);
+  await service.reorderBlock("board", "c", 1);
 
   const board = db.boards.get("board");
   assert.deepEqual(blockIds(board), ["a", "c", "b"]);
