@@ -45,10 +45,6 @@ export default function AppShell({
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <title>{title}</title>
-        <link
-          rel="icon"
-          href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e08a3c%22/><circle cx=%2216%22 cy=%2216%22 r=%226%22 fill=%22%231a1714%22/></svg>"
-        />
         <link rel="stylesheet" href={asset("/assets/style.css")} />
         <script
           dangerouslySetInnerHTML={{

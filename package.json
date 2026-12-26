@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@preact/signals": "^2.11.2",
-    "noxt": "github:Billuc/noxt",
+    "noxt": "github:Billuc/noxt#4f797eb71e24dec63f5f58088145ef6c3763fef5",
     "preact": "^10.29.8"
   },
   "devDependencies": {
