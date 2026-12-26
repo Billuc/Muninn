@@ -95,13 +95,6 @@ class BoardServiceImpl {
     return this.patchBoard(boardId, (board) => ({ ...board, favorite }));
   }
 
-  moveBlock(boardId: string, blockId: string, direction: -1 | 1): Promise<Board | undefined> {
-    return this.patchBoard(boardId, (board) => {
-      const index = board.blocks.findIndex((block) => block.id === blockId);
-      return orderedBoard(board, blockId, index + direction);
-    });
-  }
-
   reorderBlock(boardId: string, blockId: string, targetIndex: number): Promise<Board | undefined> {
     return this.patchBoard(boardId, (board) => orderedBoard(board, blockId, targetIndex));
   }
