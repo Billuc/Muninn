@@ -1,5 +1,5 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
@@ -23,6 +23,7 @@ import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayP
 import useCalendarSwipe from "../components/useCalendarSwipe";
 
 type ViewMode = "month" | "week";
+type GridAnimation = { id: number; direction: "previous" | "next" | "fade" };
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -54,6 +55,8 @@ export default function CalendarView() {
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
+  const [gridAnimation, setGridAnimation] = useState<GridAnimation | null>(null);
+  const gridAnimationId = useRef(0);
   const revision = sharedSignal("muninn:boardsRevision", 0);
 
   useEffect(() => {
@@ -95,7 +98,13 @@ export default function CalendarView() {
       })
     : [];
 
+  function animateGrid(direction: GridAnimation["direction"]) {
+    gridAnimationId.current += 1;
+    setGridAnimation({ id: gridAnimationId.current, direction });
+  }
+
   function move(delta: number) {
+    animateGrid(delta < 0 ? "previous" : "next");
     if (view === "month") {
       const next = shiftMonth(anchorParts.year, anchorParts.month, delta);
       setAnchor(dayKeyOf(next.year, next.month, 1));
@@ -104,11 +113,28 @@ export default function CalendarView() {
     setAnchor(shiftDayKey(anchor, delta * 7));
   }
 
+  function showToday() {
+    animateGrid("fade");
+    setAnchor(localDayKey(new Date()));
+  }
+
+  function changeView(next: ViewMode) {
+    animateGrid("fade");
+    setView(next);
+  }
+
   const swipeHandlers = useCalendarSwipe(move);
 
   function toggleDay(dayKey: string) {
     setSelectedDay((current) => (current === dayKey ? null : dayKey));
   }
+
+  const gridClass = [
+    view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week",
+    gridAnimation ? `calendar-grid-${gridAnimation.direction}` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section class="calendar">
@@ -120,14 +146,14 @@ export default function CalendarView() {
         <IconButton label="Next" size="sm" onClick={() => move(1)}>
           <Icon name="chevron-right" />
         </IconButton>
-        <Button variant="secondary" size="sm" onClick={() => setAnchor(localDayKey(new Date()))}>
+        <Button variant="secondary" size="sm" onClick={showToday}>
           Today
         </Button>
         <select
           class="input calendar-filter"
           aria-label="View"
           value={view}
-          onChange={(event) => setView((event.target as HTMLSelectElement).value as ViewMode)}
+          onChange={(event) => changeView((event.target as HTMLSelectElement).value as ViewMode)}
         >
           <option value="month">Month</option>
           <option value="week">Week</option>
@@ -155,10 +181,7 @@ export default function CalendarView() {
         </Button>
       </div>
 
-      <div
-        class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}
-        {...swipeHandlers}
-      >
+      <div key={gridAnimation?.id ?? "initial"} class={gridClass} {...swipeHandlers}>
         {WEEKDAYS.map((weekday) => (
           <div class="calendar-weekday" key={weekday}>
             {weekday}
