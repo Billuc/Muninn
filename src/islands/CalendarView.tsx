@@ -20,6 +20,7 @@ import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
+import useCalendarSwipe from "../components/useCalendarSwipe";
 
 type ViewMode = "month" | "week";
 
@@ -103,6 +104,8 @@ export default function CalendarView() {
     setAnchor(shiftDayKey(anchor, delta * 7));
   }
 
+  const swipeHandlers = useCalendarSwipe(move);
+
   function toggleDay(dayKey: string) {
     setSelectedDay((current) => (current === dayKey ? null : dayKey));
   }
@@ -121,8 +124,7 @@ export default function CalendarView() {
           Today
         </Button>
         <select
-          class="input"
-          style={{ width: "auto" }}
+          class="input calendar-filter"
           aria-label="View"
           value={view}
           onChange={(event) => setView((event.target as HTMLSelectElement).value as ViewMode)}
@@ -131,8 +133,7 @@ export default function CalendarView() {
           <option value="week">Week</option>
         </select>
         <select
-          class="input"
-          style={{ width: "auto" }}
+          class="input calendar-filter"
           aria-label="Board"
           value={boardId}
           onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
@@ -147,6 +148,7 @@ export default function CalendarView() {
         <Button
           variant="primary"
           size="sm"
+          class="calendar-new-event"
           onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
         >
           New event
@@ -155,6 +157,7 @@ export default function CalendarView() {
 
       <div
         class={view === "month" ? "calendar-grid calendar-month" : "calendar-grid calendar-week"}
+        {...swipeHandlers}
       >
         {WEEKDAYS.map((weekday) => (
           <div class="calendar-weekday" key={weekday}>
