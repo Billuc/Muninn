@@ -268,6 +268,98 @@
   --app-background: linear-gradient(135deg, #fff1e8 0%, #f1ebff 100%);
 }
 
+/* ---- Theme: Aurora ---- */
+/* Clean and airy: soft blue gradients, crisp white surfaces, modern calm. */
+[data-theme="aurora"] {
+  color-scheme: light;
+  --color-bg: #eef4fb;
+  --color-surface: #ffffff;
+  --color-surface-hover: #e3edf9;
+  --color-surface-active: #d4e4f5;
+  --color-text: #1b2a3a;
+  --color-text-muted: #5b7086;
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-soft: #dbeafe;
+  --color-primary-text: #ffffff;
+  --color-danger: #dc4446;
+  --color-danger-soft: #fdecec;
+  --color-border: #ccdff0;
+  --color-border-strong: #a5c4e0;
+  --color-accent: #3b82f6;
+  --color-star: #d97706;
+  --color-star-soft: #fef3e2;
+  --shadow-color: 27 42 58;
+  --color-token-keyword: #2563eb;
+  --color-token-string: #2d7d46;
+  --color-token-comment: #5b7086;
+  --color-token-number: #b45309;
+  --color-token-function: #7c3aed;
+  --color-token-operator: #dc4446;
+  --color-token-punctuation: #4a5f7a;
+  --font-body: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --weight-medium: 550;
+  --weight-bold: 700;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --border-width: 1px;
+  --card-padding: var(--space-4);
+  --button-padding-x: var(--space-4);
+  --input-padding-x: var(--space-3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 14px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.1);
+  --app-background: linear-gradient(160deg, #e0edfb 0%, #eef4fb 55%, #e6f0fa 100%);
+}
+
+/* ---- Theme: Nova ---- */
+/* Bold racing energy: deep charcoal, electric yellow accent, sharp contrast. */
+[data-theme="nova"] {
+  color-scheme: dark;
+  --color-bg: #0e1116;
+  --color-surface: #171c24;
+  --color-surface-hover: #1f2630;
+  --color-surface-active: #2a3340;
+  --color-text: #f0f4f8;
+  --color-text-muted: #8a97a8;
+  --color-primary: #ffd500;
+  --color-primary-hover: #ffe14d;
+  --color-primary-soft: #2a2410;
+  --color-primary-text: #0e1116;
+  --color-danger: #ff5c5c;
+  --color-danger-soft: #2e1a1a;
+  --color-border: #2a3340;
+  --color-border-strong: #3d4a5c;
+  --color-accent: #ffd500;
+  --color-star: #ffd500;
+  --color-star-soft: #2a2410;
+  --shadow-color: 0 0 0;
+  --color-token-keyword: #ffd500;
+  --color-token-string: #7ec699;
+  --color-token-comment: #8a97a8;
+  --color-token-number: #ff9e64;
+  --color-token-function: #82aaff;
+  --color-token-operator: #ff5c5c;
+  --color-token-punctuation: #a8b5c5;
+  --font-body: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --weight-medium: 600;
+  --weight-bold: 800;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --border-width: 1px;
+  --card-padding: var(--space-4);
+  --button-padding-x: var(--space-4);
+  --input-padding-x: var(--space-3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.5);
+  --app-background: var(--color-bg);
+}
+
 [data-theme="dusk"],
 [data-theme="ember"],
 [data-theme="tide"],

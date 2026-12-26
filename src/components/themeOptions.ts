@@ -7,6 +7,8 @@ export const THEMES = [
   { id: "sunset", name: "Sunset", description: "Peach and rose with a warm glow." },
   { id: "lagoon", name: "Lagoon", description: "Mint and aqua with a cool breeze." },
   { id: "mochi", name: "Mochi", description: "Round, bright, and a little playful." },
+  { id: "aurora", name: "Aurora", description: "Clean blue gradients with an airy feel." },
+  { id: "nova", name: "Nova", description: "Electric yellow on charcoal, built for speed." },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];
