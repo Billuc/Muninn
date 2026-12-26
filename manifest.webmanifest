@@ -1,0 +1,30 @@
+{
+  "name": "Muninn",
+  "short_name": "Muninn",
+  "icons": [
+    {
+      "src": "/Muninn/assets/icons/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Muninn/assets/icons/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Muninn/assets/icons/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/Muninn",
+  "scope": "/Muninn",
+  "display": "standalone",
+  "description": "A local app for notes, lists, events, wiki pages, and code.",
+  "theme_color": "#1a1714",
+  "background_color": "#1a1714"
+}
