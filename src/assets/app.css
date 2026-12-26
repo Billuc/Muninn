@@ -1275,49 +1275,8 @@ body.reorder-dragging {
   touch-action: pan-y;
 }
 
-.calendar-grid-previous {
-  animation: calendar-slide-previous 180ms ease-out both;
-}
-
-.calendar-grid-next {
-  animation: calendar-slide-next 180ms ease-out both;
-}
-
-.calendar-grid-fade {
-  animation: calendar-fade-in 160ms ease-out both;
-}
-
-@keyframes calendar-slide-previous {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes calendar-slide-next {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes calendar-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.calendar-grid-viewport {
+  overflow: hidden;
 }
 
 .calendar-weekday {
@@ -2063,9 +2022,6 @@ body.reorder-dragging {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .calendar-grid-previous,
-  .calendar-grid-next,
-  .calendar-grid-fade,
   dialog[open],
   dialog[open]::backdrop {
     animation: none;
