@@ -721,6 +721,7 @@ body.reorder-dragging {
 
 .todo-add-row .input {
   flex: 1;
+  padding: var(--space-1) var(--space-2);
 }
 
 .todo-add-button {
