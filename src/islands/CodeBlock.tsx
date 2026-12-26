@@ -4,6 +4,7 @@ import type { CodeBlock as CodeBlockData } from "../data/models";
 import { highlightCode, LANGUAGES } from "../data/highlight";
 import useBoardService from "../components/useBoardService";
 import BlockHeader from "./BlockHeader";
+import CodeBlockSettingsDialog from "../components/CodeBlockSettingsDialog";
 import Button from "../components/ui/Button";
 import Field from "../components/ui/Field";
 import IconButton from "../components/ui/IconButton";
@@ -15,25 +16,23 @@ type CodeBlockProps = {
 };
 
 export default function CodeBlock({ boardId, block }: CodeBlockProps) {
-  const [language, setLanguage] = useState(block.language);
   const [code, setCode] = useState(block.code);
   const [editing, setEditing] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const service = useBoardService(boardId);
 
   async function save() {
-    const updated = await service.updateBlock({ ...block, language, code });
+    const updated = await service.updateBlock({ ...block, code });
     if (updated) setEditing(false);
   }
 
   function cancel() {
-    setLanguage(block.language);
     setCode(block.code);
     setEditing(false);
   }
 
   function startEditing() {
-    setLanguage(block.language);
     setCode(block.code);
     setEditing(true);
   }
@@ -42,6 +41,11 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
     await navigator.clipboard.writeText(block.code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function saveLanguage(language: string) {
+    const updated = await service.updateBlock({ ...block, language });
+    if (updated) setSettingsOpen(false);
   }
 
   const tokens = highlightCode(block.code, block.language);
@@ -78,27 +82,29 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
           )}
         </Fragment>
       }
+      menuItems={[
+        {
+          label: "Language settings...",
+          icon: "settings-2",
+          onSelect: () => setSettingsOpen(true),
+        },
+      ]}
     />
   );
+
+  const settingsDialog = settingsOpen ? (
+    <CodeBlockSettingsDialog
+      language={block.language}
+      onSave={saveLanguage}
+      onClose={() => setSettingsOpen(false)}
+    />
+  ) : null;
 
   if (editing) {
     return (
       <article class="card block-card">
         {header}
         <div class="code-editor">
-          <Field label="Language">
-            <select
-              class="input"
-              value={language}
-              onChange={(event) => setLanguage((event.target as HTMLSelectElement).value)}
-            >
-              {LANGUAGES.map((lang) => (
-                <option key={lang.value} value={lang.value}>
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-          </Field>
           <Field label="Code">
             <textarea
               class="input code-textarea"
@@ -116,6 +122,7 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
             Cancel
           </Button>
         </div>
+        {settingsDialog}
       </article>
     );
   }
@@ -135,6 +142,7 @@ export default function CodeBlock({ boardId, block }: CodeBlockProps) {
           ))}
         </code>
       </pre>
+      {settingsDialog}
     </article>
   );
 }

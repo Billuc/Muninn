@@ -30,6 +30,7 @@ const iconAssets = {
   palette: "/assets/icons/palette.svg",
   pencil: "/assets/icons/pencil.svg",
   plus: "/assets/icons/plus.svg",
+  "settings-2": "/assets/icons/settings-2.svg",
   "star-filled": "/assets/icons/star-filled.svg",
   star: "/assets/icons/star.svg",
   "sticky-note": "/assets/icons/sticky-note.svg",
