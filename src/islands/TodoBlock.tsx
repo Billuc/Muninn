@@ -13,8 +13,8 @@ import {
   withoutCompleted,
 } from "../data/todos";
 import BlockHeader from "./BlockHeader";
-import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
+import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import TodoDragList from "../components/TodoDragList";
 
@@ -125,27 +125,34 @@ export default function TodoBlock({ boardId, block }: TodoBlockProps) {
 
   return (
     <article class="card block-card">
-      <BlockHeader boardId={boardId} block={block} />
-      <div class="todo-controls">
-        <label class="todo-toggle">
-          <input
-            type="checkbox"
-            class="checkbox"
-            checked={hideCompleted}
+      <BlockHeader
+        boardId={boardId}
+        block={block}
+        actions={
+          <IconButton
+            label={hideCompleted ? "Show checked" : "Hide checked"}
+            title={hideCompleted ? "Show checked" : "Hide checked"}
+            size="sm"
+            class={`block-header-action${hideCompleted ? " is-active" : ""}`}
             disabled={controlsDisabled}
-            onChange={toggleHideCompleted}
-          />
-          Hide checked
-        </label>
-        <Button
-          variant="danger"
-          size="sm"
-          disabled={controlsDisabled || completedCount(items) === 0}
-          onClick={clearCompleted}
-        >
-          Clear checked
-        </Button>
-      </div>
+            onClick={toggleHideCompleted}
+          >
+            <Icon name={hideCompleted ? "eye-off" : "eye"} />
+            <span class="block-header-action-label">
+              {hideCompleted ? "Show checked" : "Hide checked"}
+            </span>
+          </IconButton>
+        }
+        menuItems={[
+          {
+            label: "Clear checked",
+            icon: "check-check",
+            danger: true,
+            disabled: controlsDisabled || completedCount(items) === 0,
+            onSelect: clearCompleted,
+          },
+        ]}
+      />
       {shown.length === 0 ? (
         <p class="todo-empty">{todoEmptyText(items, hideCompleted)}</p>
       ) : (
