@@ -127,7 +127,12 @@
 }
 
 .page-header h1 {
+  padding-left: var(--space-2);
   font-size: var(--text-2xl);
+}
+
+.board-title {
+  padding-left: var(--space-2);
 }
 
 .page-header-actions {
@@ -282,7 +287,7 @@
 /* ---- Block list ---- */
 .block-list {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-5);
 }
 
@@ -308,7 +313,7 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
-  padding: var(--space-1) 0;
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
   border: none;
   border-bottom: 1px solid transparent;
   border-radius: 0;
@@ -2202,8 +2207,10 @@ body.reorder-dragging {
     padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-5));
   }
 
+  /* Reserve exactly the action bar's footprint (42px wide + 4px right offset)
+     so the gap between the blocks and the bar equals the content padding. */
   .block-list {
-    padding-right: 56px;
+    padding-right: 46px;
   }
 
   .block-reorder-cards {
@@ -2430,7 +2437,7 @@ body.reorder-dragging {
   }
 
   .block-list {
-    padding-right: 52px;
+    padding-right: 46px;
   }
 
   .bottom-nav-link {

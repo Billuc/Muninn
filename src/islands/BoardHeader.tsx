@@ -41,12 +41,14 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
   if (resolvedBoardId !== loadedBoardId) {
     return <SkeletonLoader count={1} variant="title" label="Loading board title" />;
   }
-  if (!resolvedBoardId) return <h1>Select a board</h1>;
-  if (!board) return <h1>Board not found</h1>;
+  if (!resolvedBoardId) return <h1 class="board-title">Select a board</h1>;
+  if (!board) return <h1 class="board-title">Board not found</h1>;
 
   return (
     <div class="row row-wrap" style={{ marginBottom: "var(--space-4)" }}>
-      <h1 style={{ flex: 1, minWidth: 0 }}>{board.title}</h1>
+      <h1 class="board-title" style={{ flex: 1, minWidth: 0 }}>
+        {board.title}
+      </h1>
     </div>
   );
 }
