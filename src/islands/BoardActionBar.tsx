@@ -10,6 +10,7 @@ import { boardService } from "../services/boardService";
 import BlockReorderDialog from "../components/BlockReorderDialog";
 import BoardRenameDialog from "../components/BoardRenameDialog";
 import Icon from "../components/Icon";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
 
@@ -47,6 +48,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
       ? ""
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
+  const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
@@ -57,16 +59,26 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
   useEffect(() => {
-    if (!resolvedBoardId) return;
+    if (!resolvedBoardId) {
+      setLoadedBoardId("");
+      return;
+    }
     let active = true;
     getBoard(resolvedBoardId).then((value) => {
-      if (active) setBoard(value);
+      if (!active) return;
+      setBoard(value);
+      setLoadedBoardId(resolvedBoardId);
     });
     return () => {
       active = false;
     };
   }, [resolvedBoardId, revision.value]);
 
+  if (resolvedBoardId !== loadedBoardId) {
+    return (
+      <SkeletonLoader count={9} variant="action" class="action-bar" label="Loading board actions" />
+    );
+  }
   if (!resolvedBoardId) return null;
 
   async function add(type: BlockType) {

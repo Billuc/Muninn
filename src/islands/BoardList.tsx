@@ -7,14 +7,24 @@ import type { Board } from "../data/models";
 import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
+  const [loading, setLoading] = useState(true);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { page } = useUtilsContext();
 
   useEffect(() => {
-    getBoards().then((value) => setBoards(sortBoards(value)));
+    let active = true;
+    getBoards().then((value) => {
+      if (!active) return;
+      setBoards(sortBoards(value));
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [revision.value]);
 
   async function remove(board: Board) {
@@ -24,6 +34,10 @@ export default function BoardList() {
 
   async function toggleFavorite(board: Board) {
     await boardService.setFavorite(board.id, !board.favorite);
+  }
+
+  if (loading) {
+    return <SkeletonLoader count={3} variant="card" class="board-grid" label="Loading boards" />;
   }
 
   if (boards.length === 0) {

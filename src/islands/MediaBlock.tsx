@@ -9,6 +9,7 @@ import { mediaIndexAfterDelete, stepMediaIndex } from "../media/viewer";
 import BlockHeader from "./BlockHeader";
 import MediaViewer from "./MediaViewer";
 import MediaPreview from "../components/MediaPreview";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 function filesOf(input: HTMLInputElement): File[] {
   return Array.from(input.files ?? []);
@@ -29,17 +30,21 @@ type MediaBlockProps = {
 
 export default function MediaBlock({ boardId, block }: MediaBlockProps) {
   const [media, setMedia] = useState<MediaRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
   const urls = useObjectUrls(media);
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const service = useBoardService(boardId);
 
   const playable = media.filter((record) => isPlayableInViewer(record.type));
+  const showSkeleton = loading || media.some((record) => !urls[record.id]);
 
   useEffect(() => {
     let active = true;
     Promise.all(block.mediaIds.map(getMedia)).then((records) => {
-      if (active) setMedia(records.filter((record): record is MediaRecord => !!record));
+      if (!active) return;
+      setMedia(records.filter((record): record is MediaRecord => !!record));
+      setLoading(false);
     });
     return () => {
       active = false;
@@ -93,18 +98,27 @@ export default function MediaBlock({ boardId, block }: MediaBlockProps) {
     <article class="card block-card">
       <BlockHeader boardId={boardId} block={block} />
       <input class="input" type="file" multiple aria-label="Upload files" onChange={upload} />
-      <div class="media-grid">
-        {media.map((record) => (
-          <MediaPreview
-            key={record.id}
-            record={record}
-            url={urls[record.id] ?? ""}
-            viewerIndex={playable.indexOf(record)}
-            onOpenViewer={openViewer}
-            onDelete={remove}
-          />
-        ))}
-      </div>
+      {showSkeleton ? (
+        <SkeletonLoader
+          count={Math.max(block.mediaIds.length, 1)}
+          variant="media"
+          class="media-grid"
+          label="Loading media"
+        />
+      ) : (
+        <div class="media-grid">
+          {media.map((record) => (
+            <MediaPreview
+              key={record.id}
+              record={record}
+              url={urls[record.id] ?? ""}
+              viewerIndex={playable.indexOf(record)}
+              onOpenViewer={openViewer}
+              onDelete={remove}
+            />
+          ))}
+        </div>
+      )}
       {currentIndex !== null && (
         <MediaViewer
           items={playable.map((record) => ({

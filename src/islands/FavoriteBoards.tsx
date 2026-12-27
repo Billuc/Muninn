@@ -4,20 +4,32 @@ import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { getBoards, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
 import Icon from "../components/Icon";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
+  const [loading, setLoading] = useState(true);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { page } = useUtilsContext();
 
   useEffect(() => {
-    getBoards().then((value) => setBoards(sortBoards(value).filter((b) => b.favorite)));
+    let active = true;
+    getBoards().then((value) => {
+      if (!active) return;
+      setBoards(sortBoards(value).filter((board) => board.favorite));
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [revision.value]);
 
   return (
     <section class="dashboard-widget">
       <h2>Favorite boards</h2>
-      {boards.length === 0 ? (
+      {loading ? (
+        <SkeletonLoader count={3} variant="list" label="Loading favorite boards" />
+      ) : boards.length === 0 ? (
         <p class="dashboard-empty">
           No favorite boards yet. Star a board from the <a href={page("/boards")}>boards page</a> to
           pin it here.

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
+import SkeletonLoader from "../components/SkeletonLoader";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
@@ -32,14 +33,20 @@ export default function BlockList({ boardId }: { boardId: string }) {
       ? ""
       : (new URLSearchParams(window.location.search).get("block") ?? "");
   const [board, setBoard] = useState<Board>();
+  const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const highlighted = useRef(false);
   const revision = sharedSignal("muninn:boardRevision", 0);
 
   useEffect(() => {
-    if (!resolvedBoardId) return;
+    if (!resolvedBoardId) {
+      setLoadedBoardId("");
+      return;
+    }
     let active = true;
     getBoard(resolvedBoardId).then((value) => {
-      if (active) setBoard(value);
+      if (!active) return;
+      setBoard(value);
+      setLoadedBoardId(resolvedBoardId);
     });
     return () => {
       active = false;
@@ -47,7 +54,9 @@ export default function BlockList({ boardId }: { boardId: string }) {
   }, [resolvedBoardId, revision.value]);
 
   useEffect(() => {
-    if (!board || !highlightBlockId || highlighted.current) return;
+    if (!board || resolvedBoardId !== loadedBoardId || !highlightBlockId || highlighted.current) {
+      return;
+    }
     highlighted.current = true;
     const element = Array.from(document.querySelectorAll<HTMLElement>("[data-block-id]")).find(
       (candidate) => candidate.dataset.blockId === highlightBlockId,
@@ -55,11 +64,14 @@ export default function BlockList({ boardId }: { boardId: string }) {
     if (!element) return;
     element.scrollIntoView({ block: "center" });
     element.classList.add("block-search-hit");
-  }, [board, highlightBlockId]);
+  }, [board, highlightBlockId, loadedBoardId, resolvedBoardId]);
 
+  if (resolvedBoardId !== loadedBoardId) {
+    return <SkeletonLoader count={2} variant="block" class="block-list" label="Loading blocks" />;
+  }
   if (!resolvedBoardId)
     return <p class="empty-state">No board selected. Choose a board from the board list.</p>;
-  if (!board) return <p class="empty-state">Loading blocks...</p>;
+  if (!board) return <p class="empty-state">Board not found.</p>;
 
   if (board.blocks.length === 0) {
     return <p class="empty-state">No blocks yet. Add one above to get started.</p>;

@@ -22,6 +22,7 @@ import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 type ViewMode = "month" | "week";
 
@@ -50,6 +51,7 @@ function formatTime(instant: string): string {
 
 export default function CalendarView() {
   const [boards, setBoards] = useState<Board[]>([]);
+  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<ViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
@@ -59,7 +61,15 @@ export default function CalendarView() {
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
   useEffect(() => {
-    getBoards().then(setBoards);
+    let active = true;
+    getBoards().then((value) => {
+      if (!active) return;
+      setBoards(value);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [revision.value]);
 
   const anchorParts = parseDayKey(anchor);
@@ -127,6 +137,25 @@ export default function CalendarView() {
 
   function toggleDay(dayKey: string) {
     setSelectedDay((current) => (current === dayKey ? null : dayKey));
+  }
+
+  if (loading) {
+    return (
+      <section class="calendar">
+        <SkeletonLoader
+          count={6}
+          variant="toolbar"
+          class="calendar-toolbar"
+          label="Loading calendar controls"
+        />
+        <SkeletonLoader
+          count={42}
+          variant="calendar"
+          class="calendar-grid calendar-month"
+          label="Loading calendar events"
+        />
+      </section>
+    );
   }
 
   return (

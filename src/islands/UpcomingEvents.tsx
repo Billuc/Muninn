@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { getUpcomingEvents } from "../data/storage";
 import type { UpcomingEvent } from "../data/storage";
+import SkeletonLoader from "../components/SkeletonLoader";
 
 const MAX_EVENTS = 5;
 const WINDOW_DAYS = 30;
@@ -19,17 +20,28 @@ function formatWhen(start: string): string {
 
 export default function UpcomingEvents() {
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
+  const [loading, setLoading] = useState(true);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { page } = useUtilsContext();
 
   useEffect(() => {
-    getUpcomingEvents(MAX_EVENTS, WINDOW_DAYS).then(setEvents);
+    let active = true;
+    getUpcomingEvents(MAX_EVENTS, WINDOW_DAYS).then((value) => {
+      if (!active) return;
+      setEvents(value);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
   }, [revision.value]);
 
   return (
     <section class="dashboard-widget">
       <h2>Upcoming events</h2>
-      {events.length === 0 ? (
+      {loading ? (
+        <SkeletonLoader count={3} variant="list" label="Loading upcoming events" />
+      ) : events.length === 0 ? (
         <p class="dashboard-empty">No events in the next {WINDOW_DAYS} days.</p>
       ) : (
         <ul class="dashboard-event-list">
