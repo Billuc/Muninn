@@ -1,10 +1,14 @@
-<!DOCTYPE html><html data-theme="daydream"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Muninn</title><link rel="stylesheet" href="/Muninn/pr-64/assets/style.css"/><script>
+<!DOCTYPE html><html data-theme="daydream" data-color-mode="light"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><title>Muninn</title><link rel="stylesheet" href="/Muninn/pr-64/assets/style.css"/><script>
               (function() {
                 var params = new URLSearchParams(location.search);
                 var themes = ["daydream","sunset","lagoon"];
+                var modes = ["light","dark"];
                 var requested = params.get('theme') || localStorage.getItem('muninn-theme');
+                var requestedMode = params.get('mode') || localStorage.getItem('muninn-color-mode');
                 var theme = themes.includes(requested) ? requested : 'daydream';
+                var mode = modes.includes(requestedMode) ? requestedMode : 'light';
                 document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-color-mode', mode);
               })();
             </script><script>
               (function() {
