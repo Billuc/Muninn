@@ -6,15 +6,25 @@
   "scripts": {
     "dev": "node --import tsx serve.ts",
     "build": "node --import tsx build.ts",
+    "build:pwa": "node --import tsx build.ts",
+    "build:native": "npm run build && npx cap sync",
+    "build:android": "npm run build:native && npx cap open android",
     "start": "node --import tsx serve.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android"
   },
   "dependencies": {
+    "@capacitor-community/http": "^1.4.1",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
     "@preact/signals": "^2.11.2",
     "noxt": "github:Billuc/noxt#4f797eb71e24dec63f5f58088145ef6c3763fef5",
     "preact": "^10.29.8"
