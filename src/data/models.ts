@@ -7,6 +7,7 @@ export interface Board {
   createdAt: number;
   updatedAt: number;
   favorite: boolean;
+  tags: string[];
 }
 
 export interface NoteBlock {

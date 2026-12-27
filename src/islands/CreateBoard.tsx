@@ -14,6 +14,7 @@ function newBoard(title: string): Omit<Board, "updatedAt"> {
     blocks: [],
     createdAt: Date.now(),
     favorite: false,
+    tags: [],
   };
 }
 

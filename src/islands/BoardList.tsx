@@ -1,18 +1,20 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { boardDeletionMessage, getBoards, sortBoards } from "../data/storage";
+import { collectTags, filterByTag } from "../data/tags";
 import { boardService } from "../services/boardService";
 import type { Board } from "../data/models";
-import Button from "../components/ui/Button";
-import IconButton from "../components/ui/IconButton";
-import Icon from "../components/Icon";
+import BoardCard from "../components/BoardCard";
+import TagFilterBar from "../components/TagFilterBar";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { showToast } from "../components/toast";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [editingTags, setEditingTags] = useState<string | null>(null);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { page } = useUtilsContext();
 
@@ -34,6 +36,15 @@ export default function BoardList() {
     };
   }, [revision.value]);
 
+  const allTags = useMemo(() => collectTags(boards), [boards]);
+  const visible = useMemo(() => filterByTag(boards, filterTag), [boards, filterTag]);
+
+  useEffect(() => {
+    if (filterTag && !allTags.some((tag) => tag.toLowerCase() === filterTag.toLowerCase())) {
+      setFilterTag(null);
+    }
+  }, [allTags, filterTag]);
+
   async function remove(board: Board) {
     if (!window.confirm(boardDeletionMessage(board))) return;
     await boardService.deleteBoard(board.id);
@@ -41,6 +52,10 @@ export default function BoardList() {
 
   async function toggleFavorite(board: Board) {
     await boardService.setFavorite(board.id, !board.favorite);
+  }
+
+  async function saveTags(board: Board, tags: string[]) {
+    await boardService.setTags(board.id, tags);
   }
 
   if (loading) {
@@ -52,28 +67,28 @@ export default function BoardList() {
   }
 
   return (
-    <div class="board-grid" style={{ marginTop: "var(--space-5)" }}>
-      {boards.map((board) => (
-        <article class="card board-card" key={board.id}>
-          <a href={page("/board", { id: board.id })} class="board-card-link">
-            <h2 class="board-card-title">{board.title}</h2>
-          </a>
-          <div class="board-card-actions">
-            <IconButton
-              label={board.favorite ? "Unfavorite" : "Favorite"}
-              active={board.favorite}
-              size="sm"
-              onClick={() => toggleFavorite(board)}
-              class="star-button"
-            >
-              <Icon name={board.favorite ? "star-filled" : "star"} />
-            </IconButton>
-            <Button variant="danger" size="sm" onClick={() => remove(board)}>
-              Delete
-            </Button>
-          </div>
-        </article>
-      ))}
+    <div style={{ marginTop: "var(--space-5)" }}>
+      <TagFilterBar tags={allTags} active={filterTag} onSelect={setFilterTag} />
+      {visible.length === 0 ? (
+        <p class="empty-state">No boards with tag “{filterTag}”.</p>
+      ) : (
+        <div class="board-grid">
+          {visible.map((board) => (
+            <BoardCard
+              key={board.id}
+              board={board}
+              href={page("/board", { id: board.id })}
+              suggestions={allTags}
+              editingTags={editingTags === board.id}
+              onToggleFavorite={() => toggleFavorite(board)}
+              onDelete={() => remove(board)}
+              onToggleEditTags={() => setEditingTags(editingTags === board.id ? null : board.id)}
+              onTagsChange={(tags) => saveTags(board, tags)}
+              onTagClick={setFilterTag}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

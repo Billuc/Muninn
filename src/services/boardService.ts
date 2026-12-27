@@ -2,6 +2,7 @@ import { getBoardRepository } from "../data/boardRepository";
 import type { NewBoard, Repository } from "../data/boardRepository";
 import type { Block, Board, MediaRecord } from "../data/models";
 import { moveItemToIndex } from "../data/reorder";
+import { normalizeTags } from "../data/tags";
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -93,6 +94,10 @@ class BoardServiceImpl {
 
   setFavorite(boardId: string, favorite: boolean): Promise<Board | undefined> {
     return this.patchBoard(boardId, (board) => ({ ...board, favorite }));
+  }
+
+  setTags(boardId: string, tags: string[]): Promise<Board | undefined> {
+    return this.patchBoard(boardId, (board) => ({ ...board, tags: normalizeTags(tags) }));
   }
 
   reorderBlock(boardId: string, blockId: string, targetIndex: number): Promise<Board | undefined> {

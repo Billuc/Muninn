@@ -13,6 +13,7 @@ function createBoardService(boardId: string) {
     deleteBlock: (blockId: string) => boardService.deleteBlock(boardId, blockId),
     updateBoardMeta: (title: string) => boardService.updateBoardMeta(boardId, title),
     setFavorite: (favorite: boolean) => boardService.setFavorite(boardId, favorite),
+    setTags: (tags: string[]) => boardService.setTags(boardId, tags),
     saveMedia: (media: MediaRecord) => boardService.saveMedia(media),
     deleteMedia: (mediaId: string) => boardService.deleteMedia(mediaId),
     schedule: (key: string, fn: (board: Board) => Board, delay?: number) =>

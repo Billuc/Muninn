@@ -79,7 +79,7 @@ export default function AppShell({
               (function() {
                 var params = new URLSearchParams(location.search);
                 if (params.get('seed') !== 'demo') return;
-                var req = indexedDB.open('muninn', 3);
+                var req = indexedDB.open('muninn');
                 req.onupgradeneeded = function(e) {
                   var db = e.target.result;
                   if (!db.objectStoreNames.contains('boards')) {
@@ -104,6 +104,7 @@ export default function AppShell({
                       id: 'demo-board-1',
                       title: 'Trip to Paris',
                       favorite: true,
+                      tags: ['travel', 'europe'],
                       createdAt: now,
                       updatedAt: now,
                       blocks: [

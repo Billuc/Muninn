@@ -96,6 +96,7 @@ test("patchBlockTitle updates the matching block title", () => {
     createdAt: 0,
     updatedAt: 0,
     favorite: false,
+    tags: [],
   };
   const next = patchBlockTitle(board, "note", "Groceries");
   assert.equal(next.blocks[0].title, "Groceries");
@@ -110,6 +111,7 @@ test("patchBlockTitle returns the same board when the title is unchanged", () =>
     createdAt: 0,
     updatedAt: 0,
     favorite: false,
+    tags: [],
   };
   assert.equal(patchBlockTitle(board, "event", "Flight"), board);
   assert.equal(patchBlockTitle(board, "missing", "Title"), board);
