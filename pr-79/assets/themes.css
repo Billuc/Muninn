@@ -1,0 +1,216 @@
+/* Theme propositions. Apply via data-theme on <html>.
+   Each theme defines: background, surface, surface-hover, text, text-muted,
+   primary, primary-hover, primary-text, danger, border, accent (for highlights). */
+
+/* ---- Theme: Daydream (default) ---- */
+:root,
+[data-theme="daydream"] {
+  color-scheme: light;
+  --color-bg: #eee8f7;
+  --color-surface: #fbfaff;
+  --color-surface-hover: #eee5f7;
+  --color-surface-active: #e1d4f0;
+  --color-text: #342d40;
+  --color-text-muted: #756d82;
+  --color-primary: #6d5a92;
+  --color-primary-hover: #57466f;
+  --color-primary-soft: #e9e1f2;
+  --color-primary-text: #ffffff;
+  --color-danger: #a64f5c;
+  --color-danger-soft: #f5e3e8;
+  --color-danger-text: #ffffff;
+  --color-border: #d5c6e5;
+  --color-border-strong: #b39dcc;
+  --color-accent: #6d5a92;
+  --color-star: #9a7628;
+  --color-star-soft: #f3ead2;
+  --shadow-color: 52 45 64;
+  --color-token-keyword: #6d5a92;
+  --color-token-string: #3f7460;
+  --color-token-comment: #756d82;
+  --color-token-number: #8b6428;
+  --color-token-function: #4c6f9d;
+  --color-token-operator: #a64f5c;
+  --color-token-punctuation: #5d536b;
+  --app-background: linear-gradient(135deg, #e4d0f5 0%, #cfe4f7 100%);
+}
+
+[data-theme="sunset"] {
+  color-scheme: light;
+  --color-bg: #f8e8e1;
+  --color-surface: #fffaf7;
+  --color-surface-hover: #f8e7de;
+  --color-surface-active: #f1d7cc;
+  --color-text: #49333a;
+  --color-text-muted: #806570;
+  --color-primary: #a84f68;
+  --color-primary-hover: #873c53;
+  --color-primary-soft: #f6dfe7;
+  --color-primary-text: #ffffff;
+  --color-danger: #a64b45;
+  --color-danger-soft: #f7e2dc;
+  --color-danger-text: #ffffff;
+  --color-border: #e7c6c2;
+  --color-border-strong: #c99ca8;
+  --color-accent: #a84f68;
+  --color-star: #9a6a28;
+  --color-star-soft: #f5e8d2;
+  --shadow-color: 73 51 58;
+  --color-token-keyword: #a84f68;
+  --color-token-string: #3f7460;
+  --color-token-comment: #806570;
+  --color-token-number: #8b6428;
+  --color-token-function: #4c6f9d;
+  --color-token-operator: #a64b45;
+  --color-token-punctuation: #6b535c;
+  --app-background: linear-gradient(135deg, #f8d7c3 0%, #f4d2e4 100%);
+}
+
+[data-theme="lagoon"] {
+  color-scheme: light;
+  --color-bg: #e5f3ef;
+  --color-surface: #f8fdfb;
+  --color-surface-hover: #e0f0eb;
+  --color-surface-active: #cde4dc;
+  --color-text: #263d3d;
+  --color-text-muted: #5b7373;
+  --color-primary: #39757a;
+  --color-primary-hover: #2b5e63;
+  --color-primary-soft: #d9efef;
+  --color-primary-text: #ffffff;
+  --color-danger: #a64f55;
+  --color-danger-soft: #f5e3e5;
+  --color-danger-text: #ffffff;
+  --color-border: #bfdcd8;
+  --color-border-strong: #93beb9;
+  --color-accent: #39757a;
+  --color-star: #96702c;
+  --color-star-soft: #f1e8d2;
+  --shadow-color: 38 61 61;
+  --color-token-keyword: #39757a;
+  --color-token-string: #3f7460;
+  --color-token-comment: #5b7373;
+  --color-token-number: #8b6428;
+  --color-token-function: #4c6f9d;
+  --color-token-operator: #a64f55;
+  --color-token-punctuation: #526d6d;
+  --app-background: linear-gradient(135deg, #c9ece0 0%, #cfe4f7 100%);
+}
+
+[data-theme="daydream"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b0814;
+  --color-surface: #110d1b;
+  --color-surface-hover: #1c1529;
+  --color-surface-active: #271d38;
+  --color-text: #f2edf7;
+  --color-text-muted: #b7abc4;
+  --color-primary: #c5b2e6;
+  --color-primary-hover: #d5c5ef;
+  --color-primary-soft: #372c49;
+  --color-primary-text: #251a34;
+  --color-danger: #f0a3b1;
+  --color-danger-soft: #402631;
+  --color-danger-text: #2b151c;
+  --color-border: #403650;
+  --color-border-strong: #65546f;
+  --color-accent: #c5b2e6;
+  --color-star: #e8c674;
+  --color-star-soft: #3d331f;
+  --shadow-color: 0 0 0;
+  --color-token-keyword: #c5b2e6;
+  --color-token-string: #8fd0ae;
+  --color-token-comment: #b7abc4;
+  --color-token-number: #e5b567;
+  --color-token-function: #9dbbf5;
+  --color-token-operator: #f0a3b1;
+  --color-token-punctuation: #c5b8d2;
+  --app-background: linear-gradient(135deg, #452e78 0%, #353779 55%, #24407a 100%);
+}
+
+[data-theme="sunset"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --color-bg: #0f090c;
+  --color-surface: #170f13;
+  --color-surface-hover: #22171d;
+  --color-surface-active: #2e1f26;
+  --color-text: #f8edef;
+  --color-text-muted: #c5aeb4;
+  --color-primary: #eda0b5;
+  --color-primary-hover: #f5b7c8;
+  --color-primary-soft: #452a35;
+  --color-primary-text: #351824;
+  --color-danger: #f0a08f;
+  --color-danger-soft: #412724;
+  --color-danger-text: #351b16;
+  --color-border: #49343a;
+  --color-border-strong: #6f4f59;
+  --color-accent: #eda0b5;
+  --color-star: #e5bd72;
+  --color-star-soft: #3e321f;
+  --shadow-color: 0 0 0;
+  --color-token-keyword: #eda0b5;
+  --color-token-string: #8fcfaa;
+  --color-token-comment: #c5aeb4;
+  --color-token-number: #e5b567;
+  --color-token-function: #a9bff2;
+  --color-token-operator: #f0a08f;
+  --color-token-punctuation: #d5bec4;
+  --app-background: linear-gradient(135deg, #6b3a48 0%, #5f3c57 55%, #523d66 100%);
+}
+
+[data-theme="lagoon"][data-color-mode="dark"] {
+  color-scheme: dark;
+  --color-bg: #071012;
+  --color-surface: #0d181a;
+  --color-surface-hover: #152527;
+  --color-surface-active: #1e3438;
+  --color-text: #eaf5f2;
+  --color-text-muted: #a3bfba;
+  --color-primary: #8bd4cb;
+  --color-primary-hover: #a5e2da;
+  --color-primary-soft: #23423f;
+  --color-primary-text: #10302d;
+  --color-danger: #efa3a8;
+  --color-danger-soft: #3d2528;
+  --color-danger-text: #301518;
+  --color-border: #2d4444;
+  --color-border-strong: #4f6d6a;
+  --color-accent: #8bd4cb;
+  --color-star: #e2c277;
+  --color-star-soft: #39321f;
+  --shadow-color: 0 0 0;
+  --color-token-keyword: #8bd4cb;
+  --color-token-string: #8fd0ae;
+  --color-token-comment: #a3bfba;
+  --color-token-number: #e5b567;
+  --color-token-function: #a9bff2;
+  --color-token-operator: #efa3a8;
+  --color-token-punctuation: #b7cdca;
+  --app-background: linear-gradient(135deg, #276458 0%, #275d68 55%, #275578 100%);
+}
+
+[data-theme="daydream"],
+[data-theme="sunset"],
+[data-theme="lagoon"] {
+  --font-body: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --weight-medium: 550;
+  --weight-bold: 700;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --border-width: 1px;
+  --card-padding: 20px;
+  --button-padding-x: 20px;
+  --input-padding-x: 14px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.12);
+}
+
+[data-color-mode="dark"] {
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 8px 30px rgb(0 0 0 / 0.5);
+}
