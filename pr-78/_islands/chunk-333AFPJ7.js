@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-VI2G2QWC.js";function s({count:a,class:o="",label:r="Loading",variant:l="line"}){let t=["skeleton-loader",`skeleton-loader-${l}`];return o&&t.push(o),e("div",{class:t.join(" "),role:"status","aria-label":r},Array.from({length:a},(i,n)=>e("span",{class:"skeleton-loader-item","aria-hidden":"true",key:n})))}export{s as a};

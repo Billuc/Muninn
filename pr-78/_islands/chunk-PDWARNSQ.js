@@ -1,0 +1,1 @@
+import{a as e}from"./chunk-VI2G2QWC.js";var s={default:"",primary:"badge-primary",star:"badge-star"};function d({variant:r="default",children:n,class:t=""}){let a=["badge"];return s[r]&&a.push(s[r]),t&&a.push(t),e("span",{class:a.join(" ")},n)}export{d as a};
