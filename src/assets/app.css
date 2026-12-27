@@ -2207,8 +2207,10 @@ body.reorder-dragging {
     padding: var(--space-4) var(--space-3) calc(var(--bottom-nav-height) + var(--space-5));
   }
 
+  /* Reserve exactly the action bar's footprint (42px wide + 4px right offset)
+     so the gap between the blocks and the bar equals the content padding. */
   .block-list {
-    padding-right: 56px;
+    padding-right: 46px;
   }
 
   .block-reorder-cards {
@@ -2435,7 +2437,7 @@ body.reorder-dragging {
   }
 
   .block-list {
-    padding-right: 52px;
+    padding-right: 46px;
   }
 
   .bottom-nav-link {
