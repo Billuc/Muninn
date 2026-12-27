@@ -2,7 +2,14 @@ import { h } from "preact";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
 import type { IconName } from "./Icon";
-import { DEFAULT_THEME, THEME_IDS, THEME_STORAGE_KEY } from "./themeOptions";
+import {
+  COLOR_MODE_STORAGE_KEY,
+  COLOR_MODES,
+  DEFAULT_COLOR_MODE,
+  DEFAULT_THEME,
+  THEME_IDS,
+  THEME_STORAGE_KEY,
+} from "./themeOptions";
 
 export type NavItem = {
   href: string;
@@ -41,7 +48,7 @@ export default function AppShell({
   const { asset, page } = useUtilsContext();
 
   return (
-    <html data-theme={DEFAULT_THEME}>
+    <html data-theme={DEFAULT_THEME} data-color-mode={DEFAULT_COLOR_MODE}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -53,9 +60,13 @@ export default function AppShell({
               (function() {
                 var params = new URLSearchParams(location.search);
                 var themes = ${JSON.stringify(THEME_IDS)};
+                var modes = ${JSON.stringify(COLOR_MODES)};
                 var requested = params.get('theme') || localStorage.getItem('${THEME_STORAGE_KEY}');
+                var requestedMode = params.get('mode') || localStorage.getItem('${COLOR_MODE_STORAGE_KEY}');
                 var theme = themes.includes(requested) ? requested : '${DEFAULT_THEME}';
+                var mode = modes.includes(requestedMode) ? requestedMode : '${DEFAULT_COLOR_MODE}';
                 document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-color-mode', mode);
               })();
             `,
           }}
