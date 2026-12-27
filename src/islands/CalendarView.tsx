@@ -25,6 +25,8 @@ import CalendarMonthPicker from "../components/CalendarMonthPicker";
 import CalendarViewToggle, { type CalendarViewMode } from "../components/CalendarViewToggle";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
+import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -51,6 +53,7 @@ function formatTime(instant: string): string {
 
 export default function CalendarView() {
   const [boards, setBoards] = useState<Board[]>([]);
+  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<CalendarViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
@@ -60,7 +63,21 @@ export default function CalendarView() {
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
   useEffect(() => {
-    getBoards().then(setBoards);
+    let active = true;
+    getBoards()
+      .then((value) => {
+        if (!active) return;
+        setBoards(value);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoading(false);
+        showToast("Could not load calendar. Please try again.");
+      });
+    return () => {
+      active = false;
+    };
   }, [revision.value]);
 
   const anchorParts = parseDayKey(anchor);
@@ -134,6 +151,25 @@ export default function CalendarView() {
 
   function toggleDay(dayKey: string) {
     setSelectedDay((current) => (current === dayKey ? null : dayKey));
+  }
+
+  if (loading) {
+    return (
+      <section class="calendar">
+        <SkeletonLoader
+          count={6}
+          variant="toolbar"
+          class="calendar-toolbar"
+          label="Loading calendar controls"
+        />
+        <SkeletonLoader
+          count={42}
+          variant="calendar"
+          class="calendar-grid calendar-month"
+          label="Loading calendar events"
+        />
+      </section>
+    );
   }
 
   return (

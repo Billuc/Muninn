@@ -2,6 +2,7 @@ import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import DarkModeToggle from "../components/DarkModeToggle";
 import ThemeOption from "../components/ThemeOption";
+import SkeletonLoader from "../components/SkeletonLoader";
 import {
   COLOR_MODE_STORAGE_KEY,
   DEFAULT_COLOR_MODE,
@@ -24,10 +25,12 @@ function documentColorMode(): ColorMode {
 export default function ThemePicker() {
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>(DEFAULT_THEME);
   const [colorMode, setColorMode] = useState<ColorMode>(DEFAULT_COLOR_MODE);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setSelectedTheme(documentTheme());
     setColorMode(documentColorMode());
+    setLoading(false);
   }, []);
 
   function selectTheme(theme: ThemeId): void {
@@ -44,6 +47,17 @@ export default function ThemePicker() {
 
   function toggleColorMode(checked: boolean): void {
     selectColorMode(checked ? "dark" : "light");
+  }
+
+  if (loading) {
+    return (
+      <SkeletonLoader
+        count={THEMES.length + 1}
+        variant="theme"
+        class="theme-settings"
+        label="Loading theme settings"
+      />
+    );
   }
 
   return (

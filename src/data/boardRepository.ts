@@ -3,6 +3,7 @@ import type { Database } from "./database";
 import type { Board, MediaRecord } from "./models";
 import { publishBoard, sharedSlot } from "./boardSignals";
 import createWriteQueue from "./writeQueue";
+import { showToast } from "../components/toast";
 
 type Deps = {
   db: Database;
@@ -194,7 +195,16 @@ export type Repository = ReturnType<typeof createBoardRepository>;
 
 function createDefaultRepository(): Repository {
   return createBoardRepository(
-    { db: database, publish: publishBoard, now: Date.now },
+    {
+      db: database,
+      publish: publishBoard,
+      now: Date.now,
+      reportError: (error) => {
+        console.error(error);
+        const message = error instanceof Error ? error.message : "Something went wrong";
+        showToast(message);
+      },
+    },
     { debounceMs: 400 },
   );
 }

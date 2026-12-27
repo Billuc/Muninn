@@ -1,6 +1,8 @@
 import { h } from "preact";
+import { Island } from "noxt";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
+import Toast from "../islands/Toast";
 import type { IconName } from "./Icon";
 import {
   COLOR_MODE_STORAGE_KEY,
@@ -130,6 +132,7 @@ export default function AppShell({
         />
       </head>
       <body>
+        <Island component={Toast} props={{}} />
         <div class="app-shell">
           <aside class="sidebar">
             <a href={page("/")} class="sidebar-logo">
