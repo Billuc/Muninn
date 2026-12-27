@@ -21,7 +21,7 @@ export default function DarkModeToggle({ checked, onChange }: DarkModeToggleProp
         checked={checked}
         aria-label="Dark mode"
         aria-describedby="dark-mode-description"
-        onChange={(event) => onChange(event.currentTarget.checked)}
+        onChange={() => onChange(!checked)}
       />
       <span class="dark-mode-toggle-track" aria-hidden="true">
         <span class="dark-mode-toggle-thumb" />

@@ -1653,11 +1653,11 @@ body.reorder-dragging {
 
 .dark-mode-toggle-input:checked + .dark-mode-toggle-track {
   border-color: var(--color-primary);
-  background: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .dark-mode-toggle-input:checked + .dark-mode-toggle-track .dark-mode-toggle-thumb {
-  background: var(--color-primary-text);
+  background: var(--color-primary);
   transform: translateX(20px);
 }
 
