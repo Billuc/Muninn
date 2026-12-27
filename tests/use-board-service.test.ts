@@ -4,26 +4,23 @@ import test from "node:test";
 import { createBoardRepository } from "../src/data/boardRepository";
 import { createBoardService } from "../src/components/useBoardService";
 import { FakeDatabase, blockIds, makeBoard, makeMedia } from "./helpers/fakeDatabase";
-import type { Block, Board } from "../src/data/models";
+import type { Block } from "../src/data/models";
 
-function setup(db: FakeDatabase, boardId = "board", published: (Board | undefined)[] = []) {
-  const repository = createBoardRepository({ db, publish: (board) => published.push(board) });
-  return { repository, service: createBoardService(() => repository, boardId), published };
+function setup(db: FakeDatabase, boardId = "board", events: string[] = []) {
+  const repository = createBoardRepository({ db, publish: () => events.push("publish") });
+  return { repository, service: createBoardService(() => repository, boardId), events };
 }
 
 test("two rapid reorders both persist in invocation order", async () => {
   const db = new FakeDatabase();
   const blocks: Block[] = ["a", "b", "c", "d"].map((id) => ({ id, type: "note", text: id }));
   db.boards.set("board", makeBoard("board", blocks));
-  const { service, published } = setup(db);
+  const { service, events } = setup(db);
 
   await Promise.all([service.reorderBlock("a", 2), service.reorderBlock("d", 0)]);
 
   assert.deepEqual(blockIds(db.boards.get("board")), ["d", "b", "c", "a"]);
-  assert.deepEqual(published.map(blockIds), [
-    ["b", "c", "a", "d"],
-    ["d", "b", "c", "a"],
-  ]);
+  assert.deepEqual(events, ["publish", "publish"]);
 });
 
 test("patchBlock preserves fields from the freshly read block", async () => {
@@ -105,14 +102,14 @@ test("deleteBoard cascades media before deleting the board", async () => {
     "board",
     makeBoard("board", [{ id: "media-block", type: "media", mediaIds: [media.id] }]),
   );
-  const { service, published } = setup(db);
+  const { service, events } = setup(db);
 
   assert.equal(await service.deleteBoard(), true);
 
   assert.deepEqual(db.events, ["delete:media:m1", "delete:boards:board"]);
   assert.equal(db.media.size, 0);
   assert.equal(db.boards.has("board"), false);
-  assert.deepEqual(published, [undefined]);
+  assert.deepEqual(events, ["publish"]);
 });
 
 test("aborts a block delete when media deletion fails", async () => {

@@ -1,6 +1,7 @@
 import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
@@ -51,7 +52,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const revision = boardDataRevision();
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
   const service = useBoardService(resolvedBoardId);

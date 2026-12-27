@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { useUtilsContext } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { getBoards, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
 import Icon from "../components/Icon";
@@ -10,7 +11,7 @@ import { showToast } from "../components/toast";
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = sharedSignal("muninn:boardsRevision", 0);
+  const revision = boardDataRevision();
   const { page } = useUtilsContext();
 
   useEffect(() => {

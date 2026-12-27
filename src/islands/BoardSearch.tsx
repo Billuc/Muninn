@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { getBoards, sortBoards } from "../data/storage";
 import { searchBoards } from "../data/search";
 import type { Board } from "../data/models";
@@ -13,7 +13,7 @@ export default function BoardSearch() {
   const [query, setQuery] = useState("");
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = sharedSignal("muninn:boardsRevision", 0);
+  const revision = boardDataRevision();
 
   useEffect(() => {
     let active = true;

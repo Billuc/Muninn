@@ -7,7 +7,8 @@ import { showToast } from "../components/toast";
 
 type Deps = {
   db: Database;
-  publish: (board?: Board) => void;
+  /** Notifies other islands that board data changed (bumps the revision signal). */
+  publish: () => void;
   now?: () => number;
   reportError?: (error: unknown) => void;
 };
@@ -27,6 +28,25 @@ function pendingKey(boardId: string, key: string): string {
   return JSON.stringify([boardId, key]);
 }
 
+/**
+ * Generic board storage: CRUD plus the write-sync machinery shared by all
+ * islands. Domain use cases (addBlock, reorderBlock, ...) live in the service
+ * hook (src/components/useBoardService.ts), not here.
+ *
+ * - Writes on the same board are serialized through a per-board write queue
+ *   (src/data/writeQueue.ts), so read-modify-write cycles never interleave.
+ * - patch()/patchBoard() run a read-modify-write cycle inside that queue:
+ *   read the freshest row, apply the mutation, save, then publish.
+ * - schedulePatch() debounces rapid edits (e.g. typing) per [board, key]:
+ *   calls are coalesced and only the last patch runs, against the freshest
+ *   saved row. flush() runs pending patches immediately; it is called when a
+ *   component unmounts and when the page is hidden or closed (see
+ *   registerFlushListeners) so no debounced edit is lost.
+ * - After every committed write, publish() bumps the shared revision signal
+ *   (src/data/boardSignals.ts) so other islands re-read their data.
+ * - Failures are reported through reportError (a toast in the browser)
+ *   instead of throwing, so a failed write never breaks an event handler.
+ */
 class BoardRepository {
   private readonly writes = createWriteQueue();
   private readonly pending = new Map<string, Pending>();
@@ -59,6 +79,11 @@ class BoardRepository {
     return this.deps.db.get("media", mediaId);
   }
 
+  /**
+   * Read-modify-write critical section for one board: serialized with other
+   * writes on the same board, saving and publishing only when the mutation
+   * produced a changed board (unless save is false).
+   */
   async patch<T>(
     boardId: string,
     fn: (board: Board) => MaybePromise<PatchResult<T> | undefined>,
@@ -72,7 +97,7 @@ class BoardRepository {
         if (patch.save === false) return { board: patch.board, result: patch.result };
         const saved = { ...patch.board, updatedAt: this.now() };
         await this.deps.db.save("boards", saved);
-        this.deps.publish(saved);
+        this.deps.publish();
         return { board: saved, result: patch.result };
       } catch (error) {
         this.reportError(error);
@@ -81,6 +106,7 @@ class BoardRepository {
     });
   }
 
+  /** Patch variant returning the saved board; skips the save when nothing changed. */
   async patchBoard(
     boardId: string,
     fn: (board: Board) => MaybePromise<Board | undefined>,
@@ -97,7 +123,7 @@ class BoardRepository {
       try {
         const saved = { ...board, updatedAt: this.now() };
         await this.deps.db.save("boards", saved);
-        this.deps.publish(saved);
+        this.deps.publish();
         return saved;
       } catch (error) {
         this.reportError(error);
@@ -119,7 +145,7 @@ class BoardRepository {
         const board = await this.deps.db.get("boards", boardId);
         if (board && beforeDelete && (await beforeDelete(board)) === false) return false;
         await this.deps.db.delete("boards", boardId);
-        this.deps.publish(undefined);
+        this.deps.publish();
         return true;
       } catch (error) {
         this.reportError(error);
@@ -148,6 +174,11 @@ class BoardRepository {
     }
   }
 
+  /**
+   * Debounce a patch of one board under a key: scheduling again with the same
+   * key replaces the pending patch, and the surviving patch runs after
+   * `delay` ms against the freshest saved row.
+   */
   schedulePatch(
     boardId: string,
     key: string,
@@ -179,6 +210,7 @@ class BoardRepository {
     return pending.promise;
   }
 
+  /** Run all pending scheduled patches immediately (of one board, or of all boards). */
   async flush(boardId?: string): Promise<void> {
     const entries = Array.from(this.pending.entries()).filter(
       ([, pending]) => boardId === undefined || pending.boardId === boardId,
@@ -209,6 +241,10 @@ function createDefaultRepository(): Repository {
   );
 }
 
+/**
+ * Flush pending scheduled patches when the page is hidden or closed, so
+ * debounced edits (e.g. text being typed) are not lost.
+ */
 function registerFlushListeners(repository: Repository): void {
   const flush = () => void repository.flush().catch((error) => repository.reportError(error));
   window.addEventListener("pagehide", flush);
@@ -217,6 +253,11 @@ function registerFlushListeners(repository: Repository): void {
   });
 }
 
+/**
+ * The per-window repository singleton, created lazily on first use in the
+ * browser and shared between island bundles through a signal slot so every
+ * island serializes writes and schedules patches on the same instance.
+ */
 export function getBoardRepository(): Repository {
   if (typeof window === "undefined") {
     throw new Error("The board repository is only available in the browser.");
