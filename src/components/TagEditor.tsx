@@ -41,7 +41,9 @@ export default function TagEditor({
   return (
     <div class="tag-editor">
       {tags.map((tag) => (
-        <span class="tag-editor-tag" key={tag}>
+        // Keep focus in the input: blurring here would commit a pending draft
+        // while the click below removes a tag, racing two whole-list saves.
+        <span class="tag-editor-tag" key={tag} onMouseDown={(event) => event.preventDefault()}>
           <Badge>{tag}</Badge>
           <IconButton
             label={`Remove tag ${tag}`}
@@ -60,6 +62,7 @@ export default function TagEditor({
         class="tag-editor-input"
         onInput={(event) => setDraft((event.target as HTMLInputElement).value)}
         onKeyDown={onKeyDown}
+        onBlur={commit}
       />
       <datalist id={listId}>
         {matches.map((tag) => (

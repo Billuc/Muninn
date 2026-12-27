@@ -660,7 +660,7 @@ dialog[open]::backdrop {
 }
 
 /* ---- Board dialogs ---- */
-.board-rename-dialog,
+.board-edit-dialog,
 .create-board-dialog {
   width: min(400px, calc(100vw - 32px));
   padding: 0;
@@ -671,12 +671,12 @@ dialog[open]::backdrop {
   box-shadow: var(--shadow-lg);
 }
 
-.board-rename-dialog::backdrop,
+.board-edit-dialog::backdrop,
 .create-board-dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
 
-.board-rename-form,
+.board-edit-form,
 .create-board-form {
   display: flex;
   flex-direction: column;
@@ -684,7 +684,7 @@ dialog[open]::backdrop {
   padding: var(--space-4);
 }
 
-.board-rename-actions,
+.board-edit-actions,
 .create-board-actions {
   display: flex;
   justify-content: flex-end;

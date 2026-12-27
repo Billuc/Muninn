@@ -55,6 +55,11 @@ export default function BoardList() {
   }
 
   async function saveTags(board: Board, tags: string[]) {
+    // Update locally first so rapid successive edits build on fresh tags
+    // instead of the props of the previous render.
+    setBoards((current) =>
+      current.map((item) => (item.id === board.id ? { ...item, tags } : item)),
+    );
     await boardService.setTags(board.id, tags);
   }
 
