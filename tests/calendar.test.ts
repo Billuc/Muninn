@@ -13,6 +13,7 @@ import {
   shiftDayKey,
   shiftMonth,
   weekGrid,
+  yearRange,
 } from "../src/data/calendar";
 
 import type { Occurrence } from "../src/data/recurrence";
@@ -89,6 +90,15 @@ test("month delta selects a distant month in either direction", () => {
   assert.deepEqual(shiftMonth(2026, 5, forward), { year: 2028, month: 2 });
   assert.deepEqual(shiftMonth(2026, 5, backward), { year: 2024, month: 11 });
   assert.equal(monthDelta(2026, 5, 2026, 5), 0);
+});
+
+test("year range limits choices to ten years around the displayed year", () => {
+  const years = yearRange(2026);
+
+  assert.equal(years.length, 21);
+  assert.equal(years[0], 2016);
+  assert.equal(years[10], 2026);
+  assert.equal(years[years.length - 1], 2036);
 });
 
 test("day keys round-trip through parsing and building", () => {

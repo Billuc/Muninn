@@ -1,7 +1,8 @@
 import { Fragment, h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
+import { yearRange } from "../data/calendar";
 import Button from "./ui/Button";
-import Field from "./ui/Field";
+import CalendarScrollPicker from "./CalendarScrollPicker";
 
 const MONTHS = [
   "January",
@@ -17,6 +18,8 @@ const MONTHS = [
   "November",
   "December",
 ];
+
+const MONTH_OPTIONS = MONTHS.map((label, index) => ({ value: index + 1, label }));
 
 type CalendarMonthPickerProps = {
   year: number;
@@ -34,7 +37,7 @@ export default function CalendarMonthPicker({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [draftMonth, setDraftMonth] = useState(month);
-  const [draftYear, setDraftYear] = useState(String(year));
+  const [draftYear, setDraftYear] = useState(year);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -45,17 +48,17 @@ export default function CalendarMonthPicker({
 
   function showPicker() {
     setDraftMonth(month);
-    setDraftYear(String(year));
+    setDraftYear(year);
     setOpen(true);
   }
 
   function submit(event: Event) {
     event.preventDefault();
-    const selectedYear = Number(draftYear);
-    if (!Number.isInteger(selectedYear) || selectedYear < 1000 || selectedYear > 9999) return;
-    onSelect(selectedYear, draftMonth);
+    onSelect(draftYear, draftMonth);
     setOpen(false);
   }
+
+  const yearOptions = yearRange(year).map((value) => ({ value, label: String(value) }));
 
   return (
     <Fragment>
@@ -84,36 +87,22 @@ export default function CalendarMonthPicker({
         <form class="calendar-month-picker-form" onSubmit={submit}>
           <h2 class="calendar-month-picker-title">Choose month and year</h2>
           <div class="calendar-month-picker-fields">
-            <Field label="Month">
-              <select
-                class="input"
-                aria-label="Month"
-                value={draftMonth}
-                onChange={(event) =>
-                  setDraftMonth(Number((event.target as HTMLSelectElement).value))
-                }
-              >
-                {MONTHS.map((name, index) => (
-                  <option key={name} value={index + 1}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Year">
-              <input
-                class="input"
-                aria-label="Year"
-                type="number"
-                min="1000"
-                max="9999"
-                step="1"
-                required
-                value={draftYear}
-                onInput={(event) => setDraftYear((event.target as HTMLInputElement).value)}
-              />
-            </Field>
+            <CalendarScrollPicker
+              label="Month"
+              items={MONTH_OPTIONS}
+              value={draftMonth}
+              active={open}
+              onChange={setDraftMonth}
+            />
+            <CalendarScrollPicker
+              label="Year"
+              items={yearOptions}
+              value={draftYear}
+              active={open}
+              onChange={setDraftYear}
+            />
           </div>
+          <p class="calendar-month-picker-hint">Scroll a column or use the arrow keys.</p>
           <div class="calendar-month-picker-actions">
             <Button type="submit" size="sm">
               Apply
