@@ -1,4 +1,5 @@
 import { h } from "preact";
+import { Island } from "noxt";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
 import Toast from "./Toast";
@@ -131,7 +132,7 @@ export default function AppShell({
         />
       </head>
       <body>
-        <Toast />
+        <Island component={Toast} props={{}} />
         <div class="app-shell">
           <aside class="sidebar">
             <a href={page("/")} class="sidebar-logo">
