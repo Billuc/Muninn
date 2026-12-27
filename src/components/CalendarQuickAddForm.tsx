@@ -1,6 +1,7 @@
 import { h } from "preact";
 import type { Board } from "../data/models";
 import type { Draft } from "../islands/EventBlock";
+import EventReminderField from "./EventReminderField";
 import Field from "./ui/Field";
 import Input from "./ui/Input";
 
@@ -77,6 +78,10 @@ export default function CalendarQuickAddForm({
         </Field>
       </div>
       {!endTimeValid ? <p class="field-error">To cannot be earlier than From.</p> : null}
+      <EventReminderField
+        value={draft.reminderMinutes}
+        onChange={(reminderMinutes) => onUpdate({ reminderMinutes })}
+      />
     </div>
   );
 }

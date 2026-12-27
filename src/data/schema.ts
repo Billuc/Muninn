@@ -1,12 +1,14 @@
 import { declareStore, openDB, schemaBuilder, type Database } from "./db";
 
 import type { Board, MediaRecord } from "./models";
+import type { CalDAVSettings } from "./caldavSettings";
 
 export const DB_NAME = "muninn";
 
 type Tables = {
   boards: Board;
   media: MediaRecord;
+  settings: CalDAVSettings;
 };
 
 export const schema = schemaBuilder<Tables>(DB_NAME)
@@ -54,6 +56,13 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       void tx.table("boards").each((board, cursor) => {
         cursor.update({ ...(board as Record<string, unknown>), tags: [] });
       });
+    },
+  })
+  .migrate({
+    stores: {
+      boards: declareStore("id", "title", "createdAt", "updatedAt", "~favorite", "~blocks"),
+      media: declareStore("id", "name", "type", "createdAt", "~blob"),
+      settings: declareStore("id", "~serverUrl", "~authMethod", "~username", "~password", "~token"),
     },
   })
   .build();

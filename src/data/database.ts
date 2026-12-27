@@ -1,7 +1,8 @@
 import type { Board, MediaRecord } from "./models";
+import type { CalDAVSettings } from "./caldavSettings";
 import { openMuninnDB } from "./schema";
 
-export type Tables = { boards: Board; media: MediaRecord };
+export type Tables = { boards: Board; media: MediaRecord; settings: CalDAVSettings };
 export type TableName = keyof Tables;
 
 export type Database = {

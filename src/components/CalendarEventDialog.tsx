@@ -31,6 +31,7 @@ function newDraft(dayKey: string): Draft {
     until: "",
     count: "10",
     exceptions: [],
+    reminderMinutes: "",
   };
 }
 
