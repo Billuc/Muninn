@@ -102,7 +102,6 @@ export default function CalendarMonthPicker({
               onChange={setDraftYear}
             />
           </div>
-          <p class="calendar-month-picker-hint">Scroll a column or use the arrow keys.</p>
           <div class="calendar-month-picker-actions">
             <Button type="submit" size="sm">
               Apply
