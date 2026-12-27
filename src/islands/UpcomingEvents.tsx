@@ -26,11 +26,16 @@ export default function UpcomingEvents() {
 
   useEffect(() => {
     let active = true;
-    getUpcomingEvents(MAX_EVENTS, WINDOW_DAYS).then((value) => {
-      if (!active) return;
-      setEvents(value);
-      setLoading(false);
-    });
+    getUpcomingEvents(MAX_EVENTS, WINDOW_DAYS)
+      .then((value) => {
+        if (!active) return;
+        setEvents(value);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoading(false);
+      });
     return () => {
       active = false;
     };

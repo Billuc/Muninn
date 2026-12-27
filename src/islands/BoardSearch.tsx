@@ -16,11 +16,16 @@ export default function BoardSearch() {
 
   useEffect(() => {
     let active = true;
-    getBoards().then((value) => {
-      if (!active) return;
-      setBoards(sortBoards(value));
-      setLoading(false);
-    });
+    getBoards()
+      .then((value) => {
+        if (!active) return;
+        setBoards(sortBoards(value));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoading(false);
+      });
     return () => {
       active = false;
     };

@@ -2304,12 +2304,8 @@ body.reorder-dragging {
 }
 
 @keyframes skeleton-loader-shimmer {
-  from {
-    background-position: 0 0;
-  }
-
   to {
-    background-position: 144px 144px;
+    transform: translateX(100%);
   }
 }
 
@@ -2427,16 +2423,18 @@ body.reorder-dragging {
   margin-bottom: var(--space-2);
 }
 
-.skeleton-loader .skeleton-loader-item {
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--color-surface-hover) 0px,
-    var(--color-surface-active) 36px,
-    var(--color-border-strong) 72px,
-    var(--color-surface-active) 108px,
-    var(--color-surface-hover) 144px
+.skeleton-loader .skeleton-loader-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-surface-hover) 50%,
+    transparent 100%
   );
-  animation: skeleton-loader-shimmer 2s ease-in-out infinite alternate;
+  transform: translateX(-100%);
+  animation: skeleton-loader-shimmer 1.5s ease-in-out infinite;
 }
 
 .board-search-skeleton {
@@ -2474,7 +2472,7 @@ body.reorder-dragging {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-loader .skeleton-loader-item {
+  .skeleton-loader .skeleton-loader-item::after {
     animation: none;
   }
 }

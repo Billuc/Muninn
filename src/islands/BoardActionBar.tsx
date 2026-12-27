@@ -64,11 +64,16 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
       return;
     }
     let active = true;
-    getBoard(resolvedBoardId).then((value) => {
-      if (!active) return;
-      setBoard(value);
-      setLoadedBoardId(resolvedBoardId);
-    });
+    getBoard(resolvedBoardId)
+      .then((value) => {
+        if (!active) return;
+        setBoard(value);
+        setLoadedBoardId(resolvedBoardId);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadedBoardId(resolvedBoardId);
+      });
     return () => {
       active = false;
     };

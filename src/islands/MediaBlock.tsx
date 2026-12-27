@@ -41,11 +41,16 @@ export default function MediaBlock({ boardId, block }: MediaBlockProps) {
 
   useEffect(() => {
     let active = true;
-    Promise.all(block.mediaIds.map(getMedia)).then((records) => {
-      if (!active) return;
-      setMedia(records.filter((record): record is MediaRecord => !!record));
-      setLoading(false);
-    });
+    Promise.all(block.mediaIds.map(getMedia))
+      .then((records) => {
+        if (!active) return;
+        setMedia(records.filter((record): record is MediaRecord => !!record));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoading(false);
+      });
     return () => {
       active = false;
     };

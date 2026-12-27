@@ -14,11 +14,16 @@ export default function FavoriteBoards() {
 
   useEffect(() => {
     let active = true;
-    getBoards().then((value) => {
-      if (!active) return;
-      setBoards(sortBoards(value).filter((board) => board.favorite));
-      setLoading(false);
-    });
+    getBoards()
+      .then((value) => {
+        if (!active) return;
+        setBoards(sortBoards(value).filter((board) => board.favorite));
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoading(false);
+      });
     return () => {
       active = false;
     };
