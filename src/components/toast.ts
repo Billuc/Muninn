@@ -18,3 +18,14 @@ export function dismissToast(id: number): void {
 export function useToast() {
   return toastSignal;
 }
+
+if (typeof window !== "undefined") {
+  window.addEventListener("error", (event) => {
+    showToast(event.message || "An unexpected error occurred");
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    const reason: unknown = event.reason;
+    const message = reason instanceof Error ? reason.message : String(reason);
+    showToast(message || "An unexpected error occurred");
+  });
+}
