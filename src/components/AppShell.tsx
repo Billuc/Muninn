@@ -2,7 +2,7 @@ import { h } from "preact";
 import { Island } from "noxt";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
-import Toast from "./Toast";
+import Toast from "../islands/Toast";
 import type { IconName } from "./Icon";
 import {
   COLOR_MODE_STORAGE_KEY,

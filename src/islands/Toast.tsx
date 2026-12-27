@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect } from "preact/hooks";
-import { dismissToast, useToast } from "./toast";
+import { dismissToast, useToast } from "../components/toast";
 
 const AUTO_DISMISS_MS = 4000;
 
