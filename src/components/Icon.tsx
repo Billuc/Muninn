@@ -27,7 +27,6 @@ const iconAssets = {
   "list-plus": "/assets/icons/list-plus.svg",
   "list-todo": "/assets/icons/list-todo.svg",
   "maximize-2": "/assets/icons/maximize-2.svg",
-  palette: "/assets/icons/palette.svg",
   pencil: "/assets/icons/pencil.svg",
   plus: "/assets/icons/plus.svg",
   "settings-2": "/assets/icons/settings-2.svg",

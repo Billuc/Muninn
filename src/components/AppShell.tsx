@@ -2,6 +2,14 @@ import { h } from "preact";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
 import type { IconName } from "./Icon";
+import {
+  COLOR_MODE_STORAGE_KEY,
+  COLOR_MODES,
+  DEFAULT_COLOR_MODE,
+  DEFAULT_THEME,
+  THEME_IDS,
+  THEME_STORAGE_KEY,
+} from "./themeOptions";
 
 export type NavItem = {
   href: string;
@@ -14,7 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Home", icon: "house", match: "/" },
   { href: "/boards", label: "Boards", icon: "layout-grid", match: "/boards" },
   { href: "/calendar", label: "Calendar", icon: "calendar-days", match: "/calendar" },
-  { href: "/styleguide", label: "Style", icon: "palette", match: "/styleguide" },
+  { href: "/settings", label: "Settings", icon: "settings-2", match: "/settings" },
 ];
 
 export type AppShellProps = {
@@ -40,7 +48,7 @@ export default function AppShell({
   const { asset, page } = useUtilsContext();
 
   return (
-    <html data-theme="dusk">
+    <html data-theme={DEFAULT_THEME} data-color-mode={DEFAULT_COLOR_MODE}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,8 +59,14 @@ export default function AppShell({
             __html: `
               (function() {
                 var params = new URLSearchParams(location.search);
-                var theme = params.get('theme') || localStorage.getItem('muninn-theme') || 'dusk';
+                var themes = ${JSON.stringify(THEME_IDS)};
+                var modes = ${JSON.stringify(COLOR_MODES)};
+                var requested = params.get('theme') || localStorage.getItem('${THEME_STORAGE_KEY}');
+                var requestedMode = params.get('mode') || localStorage.getItem('${COLOR_MODE_STORAGE_KEY}');
+                var theme = themes.includes(requested) ? requested : '${DEFAULT_THEME}';
+                var mode = modes.includes(requestedMode) ? requestedMode : '${DEFAULT_COLOR_MODE}';
                 document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-color-mode', mode);
               })();
             `,
           }}
