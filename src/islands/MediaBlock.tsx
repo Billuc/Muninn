@@ -10,6 +10,7 @@ import BlockHeader from "./BlockHeader";
 import MediaViewer from "./MediaViewer";
 import MediaPreview from "../components/MediaPreview";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 function filesOf(input: HTMLInputElement): File[] {
   return Array.from(input.files ?? []);
@@ -50,6 +51,7 @@ export default function MediaBlock({ boardId, block }: MediaBlockProps) {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load media. Please try again.");
       });
     return () => {
       active = false;

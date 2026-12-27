@@ -11,6 +11,7 @@ import BlockReorderDialog from "../components/BlockReorderDialog";
 import BoardRenameDialog from "../components/BoardRenameDialog";
 import Icon from "../components/Icon";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 type BlockType = "note" | "todo" | "media" | "event" | "code";
 
@@ -73,6 +74,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
       .catch(() => {
         if (!active) return;
         setLoadedBoardId(resolvedBoardId);
+        showToast("Could not load board actions. Please try again.");
       });
     return () => {
       active = false;

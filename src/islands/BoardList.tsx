@@ -8,6 +8,7 @@ import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
@@ -26,6 +27,7 @@ export default function BoardList() {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load boards. Please try again.");
       });
     return () => {
       active = false;

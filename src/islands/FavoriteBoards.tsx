@@ -5,6 +5,7 @@ import { getBoards, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
 import Icon from "../components/Icon";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
@@ -23,6 +24,7 @@ export default function FavoriteBoards() {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load favorite boards. Please try again.");
       });
     return () => {
       active = false;

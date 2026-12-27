@@ -4,6 +4,7 @@ import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import { getUpcomingEvents } from "../data/storage";
 import type { UpcomingEvent } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 const MAX_EVENTS = 5;
 const WINDOW_DAYS = 30;
@@ -35,6 +36,7 @@ export default function UpcomingEvents() {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load upcoming events. Please try again.");
       });
     return () => {
       active = false;

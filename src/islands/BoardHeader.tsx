@@ -4,6 +4,7 @@ import { sharedSignal } from "noxt/runtime";
 import { getBoard } from "../data/storage";
 import type { Board } from "../data/models";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 export default function BoardHeader({ boardId }: { boardId: string }) {
   const resolvedBoardId =
@@ -30,6 +31,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
       .catch(() => {
         if (!active) return;
         setLoadedBoardId(resolvedBoardId);
+        showToast("Could not load board. Please try again.");
       });
     return () => {
       active = false;

@@ -4,6 +4,7 @@ import { sharedSignal } from "noxt/runtime";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 import NoteBlock from "./NoteBlock";
 import TodoBlock from "./TodoBlock";
 import MediaBlock from "./MediaBlock";
@@ -52,6 +53,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
       .catch(() => {
         if (!active) return;
         setLoadedBoardId(resolvedBoardId);
+        showToast("Could not load blocks. Please try again.");
       });
     return () => {
       active = false;

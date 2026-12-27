@@ -7,6 +7,7 @@ import type { Board } from "../data/models";
 import Input from "../components/ui/Input";
 import SearchResults from "../components/SearchResults";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 export default function BoardSearch() {
   const [query, setQuery] = useState("");
@@ -25,6 +26,7 @@ export default function BoardSearch() {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load search. Please try again.");
       });
     return () => {
       active = false;

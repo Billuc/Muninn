@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { useUtilsContext } from "noxt/runtime";
 import Icon from "./Icon";
+import Toast from "./Toast";
 import type { IconName } from "./Icon";
 import {
   COLOR_MODE_STORAGE_KEY,
@@ -130,6 +131,7 @@ export default function AppShell({
         />
       </head>
       <body>
+        <Toast />
         <div class="app-shell">
           <aside class="sidebar">
             <a href={page("/")} class="sidebar-logo">

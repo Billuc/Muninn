@@ -23,6 +23,7 @@ import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayP
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
 import SkeletonLoader from "../components/SkeletonLoader";
+import { showToast } from "../components/toast";
 
 type ViewMode = "month" | "week";
 
@@ -71,6 +72,7 @@ export default function CalendarView() {
       .catch(() => {
         if (!active) return;
         setLoading(false);
+        showToast("Could not load calendar. Please try again.");
       });
     return () => {
       active = false;
