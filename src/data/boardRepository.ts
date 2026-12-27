@@ -1,7 +1,8 @@
+import { sharedSignal } from "noxt/runtime";
 import { database } from "./database";
 import type { Database } from "./database";
 import type { Board, MediaRecord } from "./models";
-import { publishBoard, sharedSlot } from "./boardSignals";
+import { publishBoard } from "./boardSignals";
 import createWriteQueue from "./writeQueue";
 import { showToast } from "../components/toast";
 
@@ -255,14 +256,14 @@ function registerFlushListeners(repository: Repository): void {
 
 /**
  * The per-window repository singleton, created lazily on first use in the
- * browser and shared between island bundles through a signal slot so every
+ * browser and shared between island bundles through a shared signal so every
  * island serializes writes and schedules patches on the same instance.
  */
 export function getBoardRepository(): Repository {
   if (typeof window === "undefined") {
     throw new Error("The board repository is only available in the browser.");
   }
-  const slot = sharedSlot<Repository | null>("muninn:boardRepository", null);
+  const slot = sharedSignal<Repository | null>("muninn:boardRepository", null);
   if (slot.value) return slot.value;
   const created = createDefaultRepository();
   slot.value = created;

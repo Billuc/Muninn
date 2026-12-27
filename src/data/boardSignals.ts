@@ -25,14 +25,3 @@ export function boardDataRevision() {
 export function publishBoard(): void {
   boardDataRevision().value += 1;
 }
-
-/**
- * A per-window slot for sharing one lazily created object between island
- * bundles: the first bundle to read the slot stores the value, and every
- * other bundle reuses it through the shared signal. Used for the board
- * repository singleton so all islands share one write queue and one patch
- * schedule (see getBoardRepository in src/data/boardRepository.ts).
- */
-export function sharedSlot<T>(key: string, initialValue: T) {
-  return sharedSignal(key, initialValue);
-}
