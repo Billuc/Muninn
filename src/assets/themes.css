@@ -99,10 +99,10 @@
 
 [data-theme="daydream"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #100c1a;
-  --color-surface: #191324;
-  --color-surface-hover: #241b33;
-  --color-surface-active: #30243f;
+  --color-bg: #0b0814;
+  --color-surface: #110d1b;
+  --color-surface-hover: #1c1529;
+  --color-surface-active: #271d38;
   --color-text: #f2edf7;
   --color-text-muted: #b7abc4;
   --color-primary: #c5b2e6;
@@ -130,10 +130,10 @@
 
 [data-theme="sunset"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #150e12;
-  --color-surface: #1f1519;
-  --color-surface-hover: #2b1e24;
-  --color-surface-active: #3a2830;
+  --color-bg: #0f090c;
+  --color-surface: #170f13;
+  --color-surface-hover: #22171d;
+  --color-surface-active: #2e1f26;
   --color-text: #f8edef;
   --color-text-muted: #c5aeb4;
   --color-primary: #eda0b5;
@@ -161,10 +161,10 @@
 
 [data-theme="lagoon"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #0a1416;
-  --color-surface: #122022;
-  --color-surface-hover: #1b2e31;
-  --color-surface-active: #264045;
+  --color-bg: #071012;
+  --color-surface: #0d181a;
+  --color-surface-hover: #152527;
+  --color-surface-active: #1e3438;
   --color-text: #eaf5f2;
   --color-text-muted: #a3bfba;
   --color-primary: #8bd4cb;
