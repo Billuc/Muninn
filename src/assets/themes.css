@@ -125,7 +125,7 @@
   --color-token-function: #9dbbf5;
   --color-token-operator: #f0a3b1;
   --color-token-punctuation: #c5b8d2;
-  --app-background: linear-gradient(135deg, #452e78 0%, #3d2f63 55%, #24407a 100%);
+  --app-background: linear-gradient(135deg, #452e78 0%, #353779 55%, #24407a 100%);
 }
 
 [data-theme="sunset"][data-color-mode="dark"] {
@@ -156,7 +156,7 @@
   --color-token-function: #a9bff2;
   --color-token-operator: #f0a08f;
   --color-token-punctuation: #d5bec4;
-  --app-background: linear-gradient(135deg, #6b3a48 0%, #4d3542 55%, #523d66 100%);
+  --app-background: linear-gradient(135deg, #6b3a48 0%, #5f3c57 55%, #523d66 100%);
 }
 
 [data-theme="lagoon"][data-color-mode="dark"] {
@@ -187,7 +187,7 @@
   --color-token-function: #a9bff2;
   --color-token-operator: #efa3a8;
   --color-token-punctuation: #b7cdca;
-  --app-background: linear-gradient(135deg, #276458 0%, #24454a 55%, #275578 100%);
+  --app-background: linear-gradient(135deg, #276458 0%, #275d68 55%, #275578 100%);
 }
 
 [data-theme="daydream"],
