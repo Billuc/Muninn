@@ -19,6 +19,7 @@ import Button from "../components/ui/Button";
 import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
+import CalendarMonthYearDialog from "../components/CalendarMonthYearDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
@@ -55,6 +56,7 @@ export default function CalendarView() {
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const revision = sharedSignal("muninn:boardsRevision", 0);
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
@@ -135,7 +137,23 @@ export default function CalendarView() {
         <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
           <Icon name="chevron-left" />
         </IconButton>
-        <h2 class="calendar-label">{label}</h2>
+        <h2 class={view === "month" ? "calendar-label is-interactive" : "calendar-label"}>
+          {view === "month" ? (
+            <button
+              type="button"
+              class="calendar-label-button"
+              aria-label={`Choose month and year, currently ${label}`}
+              aria-haspopup="dialog"
+              title="Choose month and year"
+              onClick={() => setMonthPickerOpen(true)}
+            >
+              {label}
+              <Icon name="arrow-down" />
+            </button>
+          ) : (
+            label
+          )}
+        </h2>
         <IconButton label="Next" size="sm" onClick={() => move(1)}>
           <Icon name="chevron-right" />
         </IconButton>
@@ -237,6 +255,15 @@ export default function CalendarView() {
           its board.
         </p>
       )}
+
+      {monthPickerOpen ? (
+        <CalendarMonthYearDialog
+          year={anchorParts.year}
+          month={anchorParts.month}
+          onNavigate={move}
+          onClose={() => setMonthPickerOpen(false)}
+        />
+      ) : null}
 
       {creating ? (
         <CalendarEventDialog
