@@ -9,6 +9,7 @@ import {
   dayStart,
   groupOccurrencesByDay,
   localDayKey,
+  monthDelta,
   monthGrid,
   parseDayKey,
   shiftDayKey,
@@ -20,10 +21,10 @@ import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
+import CalendarMonthPicker from "../components/CalendarMonthPicker";
+import CalendarViewToggle, { type CalendarViewMode } from "../components/CalendarViewToggle";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
-
-type ViewMode = "month" | "week";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -50,7 +51,7 @@ function formatTime(instant: string): string {
 
 export default function CalendarView() {
   const [boards, setBoards] = useState<Board[]>([]);
-  const [view, setView] = useState<ViewMode>("month");
+  const [view, setView] = useState<CalendarViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -111,13 +112,19 @@ export default function CalendarView() {
     setAnchor((current) => shiftDayKey(current, delta * 7));
   }
 
+  function selectMonth(year: number, month: number) {
+    const delta = monthDelta(anchorParts.year, anchorParts.month, year, month);
+    if (delta !== 0) move(delta);
+  }
+
   function showToday() {
     animateGrid("fade");
     setSelectedDay(null);
     setAnchor(localDayKey(new Date()));
   }
 
-  function changeView(next: ViewMode) {
+  function changeView(next: CalendarViewMode) {
+    if (next === view) return;
     animateGrid("fade");
     setSelectedDay(null);
     setView(next);
@@ -132,46 +139,51 @@ export default function CalendarView() {
   return (
     <section class="calendar">
       <div class="row row-wrap calendar-toolbar">
-        <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
-          <Icon name="chevron-left" />
-        </IconButton>
-        <h2 class="calendar-label">{label}</h2>
-        <IconButton label="Next" size="sm" onClick={() => move(1)}>
-          <Icon name="chevron-right" />
-        </IconButton>
-        <Button variant="secondary" size="sm" onClick={showToday}>
-          Today
-        </Button>
-        <select
-          class="input calendar-filter"
-          aria-label="View"
-          value={view}
-          onChange={(event) => changeView((event.target as HTMLSelectElement).value as ViewMode)}
-        >
-          <option value="month">Month</option>
-          <option value="week">Week</option>
-        </select>
-        <select
-          class="input calendar-filter"
-          aria-label="Board"
-          value={boardId}
-          onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
-        >
-          <option value="all">All boards</option>
-          {boards.map((board) => (
-            <option key={board.id} value={board.id}>
-              {board.title}
-            </option>
-          ))}
-        </select>
-        <Button
-          variant="primary"
-          size="sm"
-          class="calendar-new-event"
-          onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
-        >
-          New event
-        </Button>
+        <div class="calendar-toolbar-primary">
+          <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
+            <Icon name="chevron-left" />
+          </IconButton>
+          {view === "month" ? (
+            <CalendarMonthPicker
+              year={anchorParts.year}
+              month={anchorParts.month}
+              label={label}
+              onSelect={selectMonth}
+            />
+          ) : (
+            <h2 class="calendar-label">{label}</h2>
+          )}
+          <IconButton label="Next" size="sm" onClick={() => move(1)}>
+            <Icon name="chevron-right" />
+          </IconButton>
+          <Button variant="secondary" size="sm" onClick={showToday}>
+            Today
+          </Button>
+        </div>
+        <div class="calendar-toolbar-secondary">
+          <CalendarViewToggle view={view} onChange={changeView} />
+          <select
+            class="input calendar-filter"
+            aria-label="Board"
+            value={boardId}
+            onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
+          >
+            <option value="all">All boards</option>
+            {boards.map((board) => (
+              <option key={board.id} value={board.id}>
+                {board.title}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="primary"
+            size="sm"
+            class="calendar-new-event"
+            onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
+          >
+            New event
+          </Button>
+        </div>
       </div>
 
       <div class="calendar-grid-viewport">

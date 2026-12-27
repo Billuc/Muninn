@@ -59,6 +59,19 @@ export function shiftMonth(
   return { year: nextYear, month: total - nextYear * 12 + 1 };
 }
 
+export function monthDelta(
+  fromYear: number,
+  fromMonth: number,
+  toYear: number,
+  toMonth: number,
+): number {
+  return (toYear - fromYear) * 12 + toMonth - fromMonth;
+}
+
+export function yearRange(centerYear: number, radius = 10): number[] {
+  return Array.from({ length: radius * 2 + 1 }, (_, index) => centerYear - radius + index);
+}
+
 /** Monday-based index of the weekday of a day key, 0 for Monday. */
 function weekdayIndex(key: string): number {
   const { year, month, day } = parseDayKey(key);
