@@ -2,7 +2,7 @@ import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { Board, EventBlock as EventBlockData } from "../data/models";
 import { createId } from "../data/storage";
-import { boardService } from "../services/boardService";
+import useBoardService from "./useBoardService";
 import { localTimeZone } from "../data/recurrence";
 import { isEventEndValid, isEventTimingValid } from "../data/eventTiming";
 import { localDayKey } from "../data/calendar";
@@ -53,6 +53,7 @@ export default function CalendarEventDialog({
 }: CalendarEventDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [targetBoardId, setTargetBoardId] = useState(boards[0]?.id ?? "");
+  const service = useBoardService(targetBoardId);
   const [draft, setDraft] = useState<Draft>(() =>
     newDraft(initialDayKey ?? localDayKey(new Date())),
   );
@@ -69,7 +70,7 @@ export default function CalendarEventDialog({
 
   async function save() {
     if (!isEventTimingValid(draft) || !targetBoardId) return;
-    const updated = await boardService.addBlock(targetBoardId, blockOf(draft, emptyEventBlock()));
+    const updated = await service.addBlock(blockOf(draft, emptyEventBlock()));
     if (updated) onClose();
   }
 

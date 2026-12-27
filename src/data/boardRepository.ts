@@ -14,7 +14,7 @@ type Deps = {
 
 type Options = { debounceMs?: number };
 export type NewBoard = Omit<Board, "updatedAt"> & { updatedAt?: number };
-type MaybePromise<T> = T | Promise<T>;
+export type MaybePromise<T> = T | Promise<T>;
 export type PatchResult<T> = { board: Board; result: T; save?: boolean };
 type Pending = {
   boardId: string;
@@ -81,7 +81,7 @@ class BoardRepository {
     });
   }
 
-  private async patchBoard(
+  async patchBoard(
     boardId: string,
     fn: (board: Board) => MaybePromise<Board | undefined>,
   ): Promise<Board | undefined> {
