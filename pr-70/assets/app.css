@@ -2303,18 +2303,13 @@ body.reorder-dragging {
   background: var(--color-surface-active);
 }
 
-.skeleton-loader-item::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, var(--color-surface-hover), transparent);
-  transform: translateX(-100%);
-  animation: skeleton-loader-shimmer 1.5s infinite;
-}
-
 @keyframes skeleton-loader-shimmer {
+  from {
+    background-position: 0 0;
+  }
+
   to {
-    transform: translateX(100%);
+    background-position: 144px 144px;
   }
 }
 
@@ -2432,6 +2427,18 @@ body.reorder-dragging {
   margin-bottom: var(--space-2);
 }
 
+.skeleton-loader .skeleton-loader-item {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-hover) 0px,
+    var(--color-surface-active) 36px,
+    var(--color-border-strong) 72px,
+    var(--color-surface-active) 108px,
+    var(--color-surface-hover) 144px
+  );
+  animation: skeleton-loader-shimmer 2s ease-in-out infinite alternate;
+}
+
 .board-search-skeleton {
   margin-top: var(--space-4);
 }
@@ -2467,9 +2474,7 @@ body.reorder-dragging {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-loader-item::after {
+  .skeleton-loader .skeleton-loader-item {
     animation: none;
-    transform: none;
-    opacity: 0.45;
   }
 }
