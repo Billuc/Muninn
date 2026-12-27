@@ -22,10 +22,9 @@ import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
 import CalendarMonthPicker from "../components/CalendarMonthPicker";
+import CalendarViewToggle, { type CalendarViewMode } from "../components/CalendarViewToggle";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
-
-type ViewMode = "month" | "week";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -52,7 +51,7 @@ function formatTime(instant: string): string {
 
 export default function CalendarView() {
   const [boards, setBoards] = useState<Board[]>([]);
-  const [view, setView] = useState<ViewMode>("month");
+  const [view, setView] = useState<CalendarViewMode>("month");
   const [anchor, setAnchor] = useState(() => localDayKey(new Date()));
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -124,7 +123,8 @@ export default function CalendarView() {
     setAnchor(localDayKey(new Date()));
   }
 
-  function changeView(next: ViewMode) {
+  function changeView(next: CalendarViewMode) {
+    if (next === view) return;
     animateGrid("fade");
     setSelectedDay(null);
     setView(next);
@@ -158,15 +158,7 @@ export default function CalendarView() {
         <Button variant="secondary" size="sm" onClick={showToday}>
           Today
         </Button>
-        <select
-          class="input calendar-filter"
-          aria-label="View"
-          value={view}
-          onChange={(event) => changeView((event.target as HTMLSelectElement).value as ViewMode)}
-        >
-          <option value="month">Month</option>
-          <option value="week">Week</option>
-        </select>
+        <CalendarViewToggle view={view} onChange={changeView} />
         <select
           class="input calendar-filter"
           aria-label="Board"

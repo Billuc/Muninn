@@ -10,6 +10,7 @@ const iconAssets = {
   "arrow-up-down": "/assets/icons/arrow-up-down.svg",
   "calendar-days": "/assets/icons/calendar-days.svg",
   "calendar-plus": "/assets/icons/calendar-plus.svg",
+  "calendar-week": "/assets/icons/calendar-week.svg",
   check: "/assets/icons/check.svg",
   "check-check": "/assets/icons/check-check.svg",
   "chevron-left": "/assets/icons/chevron-left.svg",
