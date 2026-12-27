@@ -47,7 +47,6 @@ src
 -> assets : static assets like images and stylesheets
 -> components : component that are shared between islands or pages or components used in islands that aren't islands
 -> data : data-related sources
--> services : application services that implement board use cases
 -> islands : Preact-components to be rendered on the client-side
 -> media : media-related sources
 -> pages : Preact-components defining the pages of the application
@@ -63,10 +62,11 @@ serve.ts : the script that starts the dev server
 
 ## Board data access
 
-- Repositories in `src/data` are limited to generic CRUD and patch infrastructure, including patch scheduling, flushing, and error reporting. Domain use cases such as `reorderBlock`, `moveBlock`, `addBlock`, `updateBoardMeta`, and `setFavorite` belong in `src/services`, not in repositories.
-- Repository singletons must be constructed lazily in the browser and shared per window through the signal slots in `boardSignals.ts`. Never construct independent repository singletons in islands, components, or hooks.
-- Islands and component hooks must not import or expose repositories. Access them only through `src/services/boardService.ts` or the binding hook `src/components/useBoardService.ts`. Do not create `useBoardRepository`-style hooks.
-- Services own use-case logic and must perform read-modify-write operations through repository patch/delete critical sections so serialization, commit-order publishing, and error handling remain intact.
+- Writes go through the service hook `src/components/useBoardService.ts` only: it owns the domain use cases (`addBlock`, `reorderBlock`, `updateBoardMeta`, `setFavorite`, ...) and binds them to a board id. Islands and components must not import the repository or `src/data/database.ts` directly, and no `useBoardRepository`-style hooks.
+- Reads go through `src/data/storage.ts`. Islands re-read when the board data revision signal (see `boardDataRevision` in `src/data/boardSignals.ts`) changes.
+- The repository in `src/data/boardRepository.ts` is limited to generic CRUD and patch infrastructure: serialized writes, patch critical sections, patch scheduling, flushing, and error reporting. Use cases must perform read-modify-write operations through its patch/delete critical sections so serialization, commit-order publishing, and error handling remain intact.
+- The repository singleton is constructed lazily in the browser (`getBoardRepository`) and shared per window through the signal slot in `boardSignals.ts`, so all island bundles share one write queue and patch schedule. Never construct independent repository singletons in islands, components, or hooks.
+- Cross-island sync works through the revision signal in `src/data/boardSignals.ts`: the repository bumps it after every committed write (`publishBoard`) and islands re-read via `src/data/storage.ts`. Debounced patches (`schedule`) are flushed on component unmount and when the page is hidden or closed.
 - Keep repository fields TypeScript `private`, not JavaScript `#private`, so an instance created by one bundle remains usable by another bundle sharing the signal slot.
 
 Here are coding guidelines to follow:
