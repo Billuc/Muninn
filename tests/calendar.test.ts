@@ -7,6 +7,7 @@ import {
   dayStart,
   groupOccurrencesByDay,
   localDayKey,
+  monthDelta,
   monthGrid,
   parseDayKey,
   shiftDayKey,
@@ -77,6 +78,17 @@ test("month shifting rolls the year over", () => {
   assert.deepEqual(shiftMonth(2026, 12, 1), { year: 2027, month: 1 });
   assert.deepEqual(shiftMonth(2026, 1, -1), { year: 2025, month: 12 });
   assert.deepEqual(shiftMonth(2026, 5, 0), { year: 2026, month: 5 });
+});
+
+test("month delta selects a distant month in either direction", () => {
+  const forward = monthDelta(2026, 5, 2028, 2);
+  const backward = monthDelta(2026, 5, 2024, 11);
+
+  assert.equal(forward, 21);
+  assert.equal(backward, -18);
+  assert.deepEqual(shiftMonth(2026, 5, forward), { year: 2028, month: 2 });
+  assert.deepEqual(shiftMonth(2026, 5, backward), { year: 2024, month: 11 });
+  assert.equal(monthDelta(2026, 5, 2026, 5), 0);
 });
 
 test("day keys round-trip through parsing and building", () => {

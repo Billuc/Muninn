@@ -9,6 +9,7 @@ import {
   dayStart,
   groupOccurrencesByDay,
   localDayKey,
+  monthDelta,
   monthGrid,
   parseDayKey,
   shiftDayKey,
@@ -20,6 +21,7 @@ import IconButton from "../components/ui/IconButton";
 import Icon from "../components/Icon";
 import CalendarEventDialog from "../components/CalendarEventDialog";
 import CalendarDayPanel, { type DayEventEntry } from "../components/CalendarDayPanel";
+import CalendarMonthPicker from "../components/CalendarMonthPicker";
 import useCalendarSwipe from "../components/useCalendarSwipe";
 import useCalendarGridAnimation from "../components/useCalendarGridAnimation";
 
@@ -111,6 +113,11 @@ export default function CalendarView() {
     setAnchor((current) => shiftDayKey(current, delta * 7));
   }
 
+  function selectMonth(year: number, month: number) {
+    const delta = monthDelta(anchorParts.year, anchorParts.month, year, month);
+    if (delta !== 0) move(delta);
+  }
+
   function showToday() {
     animateGrid("fade");
     setSelectedDay(null);
@@ -135,7 +142,16 @@ export default function CalendarView() {
         <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
           <Icon name="chevron-left" />
         </IconButton>
-        <h2 class="calendar-label">{label}</h2>
+        {view === "month" ? (
+          <CalendarMonthPicker
+            year={anchorParts.year}
+            month={anchorParts.month}
+            label={label}
+            onSelect={selectMonth}
+          />
+        ) : (
+          <h2 class="calendar-label">{label}</h2>
+        )}
         <IconButton label="Next" size="sm" onClick={() => move(1)}>
           <Icon name="chevron-right" />
         </IconButton>
