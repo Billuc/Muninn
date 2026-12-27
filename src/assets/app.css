@@ -1250,6 +1250,21 @@ body.reorder-dragging {
   margin-bottom: var(--space-4);
 }
 
+.calendar-toolbar-primary,
+.calendar-toolbar-secondary {
+  display: contents;
+}
+
+.calendar-toolbar-primary > .button,
+.calendar-toolbar-secondary > .button,
+.calendar-toolbar-secondary > .calendar-view-toggle {
+  flex: 0 0 auto;
+}
+
+.calendar-toolbar-secondary > .calendar-filter {
+  flex: 1 1 120px;
+}
+
 .calendar-filter,
 .calendar-new-event {
   height: 32px;
@@ -1268,7 +1283,7 @@ body.reorder-dragging {
   height: 36px;
   padding: 1px;
   border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
 }
 
@@ -1281,7 +1296,7 @@ body.reorder-dragging {
   min-width: 32px;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -2312,7 +2327,17 @@ body.reorder-dragging {
   }
 
   .calendar-toolbar {
+    display: grid;
     gap: var(--space-2);
+  }
+
+  .calendar-toolbar-primary,
+  .calendar-toolbar-secondary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
   }
 
   .dashboard {

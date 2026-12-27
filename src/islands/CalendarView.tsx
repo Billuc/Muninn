@@ -139,47 +139,51 @@ export default function CalendarView() {
   return (
     <section class="calendar">
       <div class="row row-wrap calendar-toolbar">
-        <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
-          <Icon name="chevron-left" />
-        </IconButton>
-        {view === "month" ? (
-          <CalendarMonthPicker
-            year={anchorParts.year}
-            month={anchorParts.month}
-            label={label}
-            onSelect={selectMonth}
-          />
-        ) : (
-          <h2 class="calendar-label">{label}</h2>
-        )}
-        <IconButton label="Next" size="sm" onClick={() => move(1)}>
-          <Icon name="chevron-right" />
-        </IconButton>
-        <Button variant="secondary" size="sm" onClick={showToday}>
-          Today
-        </Button>
-        <CalendarViewToggle view={view} onChange={changeView} />
-        <select
-          class="input calendar-filter"
-          aria-label="Board"
-          value={boardId}
-          onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
-        >
-          <option value="all">All boards</option>
-          {boards.map((board) => (
-            <option key={board.id} value={board.id}>
-              {board.title}
-            </option>
-          ))}
-        </select>
-        <Button
-          variant="primary"
-          size="sm"
-          class="calendar-new-event"
-          onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
-        >
-          New event
-        </Button>
+        <div class="calendar-toolbar-primary">
+          <IconButton label="Previous" size="sm" onClick={() => move(-1)}>
+            <Icon name="chevron-left" />
+          </IconButton>
+          {view === "month" ? (
+            <CalendarMonthPicker
+              year={anchorParts.year}
+              month={anchorParts.month}
+              label={label}
+              onSelect={selectMonth}
+            />
+          ) : (
+            <h2 class="calendar-label">{label}</h2>
+          )}
+          <IconButton label="Next" size="sm" onClick={() => move(1)}>
+            <Icon name="chevron-right" />
+          </IconButton>
+          <Button variant="secondary" size="sm" onClick={showToday}>
+            Today
+          </Button>
+        </div>
+        <div class="calendar-toolbar-secondary">
+          <CalendarViewToggle view={view} onChange={changeView} />
+          <select
+            class="input calendar-filter"
+            aria-label="Board"
+            value={boardId}
+            onChange={(event) => setBoardId((event.target as HTMLSelectElement).value)}
+          >
+            <option value="all">All boards</option>
+            {boards.map((board) => (
+              <option key={board.id} value={board.id}>
+                {board.title}
+              </option>
+            ))}
+          </select>
+          <Button
+            variant="primary"
+            size="sm"
+            class="calendar-new-event"
+            onClick={() => setCreating({ dayKey: selectedDay ?? undefined })}
+          >
+            New event
+          </Button>
+        </div>
       </div>
 
       <div class="calendar-grid-viewport">
