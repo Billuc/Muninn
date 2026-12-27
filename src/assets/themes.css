@@ -99,10 +99,10 @@
 
 [data-theme="daydream"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #17141f;
-  --color-surface: #211c2c;
-  --color-surface-hover: #2c2539;
-  --color-surface-active: #382e48;
+  --color-bg: #100c1a;
+  --color-surface: #191324;
+  --color-surface-hover: #241b33;
+  --color-surface-active: #30243f;
   --color-text: #f2edf7;
   --color-text-muted: #b7abc4;
   --color-primary: #c5b2e6;
@@ -125,15 +125,15 @@
   --color-token-function: #9dbbf5;
   --color-token-operator: #f0a3b1;
   --color-token-punctuation: #c5b8d2;
-  --app-background: linear-gradient(135deg, #251a35 0%, #17141f 55%, #1b2438 100%);
+  --app-background: linear-gradient(135deg, #452e78 0%, #3d2f63 55%, #24407a 100%);
 }
 
 [data-theme="sunset"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #1d1416;
-  --color-surface: #291d20;
-  --color-surface-hover: #35252a;
-  --color-surface-active: #422e34;
+  --color-bg: #150e12;
+  --color-surface: #1f1519;
+  --color-surface-hover: #2b1e24;
+  --color-surface-active: #3a2830;
   --color-text: #f8edef;
   --color-text-muted: #c5aeb4;
   --color-primary: #eda0b5;
@@ -156,15 +156,15 @@
   --color-token-function: #a9bff2;
   --color-token-operator: #f0a08f;
   --color-token-punctuation: #d5bec4;
-  --app-background: linear-gradient(135deg, #3a2027 0%, #1d1416 55%, #302238 100%);
+  --app-background: linear-gradient(135deg, #6b3a48 0%, #4d3542 55%, #523d66 100%);
 }
 
 [data-theme="lagoon"][data-color-mode="dark"] {
   color-scheme: dark;
-  --color-bg: #101b1c;
-  --color-surface: #172627;
-  --color-surface-hover: #1f3333;
-  --color-surface-active: #294141;
+  --color-bg: #0a1416;
+  --color-surface: #122022;
+  --color-surface-hover: #1b2e31;
+  --color-surface-active: #264045;
   --color-text: #eaf5f2;
   --color-text-muted: #a3bfba;
   --color-primary: #8bd4cb;
@@ -187,7 +187,7 @@
   --color-token-function: #a9bff2;
   --color-token-operator: #efa3a8;
   --color-token-punctuation: #b7cdca;
-  --app-background: linear-gradient(135deg, #17352f 0%, #101b1c 55%, #172b3a 100%);
+  --app-background: linear-gradient(135deg, #276458 0%, #24454a 55%, #275578 100%);
 }
 
 [data-theme="daydream"],
