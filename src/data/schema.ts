@@ -28,8 +28,10 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       media: declareStore("id", "name", "type", "createdAt", "~blob"),
     },
     upgrade: (tx) => {
-      void tx.table<Board>("boards").each((board, cursor) => {
-        cursor.update({ ...board, favorite: false });
+      // Rows at this version predate the current Board shape; preserve
+      // their stored fields and only add the new column.
+      void tx.table("boards").each((board, cursor) => {
+        cursor.update({ ...(board as Record<string, unknown>), favorite: false });
       });
     },
   })
@@ -47,8 +49,10 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       media: declareStore("id", "name", "type", "createdAt", "~blob"),
     },
     upgrade: (tx) => {
-      void tx.table<Board>("boards").each((board, cursor) => {
-        cursor.update({ ...board, tags: [] });
+      // Rows at this version predate the current Board shape; preserve
+      // their stored fields and only add the new column.
+      void tx.table("boards").each((board, cursor) => {
+        cursor.update({ ...(board as Record<string, unknown>), tags: [] });
       });
     },
   })
