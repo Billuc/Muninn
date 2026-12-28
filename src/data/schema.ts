@@ -9,15 +9,6 @@ type Tables = {
   media: MediaRecord;
 };
 
-/**
- * Board row as stored by older versions, before the favorite and tags
- * columns existed. Backfills keep values a newer version already wrote.
- */
-type LegacyBoard = Omit<Board, "favorite" | "tags"> & {
-  favorite?: boolean;
-  tags?: string[];
-};
-
 export const schema = schemaBuilder<Tables>(DB_NAME)
   .migrate({
     stores: {
@@ -37,8 +28,8 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       media: declareStore("id", "name", "type", "createdAt", "~blob"),
     },
     upgrade: (tx) => {
-      void tx.table<LegacyBoard>("boards").each((board, cursor) => {
-        cursor.update({ ...board, favorite: board.favorite ?? false });
+      void tx.table<Board>("boards").each((board, cursor) => {
+        cursor.update({ ...board, favorite: false });
       });
     },
   })
@@ -56,8 +47,8 @@ export const schema = schemaBuilder<Tables>(DB_NAME)
       media: declareStore("id", "name", "type", "createdAt", "~blob"),
     },
     upgrade: (tx) => {
-      void tx.table<LegacyBoard>("boards").each((board, cursor) => {
-        cursor.update({ ...board, tags: board.tags ?? [] });
+      void tx.table<Board>("boards").each((board, cursor) => {
+        cursor.update({ ...board, tags: [] });
       });
     },
   })

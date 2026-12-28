@@ -65,17 +65,3 @@ export function filterByTag(boards: Board[], tag: string | null): Board[] {
   if (!key) return boards;
   return boards.filter((board) => board.tags.some((item) => tagKey(item) === key));
 }
-
-/**
- * Tag suggestions for the autocomplete: existing tags matching the query
- * (substring, case-insensitive), excluding tags already selected, capped at
- * eight entries.
- */
-export function suggestTags(existing: string[], query: string, selected: string[]): string[] {
-  const key = tagKey(normalizeTag(query));
-  const chosen = new Set(selected.map(tagKey));
-  return existing
-    .filter((tag) => !chosen.has(tagKey(tag)))
-    .filter((tag) => !key || tagKey(tag).includes(key))
-    .slice(0, 8);
-}

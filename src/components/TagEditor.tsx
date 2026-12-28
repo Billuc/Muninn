@@ -1,6 +1,6 @@
 import { h } from "preact";
-import { useId, useState } from "preact/hooks";
-import { addTag, removeTag, suggestTags } from "../data/tags";
+import { useState } from "preact/hooks";
+import { addTag, removeTag } from "../data/tags";
 import Badge from "./ui/Badge";
 import Icon from "./Icon";
 import IconButton from "./ui/IconButton";
@@ -8,20 +8,12 @@ import Input from "./ui/Input";
 
 type TagEditorProps = {
   tags: string[];
-  suggestions: string[];
   onChange: (tags: string[]) => void;
   label?: string;
 };
 
-export default function TagEditor({
-  tags,
-  suggestions,
-  onChange,
-  label = "Add a tag",
-}: TagEditorProps) {
+export default function TagEditor({ tags, onChange, label = "Add a tag" }: TagEditorProps) {
   const [draft, setDraft] = useState("");
-  const listId = useId();
-  const matches = suggestTags(suggestions, draft, tags);
 
   function commit() {
     const next = addTag(tags, draft);
@@ -58,17 +50,11 @@ export default function TagEditor({
         value={draft}
         placeholder="Add tag…"
         ariaLabel={label}
-        list={listId}
         class="tag-editor-input"
         onInput={(event) => setDraft((event.target as HTMLInputElement).value)}
         onKeyDown={onKeyDown}
         onBlur={commit}
       />
-      <datalist id={listId}>
-        {matches.map((tag) => (
-          <option key={tag} value={tag} />
-        ))}
-      </datalist>
     </div>
   );
 }

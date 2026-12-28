@@ -7,7 +7,6 @@ import TagEditor from "./TagEditor";
 type BoardEditDialogProps = {
   initialTitle: string;
   initialTags: string[];
-  suggestions: string[];
   onSave: (title: string, tags: string[]) => void;
   onClose: () => void;
 };
@@ -15,7 +14,6 @@ type BoardEditDialogProps = {
 export default function BoardEditDialog({
   initialTitle,
   initialTags,
-  suggestions,
   onSave,
   onClose,
 }: BoardEditDialogProps) {
@@ -44,7 +42,7 @@ export default function BoardEditDialog({
           onInput={(event) => setTitle((event.target as HTMLInputElement).value)}
           aria-label="Board title"
         />
-        <TagEditor tags={tags} suggestions={suggestions} onChange={setTags} label="Board tags" />
+        <TagEditor tags={tags} onChange={setTags} label="Board tags" />
         <div class="board-edit-actions">
           <Button variant="primary" size="sm" type="submit">
             Save

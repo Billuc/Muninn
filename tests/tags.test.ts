@@ -8,7 +8,6 @@ import {
   normalizeTag,
   normalizeTags,
   removeTag,
-  suggestTags,
 } from "../src/data/tags";
 import type { Board } from "../src/data/models";
 
@@ -71,18 +70,4 @@ test("filterByTag keeps only boards carrying the tag, case-insensitively", () =>
     filterByTag(boards, "trip").map((item) => item.id),
     ["a", "c"],
   );
-});
-
-test("suggestTags matches the query and excludes selected tags", () => {
-  const existing = ["apple", "apricot", "banana", "Work"];
-
-  assert.deepEqual(suggestTags(existing, "ap", []), ["apple", "apricot"]);
-  assert.deepEqual(suggestTags(existing, "", ["apple"]), ["apricot", "banana", "Work"]);
-  assert.deepEqual(suggestTags(existing, "zzz", []), []);
-});
-
-test("suggestTags caps the number of suggestions", () => {
-  const existing = Array.from({ length: 12 }, (_, index) => `tag-${index}`);
-
-  assert.equal(suggestTags(existing, "tag", []).length, 8);
 });

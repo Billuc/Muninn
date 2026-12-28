@@ -83,7 +83,6 @@ export default function BoardList() {
               key={board.id}
               board={board}
               href={page("/board", { id: board.id })}
-              suggestions={allTags}
               editingTags={editingTags === board.id}
               onToggleFavorite={() => toggleFavorite(board)}
               onDelete={() => remove(board)}

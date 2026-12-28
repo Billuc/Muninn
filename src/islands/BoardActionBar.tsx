@@ -1,8 +1,7 @@
 import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
-import { createId, boardDeletionMessage, getBoard, getBoards } from "../data/storage";
-import { collectTags } from "../data/tags";
+import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
 import { BLOCK_TYPE_ADD_ICONS } from "../data/blockPresentation";
@@ -53,7 +52,6 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [allTags, setAllTags] = useState<string[]>([]);
   const revision = sharedSignal("muninn:boardRevision", 0);
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
@@ -82,20 +80,6 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
       active = false;
     };
   }, [resolvedBoardId, revision.value]);
-
-  useEffect(() => {
-    let active = true;
-    getBoards()
-      .then((boards) => {
-        if (active) setAllTags(collectTags(boards));
-      })
-      .catch(() => {
-        // Suggestions are optional; the editor still accepts free-form tags.
-      });
-    return () => {
-      active = false;
-    };
-  }, [revision.value]);
 
   if (resolvedBoardId !== loadedBoardId) {
     return (
@@ -230,7 +214,6 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
         <BoardEditDialog
           initialTitle={board.title}
           initialTags={board.tags}
-          suggestions={allTags}
           onSave={saveEdit}
           onClose={() => setEditing(false)}
         />

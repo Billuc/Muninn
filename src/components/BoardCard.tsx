@@ -8,7 +8,6 @@ import TagEditor from "./TagEditor";
 type BoardCardProps = {
   board: Board;
   href: string;
-  suggestions: string[];
   editingTags: boolean;
   onToggleFavorite: () => void;
   onDelete: () => void;
@@ -20,7 +19,6 @@ type BoardCardProps = {
 export default function BoardCard({
   board,
   href,
-  suggestions,
   editingTags,
   onToggleFavorite,
   onDelete,
@@ -52,7 +50,6 @@ export default function BoardCard({
         {editingTags ? (
           <TagEditor
             tags={board.tags}
-            suggestions={suggestions}
             onChange={onTagsChange}
             label={`Add a tag to ${board.title}`}
           />
