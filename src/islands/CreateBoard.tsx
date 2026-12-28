@@ -2,7 +2,7 @@ import { Fragment, h } from "preact";
 import { useState } from "preact/hooks";
 import { createId } from "../data/storage";
 import type { Board } from "../data/models";
-import { boardService } from "../services/boardService";
+import useBoardService from "../components/useBoardService";
 import CreateBoardDialog from "../components/CreateBoardDialog";
 import Button from "../components/ui/Button";
 import Icon from "../components/Icon";
@@ -19,9 +19,10 @@ function newBoard(title: string): Omit<Board, "updatedAt"> {
 
 export default function CreateBoard() {
   const [open, setOpen] = useState(false);
+  const service = useBoardService();
 
   async function create(title: string): Promise<boolean> {
-    return Boolean(await boardService.createBoard(newBoard(title)));
+    return Boolean(await service.createBoard(newBoard(title)));
   }
 
   return (

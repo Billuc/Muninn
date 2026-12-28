@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { getBoard } from "../data/storage";
 import type { Board } from "../data/models";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -14,7 +14,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const revision = boardDataRevision();
 
   useEffect(() => {
     if (!resolvedBoardId) {

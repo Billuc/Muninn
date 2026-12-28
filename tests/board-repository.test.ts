@@ -3,7 +3,6 @@ import test from "node:test";
 
 import { createBoardRepository } from "../src/data/boardRepository";
 import { FakeDatabase, flushTasks, makeBoard, makeMedia } from "./helpers/fakeDatabase";
-import type { Board } from "../src/data/models";
 
 test("overlapping patches serialize and publish in commit order", async () => {
   const db = new FakeDatabase();
@@ -15,7 +14,7 @@ test("overlapping patches serialize and publish in commit order", async () => {
   });
   const repository = createBoardRepository({
     db,
-    publish: (board) => events.push(`publish:${board?.title}`),
+    publish: () => events.push("publish"),
   });
 
   const first = repository.patch("board", async (board) => {
@@ -34,13 +33,7 @@ test("overlapping patches serialize and publish in commit order", async () => {
   release();
   assert.equal((await first)?.result, 1);
   assert.equal((await second)?.result, 2);
-  assert.deepEqual(events, [
-    "first:start",
-    "first:end",
-    "publish:first",
-    "second:start",
-    "publish:second",
-  ]);
+  assert.deepEqual(events, ["first:start", "first:end", "publish", "second:start", "publish"]);
   assert.equal(db.boards.get("board")?.title, "second");
 });
 
@@ -48,9 +41,15 @@ test("schedulePatch coalesces calls and applies the last patch to the latest boa
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
-  const published: Board[] = [];
+  let publishes = 0;
   const repository = createBoardRepository(
-    { db, publish: (board) => published.push(board!), now: () => 50 },
+    {
+      db,
+      publish: () => {
+        publishes += 1;
+      },
+      now: () => 50,
+    },
     { debounceMs: 400 },
   );
 
@@ -65,8 +64,7 @@ test("schedulePatch coalesces calls and applies the last patch to the latest boa
   assert.equal(db.boards.get("board")?.title, "last");
   assert.equal(db.boards.get("board")?.favorite, true);
   assert.equal(db.boards.get("board")?.updatedAt, 50);
-  assert.equal(published.length, 1);
-  assert.equal(published[0].title, "last");
+  assert.equal(publishes, 1);
 });
 
 test("schedulePatch keys and boards have independent timers", async (t) => {
@@ -110,14 +108,19 @@ test("flush runs pending patches immediately and clears their timers", async (t)
 test("schedulePatch skips writes when the fresh patch changes nothing", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
-  const published: (Board | undefined)[] = [];
-  const repository = createBoardRepository({ db, publish: (board) => published.push(board) });
+  let publishes = 0;
+  const repository = createBoardRepository({
+    db,
+    publish: () => {
+      publishes += 1;
+    },
+  });
   repository.schedulePatch("board", "noop", (board) => board);
 
   await repository.flush("board");
 
   assert.equal(db.boardSaves, 0);
-  assert.deepEqual(published, []);
+  assert.equal(publishes, 0);
 });
 
 test("scheduled failures are reported and flush resolves", async () => {
@@ -140,12 +143,14 @@ test("scheduled failures are reported and flush resolves", async () => {
   assert.equal(db.boardSaves, 0);
 });
 
-test("create stamps updatedAt and publishes the saved board", async () => {
+test("create stamps updatedAt and publishes the change", async () => {
   const db = new FakeDatabase();
-  const published: Board[] = [];
+  let publishes = 0;
   const repository = createBoardRepository({
     db,
-    publish: (board) => published.push(board!),
+    publish: () => {
+      publishes += 1;
+    },
     now: () => 99,
   });
 
@@ -154,7 +159,7 @@ test("create stamps updatedAt and publishes the saved board", async () => {
   assert.ok(saved);
   assert.equal(saved.updatedAt, 99);
   assert.equal(db.boards.get("new"), saved);
-  assert.deepEqual(published, [saved]);
+  assert.equal(publishes, 1);
 });
 
 test("update replaces a board through the generic CRUD path", async () => {
@@ -170,16 +175,21 @@ test("update replaces a board through the generic CRUD path", async () => {
   assert.equal(db.boards.get("board")?.title, "updated");
 });
 
-test("delete publishes undefined once after deletion", async () => {
+test("delete publishes once after deletion", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
-  const published: (Board | undefined)[] = [];
-  const repository = createBoardRepository({ db, publish: (board) => published.push(board) });
+  let publishes = 0;
+  const repository = createBoardRepository({
+    db,
+    publish: () => {
+      publishes += 1;
+    },
+  });
 
   assert.equal(await repository.delete("board"), true);
 
   assert.equal(db.boards.has("board"), false);
-  assert.deepEqual(published, [undefined]);
+  assert.equal(publishes, 1);
   assert.deepEqual(db.events, ["delete:boards:board"]);
 });
 
@@ -200,10 +210,12 @@ test("write failures are reported without publishing", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
   const errors: unknown[] = [];
-  const published: (Board | undefined)[] = [];
+  let publishes = 0;
   const repository = createBoardRepository({
     db,
-    publish: (board) => published.push(board),
+    publish: () => {
+      publishes += 1;
+    },
     reportError: (error) => errors.push(error),
   });
   const error = new Error("write failed");
@@ -227,7 +239,7 @@ test("write failures are reported without publishing", async () => {
   assert.equal(await repository.deleteMedia(media.id), false);
 
   assert.deepEqual(errors, [error, error, error, error, error]);
-  assert.deepEqual(published, []);
+  assert.equal(publishes, 0);
   assert.equal(db.boards.get("board")?.title, "board");
   assert.equal(db.boards.has("new"), false);
 });

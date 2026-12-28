@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
 import { expandEvent, type Occurrence } from "../data/recurrence";
@@ -59,7 +59,7 @@ export default function CalendarView() {
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
-  const revision = sharedSignal("muninn:boardsRevision", 0);
+  const revision = boardDataRevision();
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
   useEffect(() => {
