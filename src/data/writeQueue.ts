@@ -1,3 +1,12 @@
+/**
+ * Serializes asynchronous writes per key: each write waits for the previous
+ * write on the same key to settle before running, and different keys run
+ * independently.
+ *
+ * The board repository uses one queue keyed by board id so read-modify-write
+ * cycles (patches) on the same board never interleave and always build on the
+ * latest saved row, while writes on different boards stay concurrent.
+ */
 export default function createWriteQueue() {
   const tails = new Map<string, Promise<void>>();
 

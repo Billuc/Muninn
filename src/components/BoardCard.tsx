@@ -1,35 +1,41 @@
 import { h } from "preact";
+import { useState } from "preact/hooks";
+import { useUtilsContext } from "noxt/runtime";
 import type { Board } from "../data/models";
+import { boardDeletionMessage } from "../data/storage";
+import useBoardService from "./useBoardService";
 import Button from "./ui/Button";
-import Icon from "./Icon";
 import IconButton from "./ui/IconButton";
+import Icon from "./Icon";
 import TagEditor from "./TagEditor";
 
 type BoardCardProps = {
   board: Board;
-  href: string;
-  editingTags: boolean;
-  onToggleFavorite: () => void;
-  onDelete: () => void;
-  onToggleEditTags: () => void;
-  onTagsChange: (tags: string[]) => void;
   onTagClick: (tag: string) => void;
 };
 
-export default function BoardCard({
-  board,
-  href,
-  editingTags,
-  onToggleFavorite,
-  onDelete,
-  onToggleEditTags,
-  onTagsChange,
-  onTagClick,
-}: BoardCardProps) {
+export default function BoardCard({ board, onTagClick }: BoardCardProps) {
+  const { page } = useUtilsContext();
+  const service = useBoardService(board.id);
+  const [editingTags, setEditingTags] = useState(false);
+
+  async function remove() {
+    if (!window.confirm(boardDeletionMessage(board))) return;
+    await service.deleteBoard();
+  }
+
+  async function toggleFavorite() {
+    await service.setFavorite(!board.favorite);
+  }
+
+  async function saveTags(tags: string[]) {
+    await service.setTags(tags);
+  }
+
   return (
     <article class="card board-card">
       <div class="board-card-main">
-        <a href={href} class="board-card-link">
+        <a href={page("/board", { id: board.id })} class="board-card-link">
           <h2 class="board-card-title">{board.title}</h2>
         </a>
         {board.tags.length > 0 ? (
@@ -48,11 +54,7 @@ export default function BoardCard({
           </div>
         ) : null}
         {editingTags ? (
-          <TagEditor
-            tags={board.tags}
-            onChange={onTagsChange}
-            label={`Add a tag to ${board.title}`}
-          />
+          <TagEditor tags={board.tags} onChange={saveTags} label={`Add a tag to ${board.title}`} />
         ) : null}
       </div>
       <div class="board-card-actions">
@@ -60,7 +62,7 @@ export default function BoardCard({
           label={board.favorite ? "Unfavorite" : "Favorite"}
           active={board.favorite}
           size="sm"
-          onClick={onToggleFavorite}
+          onClick={toggleFavorite}
           class="star-button"
         >
           <Icon name={board.favorite ? "star-filled" : "star"} />
@@ -69,12 +71,12 @@ export default function BoardCard({
           label="Edit tags"
           title="Edit tags"
           size="sm"
-          onClick={onToggleEditTags}
+          onClick={() => setEditingTags(!editingTags)}
           class={editingTags ? "is-active" : ""}
         >
           <Icon name="tag" />
         </IconButton>
-        <Button variant="danger" size="sm" onClick={onDelete}>
+        <Button variant="danger" size="sm" onClick={remove}>
           Delete
         </Button>
       </div>

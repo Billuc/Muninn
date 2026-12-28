@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { sharedSignal } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -36,7 +36,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const highlighted = useRef(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const revision = boardDataRevision();
 
   useEffect(() => {
     if (!resolvedBoardId) {

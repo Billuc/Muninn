@@ -1,12 +1,12 @@
 import { h, Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
 import { BLOCK_TYPE_ADD_ICONS } from "../data/blockPresentation";
 import useBoardService from "../components/useBoardService";
-import { boardService } from "../services/boardService";
 import BlockReorderDialog from "../components/BlockReorderDialog";
 import BoardEditDialog from "../components/BoardEditDialog";
 import Icon from "../components/Icon";
@@ -52,7 +52,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const revision = sharedSignal("muninn:boardRevision", 0);
+  const revision = boardDataRevision();
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
   const service = useBoardService(resolvedBoardId);
@@ -101,7 +101,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   async function remove() {
     if (!board) return;
     if (!window.confirm(boardDeletionMessage(board))) return;
-    await boardService.deleteBoard(resolvedBoardId);
+    await service.deleteBoard();
     window.location.href = page("/boards");
   }
 

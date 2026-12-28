@@ -1,9 +1,8 @@
 import { h } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { sharedSignal, useUtilsContext } from "noxt/runtime";
-import { boardDeletionMessage, getBoards, sortBoards } from "../data/storage";
+import { boardDataRevision } from "../data/boardSignals";
+import { getBoards, sortBoards } from "../data/storage";
 import { collectTags, filterByTag } from "../data/tags";
-import { boardService } from "../services/boardService";
 import type { Board } from "../data/models";
 import BoardCard from "../components/BoardCard";
 import TagFilterBar from "../components/TagFilterBar";
@@ -14,9 +13,7 @@ export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  const [editingTags, setEditingTags] = useState<string | null>(null);
-  const revision = sharedSignal("muninn:boardsRevision", 0);
-  const { page } = useUtilsContext();
+  const revision = boardDataRevision();
 
   useEffect(() => {
     let active = true;
@@ -45,24 +42,6 @@ export default function BoardList() {
     }
   }, [allTags, filterTag]);
 
-  async function remove(board: Board) {
-    if (!window.confirm(boardDeletionMessage(board))) return;
-    await boardService.deleteBoard(board.id);
-  }
-
-  async function toggleFavorite(board: Board) {
-    await boardService.setFavorite(board.id, !board.favorite);
-  }
-
-  async function saveTags(board: Board, tags: string[]) {
-    // Update locally first so rapid successive edits build on fresh tags
-    // instead of the props of the previous render.
-    setBoards((current) =>
-      current.map((item) => (item.id === board.id ? { ...item, tags } : item)),
-    );
-    await boardService.setTags(board.id, tags);
-  }
-
   if (loading) {
     return <SkeletonLoader count={3} variant="card" class="board-grid" label="Loading boards" />;
   }
@@ -79,17 +58,7 @@ export default function BoardList() {
       ) : (
         <div class="board-grid">
           {visible.map((board) => (
-            <BoardCard
-              key={board.id}
-              board={board}
-              href={page("/board", { id: board.id })}
-              editingTags={editingTags === board.id}
-              onToggleFavorite={() => toggleFavorite(board)}
-              onDelete={() => remove(board)}
-              onToggleEditTags={() => setEditingTags(editingTags === board.id ? null : board.id)}
-              onTagsChange={(tags) => saveTags(board, tags)}
-              onTagClick={setFilterTag}
-            />
+            <BoardCard key={board.id} board={board} onTagClick={setFilterTag} />
           ))}
         </div>
       )}

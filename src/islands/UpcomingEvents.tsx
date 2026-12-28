@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { sharedSignal, useUtilsContext } from "noxt/runtime";
+import { useUtilsContext } from "noxt/runtime";
+import { boardDataRevision } from "../data/boardSignals";
 import { getUpcomingEvents } from "../data/storage";
 import type { UpcomingEvent } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -22,7 +23,7 @@ function formatWhen(start: string): string {
 export default function UpcomingEvents() {
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = sharedSignal("muninn:boardsRevision", 0);
+  const revision = boardDataRevision();
   const { page } = useUtilsContext();
 
   useEffect(() => {
