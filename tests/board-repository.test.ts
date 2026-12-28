@@ -61,7 +61,7 @@ test("schedulePatch coalesces calls and applies the last patch to the latest boa
   assert.equal(db.boards.get("board")?.title, "last");
   assert.equal(db.boards.get("board")?.favorite, true);
   assert.equal(db.boards.get("board")?.updatedAt, 50);
-  assert.deepEqual(changes, [{ boardId: "board", kind: "content" }]);
+  assert.deepEqual(changes, [{ boardId: "board", kind: "content", updatedAt: 50 }]);
 });
 
 test("schedulePatch keys and boards have independent timers", async (t) => {
@@ -146,7 +146,7 @@ test("create stamps updatedAt and emits a created event", async () => {
   assert.ok(saved);
   assert.equal(saved.updatedAt, 99);
   assert.equal(db.boards.get("new"), saved);
-  assert.deepEqual(changes, [{ boardId: "new", kind: "created" }]);
+  assert.deepEqual(changes, [{ boardId: "new", kind: "created", updatedAt: 99 }]);
 });
 
 test("update replaces a board through the generic CRUD path", async () => {
@@ -230,29 +230,31 @@ test("subscribe filters events by board id", async () => {
   db.boards.set("a", makeBoard("a"));
   db.boards.set("b", makeBoard("b"));
   const changes: BoardChange[] = [];
-  const repository = createBoardRepository({ db });
+  const repository = createBoardRepository({ db, now: () => 1 });
   repository.subscribe((change) => changes.push(change), { boardId: "a" });
 
   await repository.patchBoard("a", (board) => ({ ...board, title: "a2" }));
   await repository.patchBoard("b", (board) => ({ ...board, title: "b2" }));
 
-  assert.deepEqual(changes, [{ boardId: "a", kind: "content" }]);
+  assert.deepEqual(changes, [{ boardId: "a", kind: "content", updatedAt: 1 }]);
 });
 
 test("subscribe filters events by kind", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
   const changes: BoardChange[] = [];
-  const repository = createBoardRepository({ db });
+  const repository = createBoardRepository({ db, now: () => 1 });
   repository.subscribe((change) => changes.push(change), { kinds: ["structure", "meta"] });
 
   await repository.patchBoard("board", (board) => ({ ...board, title: "content" }));
-  await repository.patchBoard("board", (board) => ({ ...board, title: "structure" }), "structure");
-  await repository.patchBoard("board", (board) => ({ ...board, title: "meta" }), "meta");
+  await repository.patchBoard("board", (board) => ({ ...board, title: "structure" }), {
+    kind: "structure",
+  });
+  await repository.patchBoard("board", (board) => ({ ...board, title: "meta" }), { kind: "meta" });
 
   assert.deepEqual(changes, [
-    { boardId: "board", kind: "structure" },
-    { boardId: "board", kind: "meta" },
+    { boardId: "board", kind: "structure", updatedAt: 1 },
+    { boardId: "board", kind: "meta", updatedAt: 1 },
   ]);
 });
 
@@ -260,14 +262,14 @@ test("unsubscribe stops event delivery", async () => {
   const db = new FakeDatabase();
   db.boards.set("board", makeBoard());
   const changes: BoardChange[] = [];
-  const repository = createBoardRepository({ db });
+  const repository = createBoardRepository({ db, now: () => 1 });
   const unsubscribe = repository.subscribe((change) => changes.push(change));
 
   await repository.patchBoard("board", (board) => ({ ...board, title: "first" }));
   unsubscribe();
   await repository.patchBoard("board", (board) => ({ ...board, title: "second" }));
 
-  assert.deepEqual(changes, [{ boardId: "board", kind: "content" }]);
+  assert.deepEqual(changes, [{ boardId: "board", kind: "content", updatedAt: 1 }]);
   assert.equal(db.boards.get("board")?.title, "second");
 });
 
@@ -278,6 +280,7 @@ test("listener errors are reported and do not break writes or other listeners", 
   const changes: BoardChange[] = [];
   const repository = createBoardRepository({
     db,
+    now: () => 1,
     reportError: (error) => errors.push(error),
   });
   const failure = new Error("listener failed");
@@ -291,5 +294,27 @@ test("listener errors are reported and do not break writes or other listeners", 
   assert.ok(updated);
   assert.equal(db.boards.get("board")?.title, "saved");
   assert.deepEqual(errors, [failure]);
-  assert.deepEqual(changes, [{ boardId: "board", kind: "content" }]);
+  assert.deepEqual(changes, [{ boardId: "board", kind: "content", updatedAt: 1 }]);
+});
+
+test("events carry updatedAt and declared block metadata", async () => {
+  const db = new FakeDatabase();
+  db.boards.set("board", makeBoard());
+  const changes: BoardChange[] = [];
+  const repository = createBoardRepository({ db, now: () => 42 });
+  repository.subscribe((change) => changes.push(change));
+
+  await repository.patchBoard("board", (board) => ({ ...board, title: "x" }), {
+    kind: "structure",
+    blockId: "b1",
+    blockType: "note",
+  });
+  await repository.create(makeBoard("new"));
+  await repository.delete("board");
+
+  assert.deepEqual(changes, [
+    { boardId: "board", kind: "structure", blockId: "b1", blockType: "note", updatedAt: 42 },
+    { boardId: "new", kind: "created", updatedAt: 42 },
+    { boardId: "board", kind: "deleted" },
+  ]);
 });

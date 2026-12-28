@@ -3,18 +3,38 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
 import { collectTags, filterByTag } from "../data/tags";
+import type { BoardChange } from "../data/boardRepository";
 import type { Board } from "../data/models";
 import BoardCard from "../components/BoardCard";
 import TagFilterBar from "../components/TagFilterBar";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { showToast } from "../components/toast";
 
+/**
+ * Applies a change event to the listed boards without re-reading: content and
+ * structure events only bump updatedAt (the list shows no block data), and
+ * deleted removes the board. Meta and created events are handled with a full
+ * reload instead (title, favorite, tags and membership change).
+ */
+function applyChange(boards: Board[], change: BoardChange): Board[] {
+  if (change.kind === "deleted") return boards.filter((board) => board.id !== change.boardId);
+  const updatedAt = change.updatedAt;
+  if (updatedAt === undefined) return boards;
+  return sortBoards(
+    boards.map((board) => (board.id === change.boardId ? { ...board, updatedAt } : board)),
+  );
+}
+
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  // Unfiltered: every commit bumps updatedAt, which the list sorts by.
-  const revision = useBoardChanges();
+  // Full reload on meta/created: title, favorite, tags and membership change.
+  const revision = useBoardChanges(undefined, ["meta", "created"]);
+  // Content, structure and deleted events update state incrementally from their payload.
+  useBoardChanges(undefined, ["content", "structure", "deleted"], (change) => {
+    setBoards((current) => applyChange(current, change));
+  });
 
   useEffect(() => {
     let active = true;

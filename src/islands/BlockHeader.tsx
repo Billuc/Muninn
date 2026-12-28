@@ -31,7 +31,11 @@ export default function BlockHeader({
 
   function changeTitle(value: string) {
     setTitle(value);
-    service.schedule(`block-title:${block.id}`, (board) => patchBlockTitle(board, block.id, value));
+    service.schedule(
+      `block-title:${block.id}`,
+      (board) => patchBlockTitle(board, block.id, value),
+      { blockId: block.id, blockType: block.type },
+    );
   }
 
   function flushTitle() {

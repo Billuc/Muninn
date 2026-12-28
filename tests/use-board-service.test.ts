@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createBoardRepository } from "../src/data/boardRepository";
+import type { BoardChange } from "../src/data/boardRepository";
 import { createBoardService } from "../src/components/useBoardService";
 import { FakeDatabase, blockIds, makeBoard, makeMedia } from "./helpers/fakeDatabase";
 import type { Block } from "../src/data/models";
 
-function setup(db: FakeDatabase, boardId = "board", events: string[] = []) {
-  const repository = createBoardRepository({ db });
-  repository.subscribe((change) => events.push(change.kind));
+function setup(db: FakeDatabase, boardId = "board", events: BoardChange[] = []) {
+  const repository = createBoardRepository({ db, now: () => 7 });
+  repository.subscribe((change) => events.push(change));
   return { repository, service: createBoardService(() => repository, boardId), events };
 }
 
@@ -21,7 +22,10 @@ test("two rapid reorders both persist in invocation order", async () => {
   await Promise.all([service.reorderBlock("a", 2), service.reorderBlock("d", 0)]);
 
   assert.deepEqual(blockIds(db.boards.get("board")), ["d", "b", "c", "a"]);
-  assert.deepEqual(events, ["structure", "structure"]);
+  assert.deepEqual(events, [
+    { boardId: "board", kind: "structure", blockId: "a", updatedAt: 7 },
+    { boardId: "board", kind: "structure", blockId: "d", updatedAt: 7 },
+  ]);
 });
 
 test("patchBlock preserves fields from the freshly read block", async () => {
@@ -34,7 +38,7 @@ test("patchBlock preserves fields from the freshly read block", async () => {
     futureField: "preserve me",
   };
   db.boards.set("board", makeBoard("board", [todo]));
-  const { service } = setup(db);
+  const { service, events } = setup(db);
 
   const updated = await service.patchBlock("todo", (current) =>
     current.type === "todo"
@@ -50,6 +54,8 @@ test("patchBlock preserves fields from the freshly read block", async () => {
   assert.equal(await service.patchBlock("todo", (current) => current), updated);
   assert.equal(await service.patchBlock("missing", (current) => current), undefined);
   assert.equal(db.boardSaves, 1);
+  // No-op and missing-block patches save nothing and emit nothing.
+  assert.deepEqual(events, [{ boardId: "board", kind: "content", blockId: "todo", updatedAt: 7 }]);
 });
 
 test("implements block and board use cases over generic patches", async () => {
@@ -73,7 +79,13 @@ test("implements block and board use cases over generic patches", async () => {
   assert.equal(board?.favorite, true);
   assert.equal(board?.blocks[2].type, "note");
   if (board?.blocks[2].type === "note") assert.equal(board.blocks[2].text, "updated");
-  assert.deepEqual(events, ["structure", "content", "meta", "meta", "structure"]);
+  assert.deepEqual(events, [
+    { boardId: "board", kind: "structure", blockId: "c", blockType: "note", updatedAt: 7 },
+    { boardId: "board", kind: "content", blockId: "b", blockType: "note", updatedAt: 7 },
+    { boardId: "board", kind: "meta", updatedAt: 7 },
+    { boardId: "board", kind: "meta", updatedAt: 7 },
+    { boardId: "board", kind: "structure", blockId: "c", updatedAt: 7 },
+  ]);
 });
 
 test("setTags normalizes and persists the tag list", async () => {
@@ -84,11 +96,15 @@ test("setTags normalizes and persists the tag list", async () => {
   await service.setTags(["  work ", "work", "", "Personal"]);
 
   assert.deepEqual(db.boards.get("board")?.tags, ["work", "Personal"]);
-  assert.deepEqual(events, ["publish"]);
+  assert.deepEqual(events, [{ boardId: "board", kind: "meta", updatedAt: 7 }]);
 
   await service.setTags([]);
 
   assert.deepEqual(db.boards.get("board")?.tags, []);
+  assert.deepEqual(events, [
+    { boardId: "board", kind: "meta", updatedAt: 7 },
+    { boardId: "board", kind: "meta", updatedAt: 7 },
+  ]);
 });
 
 test("deleteBlock deletes media before saving the board", async () => {
@@ -102,13 +118,16 @@ test("deleteBlock deletes media before saving the board", async () => {
       { id: "note", type: "note", text: "keep" },
     ]),
   );
-  const { service } = setup(db);
+  const { service, events } = setup(db);
 
   await service.deleteBlock("media-block");
 
   assert.deepEqual(db.events, ["delete:media:m1", "save:boards:board"]);
   assert.equal(db.media.size, 0);
   assert.deepEqual(blockIds(db.boards.get("board")), ["note"]);
+  assert.deepEqual(events, [
+    { boardId: "board", kind: "structure", blockId: "media-block", updatedAt: 7 },
+  ]);
 });
 
 test("deleteBoard cascades media before deleting the board", async () => {
@@ -126,7 +145,7 @@ test("deleteBoard cascades media before deleting the board", async () => {
   assert.deepEqual(db.events, ["delete:media:m1", "delete:boards:board"]);
   assert.equal(db.media.size, 0);
   assert.equal(db.boards.has("board"), false);
-  assert.deepEqual(events, ["deleted"]);
+  assert.deepEqual(events, [{ boardId: "board", kind: "deleted" }]);
 });
 
 test("aborts a block delete when media deletion fails", async () => {

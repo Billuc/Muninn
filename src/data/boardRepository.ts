@@ -1,7 +1,7 @@
 import { sharedSignal } from "noxt/runtime";
 import { database } from "./database";
 import type { Database } from "./database";
-import type { Board, MediaRecord } from "./models";
+import type { Block, Board, MediaRecord } from "./models";
 import createWriteQueue from "./writeQueue";
 import { showToast } from "../components/toast";
 
@@ -18,7 +18,23 @@ export type PatchResult<T> = { board: Board; result: T; save?: boolean };
 
 /** What a committed write changed, so subscribers can ignore irrelevant events. */
 export type BoardChangeKind = "content" | "structure" | "meta" | "created" | "deleted";
-export type BoardChange = { boardId: string; kind: BoardChangeKind };
+
+/** What a use case declares about its write, for the emitted event payload. */
+export type BoardChangeInit = {
+  kind?: BoardChangeKind;
+  blockId?: string;
+  blockType?: Block["type"];
+};
+
+export type BoardChange = {
+  boardId: string;
+  kind: BoardChangeKind;
+  /** Set when the write concerns a single block, when the use case knows it. */
+  blockId?: string;
+  blockType?: Block["type"];
+  /** Timestamp stamped on the saved board; absent for deletions. */
+  updatedAt?: number;
+};
 export type BoardChangeFilter = { boardId?: string; kinds?: BoardChangeKind[] };
 type Listener = { callback: (change: BoardChange) => void; filter: BoardChangeFilter };
 
@@ -46,6 +62,9 @@ function matches(filter: BoardChangeFilter, change: BoardChange): boolean {
  *
  * - Writes on the same board are serialized through a per-board write queue
  *   (src/data/writeQueue.ts), so read-modify-write cycles never interleave.
+ *   The queue stays per board, not per block: every commit stamps the board's
+ *   updatedAt, so cycles and timestamp ordering must remain serialized per
+ *   board even when a write only touches one block.
  * - patch()/patchBoard() run a read-modify-write cycle inside that queue:
  *   read the freshest row, apply the mutation, save, then emit.
  * - schedulePatch() debounces rapid edits (e.g. typing) per [board, key]:
@@ -85,8 +104,12 @@ class BoardRepository {
   /**
    * Subscribe to committed writes. The listener is called with each BoardChange
    * matching the filter (all events when no filter is given); the returned
-   * function unsubscribes. Listeners run synchronously after the commit, inside
-   * the write queue task, so they should only trigger re-reads, not writes.
+   * function unsubscribes. The payload carries the board id, the change kind,
+   * the block id/type when the write concerned a single block, and the saved
+   * board's updatedAt, so subscribers can update state incrementally instead
+   * of re-reading. Listeners run synchronously after the commit, inside the
+   * write queue task, so they should only trigger re-reads or state updates,
+   * not writes.
    */
   subscribe(callback: (change: BoardChange) => void, filter: BoardChangeFilter = {}): () => void {
     const listener: Listener = { callback, filter };
@@ -105,6 +128,15 @@ class BoardRepository {
     }
   }
 
+  /** Builds the event payload from the use case's declaration and the commit. */
+  private emitChange(boardId: string, init: BoardChangeInit, updatedAt?: number): void {
+    const change: BoardChange = { boardId, kind: init.kind ?? "content" };
+    if (init.blockId !== undefined) change.blockId = init.blockId;
+    if (init.blockType !== undefined) change.blockType = init.blockType;
+    if (updatedAt !== undefined) change.updatedAt = updatedAt;
+    this.emit(change);
+  }
+
   get(boardId: string): Promise<Board | undefined> {
     return this.deps.db.get("boards", boardId);
   }
@@ -120,13 +152,13 @@ class BoardRepository {
   /**
    * Read-modify-write critical section for one board: serialized with other
    * writes on the same board, saving and emitting only when the mutation
-   * produced a changed board (unless save is false). `kind` declares what the
-   * mutation changed, for subscriber filters.
+   * produced a changed board (unless save is false). `init` declares what the
+   * mutation changed (kind, block id/type) for the event payload.
    */
   async patch<T>(
     boardId: string,
     fn: (board: Board) => MaybePromise<PatchResult<T> | undefined>,
-    kind: BoardChangeKind = "content",
+    init: BoardChangeInit = {},
   ): Promise<PatchResult<T> | undefined> {
     return this.writes(boardId, async () => {
       try {
@@ -137,7 +169,7 @@ class BoardRepository {
         if (patch.save === false) return { board: patch.board, result: patch.result };
         const saved = { ...patch.board, updatedAt: this.now() };
         await this.deps.db.save("boards", saved);
-        this.emit({ boardId, kind });
+        this.emitChange(boardId, init, saved.updatedAt);
         return { board: saved, result: patch.result };
       } catch (error) {
         this.reportError(error);
@@ -150,7 +182,7 @@ class BoardRepository {
   async patchBoard(
     boardId: string,
     fn: (board: Board) => MaybePromise<Board | undefined>,
-    kind: BoardChangeKind = "content",
+    init: BoardChangeInit = {},
   ): Promise<Board | undefined> {
     const mutation = await this.patch(
       boardId,
@@ -158,7 +190,7 @@ class BoardRepository {
         const next = await fn(board);
         return next ? { board: next, result: undefined, save: next !== board } : undefined;
       },
-      kind,
+      init,
     );
     return mutation?.board;
   }
@@ -168,7 +200,7 @@ class BoardRepository {
       try {
         const saved = { ...board, updatedAt: this.now() };
         await this.deps.db.save("boards", saved);
-        this.emit({ boardId: saved.id, kind: "created" });
+        this.emitChange(saved.id, { kind: "created" }, saved.updatedAt);
         return saved;
       } catch (error) {
         this.reportError(error);
@@ -190,7 +222,7 @@ class BoardRepository {
         const board = await this.deps.db.get("boards", boardId);
         if (board && beforeDelete && (await beforeDelete(board)) === false) return false;
         await this.deps.db.delete("boards", boardId);
-        this.emit({ boardId, kind: "deleted" });
+        this.emitChange(boardId, { kind: "deleted" });
         return true;
       } catch (error) {
         this.reportError(error);
@@ -222,19 +254,20 @@ class BoardRepository {
   /**
    * Debounce a patch of one board under a key: scheduling again with the same
    * key replaces the pending patch, and the surviving patch runs after
-   * `delay` ms against the freshest saved row, emitting `kind` on commit.
+   * `delay` ms against the freshest saved row, emitting the declared change
+   * on commit.
    */
   schedulePatch(
     boardId: string,
     key: string,
     fn: (board: Board) => Board,
     delay = this.debounceMs,
-    kind: BoardChangeKind = "content",
+    init: BoardChangeInit = {},
   ): void {
     const id = pendingKey(boardId, key);
     const previous = this.pending.get(id);
     if (previous) clearTimeout(previous.timer);
-    const run = () => this.patchBoard(boardId, fn, kind);
+    const run = () => this.patchBoard(boardId, fn, init);
     const timer = setTimeout(() => {
       const current = this.pending.get(id);
       if (current?.timer === timer) void this.runPending(id, current);
