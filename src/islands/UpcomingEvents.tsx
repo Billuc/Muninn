@@ -1,7 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { useUtilsContext } from "noxt/runtime";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getUpcomingEvents } from "../data/storage";
 import type { UpcomingEvent } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -23,7 +23,8 @@ function formatWhen(start: string): string {
 export default function UpcomingEvents() {
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = boardDataRevision();
+  // Unfiltered: collects event occurrences across all boards.
+  const revision = useBoardChanges();
   const { page } = useUtilsContext();
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function UpcomingEvents() {
     return () => {
       active = false;
     };
-  }, [revision.value]);
+  }, [revision]);
 
   return (
     <section class="dashboard-widget">

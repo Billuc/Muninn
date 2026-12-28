@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getBoard } from "../data/storage";
 import type { Board } from "../data/models";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -14,7 +14,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
       : (new URLSearchParams(window.location.search).get("id") ?? ""));
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
-  const revision = boardDataRevision();
+  const revision = useBoardChanges(resolvedBoardId, ["meta", "deleted"]);
 
   useEffect(() => {
     if (!resolvedBoardId) {
@@ -36,7 +36,7 @@ export default function BoardHeader({ boardId }: { boardId: string }) {
     return () => {
       active = false;
     };
-  }, [resolvedBoardId, revision.value]);
+  }, [resolvedBoardId, revision]);
 
   if (resolvedBoardId !== loadedBoardId) {
     return <SkeletonLoader count={1} variant="title" label="Loading board title" />;

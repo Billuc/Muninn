@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
 import { collectTags, filterByTag } from "../data/tags";
 import type { Board } from "../data/models";
@@ -13,7 +13,8 @@ export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  const revision = boardDataRevision();
+  // Unfiltered: every commit bumps updatedAt, which the list sorts by.
+  const revision = useBoardChanges();
 
   useEffect(() => {
     let active = true;
@@ -31,7 +32,7 @@ export default function BoardList() {
     return () => {
       active = false;
     };
-  }, [revision.value]);
+  }, [revision]);
 
   const allTags = useMemo(() => collectTags(boards), [boards]);
   const visible = useMemo(() => filterByTag(boards, filterTag), [boards, filterTag]);

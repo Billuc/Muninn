@@ -1,7 +1,7 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { useUtilsContext } from "noxt/runtime";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
 import type { Board } from "../data/models";
 import Icon from "../components/Icon";
@@ -11,7 +11,8 @@ import { showToast } from "../components/toast";
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = boardDataRevision();
+  // Unfiltered: sorts by updatedAt, which every commit bumps.
+  const revision = useBoardChanges();
   const { page } = useUtilsContext();
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function FavoriteBoards() {
     return () => {
       active = false;
     };
-  }, [revision.value]);
+  }, [revision]);
 
   return (
     <section class="dashboard-widget">

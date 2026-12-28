@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import type { Block, Board } from "../data/models";
 import { getBoard } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -36,7 +36,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const highlighted = useRef(false);
-  const revision = boardDataRevision();
+  const revision = useBoardChanges(resolvedBoardId, ["content", "structure", "deleted"]);
 
   useEffect(() => {
     if (!resolvedBoardId) {
@@ -58,7 +58,7 @@ export default function BlockList({ boardId }: { boardId: string }) {
     return () => {
       active = false;
     };
-  }, [resolvedBoardId, revision.value]);
+  }, [resolvedBoardId, revision]);
 
   useEffect(() => {
     if (!board || resolvedBoardId !== loadedBoardId || !highlightBlockId || highlighted.current) {

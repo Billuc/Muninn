@@ -1,6 +1,6 @@
 import { h } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
 import { expandEvent, type Occurrence } from "../data/recurrence";
@@ -59,7 +59,8 @@ export default function CalendarView() {
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
-  const revision = boardDataRevision();
+  // Unfiltered: reads every board for the event view and the board picker.
+  const revision = useBoardChanges();
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ export default function CalendarView() {
     return () => {
       active = false;
     };
-  }, [revision.value]);
+  }, [revision]);
 
   const anchorParts = parseDayKey(anchor);
   const grid = view === "month" ? monthGrid(anchorParts.year, anchorParts.month) : weekGrid(anchor);

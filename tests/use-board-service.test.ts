@@ -7,7 +7,8 @@ import { FakeDatabase, blockIds, makeBoard, makeMedia } from "./helpers/fakeData
 import type { Block } from "../src/data/models";
 
 function setup(db: FakeDatabase, boardId = "board", events: string[] = []) {
-  const repository = createBoardRepository({ db, publish: () => events.push("publish") });
+  const repository = createBoardRepository({ db });
+  repository.subscribe((change) => events.push(change.kind));
   return { repository, service: createBoardService(() => repository, boardId), events };
 }
 
@@ -20,7 +21,7 @@ test("two rapid reorders both persist in invocation order", async () => {
   await Promise.all([service.reorderBlock("a", 2), service.reorderBlock("d", 0)]);
 
   assert.deepEqual(blockIds(db.boards.get("board")), ["d", "b", "c", "a"]);
-  assert.deepEqual(events, ["publish", "publish"]);
+  assert.deepEqual(events, ["structure", "structure"]);
 });
 
 test("patchBlock preserves fields from the freshly read block", async () => {
@@ -58,7 +59,7 @@ test("implements block and board use cases over generic patches", async () => {
     { id: "b", type: "note", text: "B" },
   ];
   db.boards.set("board", makeBoard("board", blocks));
-  const { service } = setup(db);
+  const { service, events } = setup(db);
 
   await service.addBlock({ id: "c", type: "note", text: "C" });
   await service.updateBlock({ id: "b", type: "note", text: "updated" });
@@ -72,6 +73,7 @@ test("implements block and board use cases over generic patches", async () => {
   assert.equal(board?.favorite, true);
   assert.equal(board?.blocks[2].type, "note");
   if (board?.blocks[2].type === "note") assert.equal(board.blocks[2].text, "updated");
+  assert.deepEqual(events, ["structure", "content", "meta", "meta", "structure"]);
 });
 
 test("setTags normalizes and persists the tag list", async () => {
@@ -124,7 +126,7 @@ test("deleteBoard cascades media before deleting the board", async () => {
   assert.deepEqual(db.events, ["delete:media:m1", "delete:boards:board"]);
   assert.equal(db.media.size, 0);
   assert.equal(db.boards.has("board"), false);
-  assert.deepEqual(events, ["publish"]);
+  assert.deepEqual(events, ["deleted"]);
 });
 
 test("aborts a block delete when media deletion fails", async () => {
@@ -138,7 +140,6 @@ test("aborts a block delete when media deletion fails", async () => {
   const errors: unknown[] = [];
   const repository = createBoardRepository({
     db,
-    publish: () => {},
     reportError: (error) => errors.push(error),
   });
   const service = createBoardService(() => repository, "board");
@@ -155,7 +156,7 @@ test("aborts a block delete when media deletion fails", async () => {
 
 test("createBoard works without a bound board id, other operations require one", async () => {
   const db = new FakeDatabase();
-  const repository = createBoardRepository({ db, publish: () => {} });
+  const repository = createBoardRepository({ db });
   const service = createBoardService(() => repository);
 
   const created = await service.createBoard(makeBoard("new"));
