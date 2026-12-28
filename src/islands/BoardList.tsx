@@ -1,15 +1,18 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import { boardDataRevision } from "../data/boardSignals";
 import { getBoards, sortBoards } from "../data/storage";
+import { collectTags, filterByTag } from "../data/tags";
 import type { Board } from "../data/models";
 import BoardCard from "../components/BoardCard";
+import TagFilterBar from "../components/TagFilterBar";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { showToast } from "../components/toast";
 
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filterTag, setFilterTag] = useState<string | null>(null);
   const revision = boardDataRevision();
 
   useEffect(() => {
@@ -30,6 +33,15 @@ export default function BoardList() {
     };
   }, [revision.value]);
 
+  const allTags = useMemo(() => collectTags(boards), [boards]);
+  const visible = useMemo(() => filterByTag(boards, filterTag), [boards, filterTag]);
+
+  useEffect(() => {
+    if (filterTag && !allTags.some((tag) => tag.toLowerCase() === filterTag.toLowerCase())) {
+      setFilterTag(null);
+    }
+  }, [allTags, filterTag]);
+
   if (loading) {
     return <SkeletonLoader count={3} variant="card" class="board-grid" label="Loading boards" />;
   }
@@ -39,10 +51,17 @@ export default function BoardList() {
   }
 
   return (
-    <div class="board-grid" style={{ marginTop: "var(--space-5)" }}>
-      {boards.map((board) => (
-        <BoardCard key={board.id} board={board} />
-      ))}
+    <div style={{ marginTop: "var(--space-5)" }}>
+      <TagFilterBar tags={allTags} active={filterTag} onSelect={setFilterTag} />
+      {visible.length === 0 ? (
+        <p class="empty-state">No boards with tag “{filterTag}”.</p>
+      ) : (
+        <div class="board-grid">
+          {visible.map((board) => (
+            <BoardCard key={board.id} board={board} onTagClick={setFilterTag} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

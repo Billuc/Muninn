@@ -30,6 +30,7 @@ function board(id: string, blocks: Board["blocks"]): Board {
     createdAt: NOW,
     updatedAt: NOW,
     favorite: false,
+    tags: [],
   };
 }
 

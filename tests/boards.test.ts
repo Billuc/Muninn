@@ -14,6 +14,7 @@ function board(id: string, updatedAt: number, favorite = false): Board {
     createdAt: updatedAt,
     updatedAt,
     favorite,
+    tags: [],
   };
 }
 

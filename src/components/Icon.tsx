@@ -35,6 +35,7 @@ const iconAssets = {
   star: "/assets/icons/star.svg",
   "sticky-note": "/assets/icons/sticky-note.svg",
   "sticky-note-plus": "/assets/icons/sticky-note-plus.svg",
+  tag: "/assets/icons/tag.svg",
   trash: "/assets/icons/trash.svg",
   x: "/assets/icons/x.svg",
 } as const;

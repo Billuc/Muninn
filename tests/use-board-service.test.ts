@@ -74,6 +74,21 @@ test("implements block and board use cases over generic patches", async () => {
   if (board?.blocks[2].type === "note") assert.equal(board.blocks[2].text, "updated");
 });
 
+test("setTags normalizes and persists the tag list", async () => {
+  const db = new FakeDatabase();
+  db.boards.set("board", makeBoard("board"));
+  const { service, events } = setup(db);
+
+  await service.setTags(["  work ", "work", "", "Personal"]);
+
+  assert.deepEqual(db.boards.get("board")?.tags, ["work", "Personal"]);
+  assert.deepEqual(events, ["publish"]);
+
+  await service.setTags([]);
+
+  assert.deepEqual(db.boards.get("board")?.tags, []);
+});
+
 test("deleteBlock deletes media before saving the board", async () => {
   const db = new FakeDatabase();
   const media = makeMedia("m1");

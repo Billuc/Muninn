@@ -45,8 +45,8 @@ export class FakeDatabase implements Database {
   }
 }
 
-export function makeBoard(id = "board", blocks: Block[] = []): Board {
-  return { id, title: id, blocks, createdAt: 1, updatedAt: 1, favorite: false };
+export function makeBoard(id = "board", blocks: Block[] = [], tags: string[] = []): Board {
+  return { id, title: id, blocks, createdAt: 1, updatedAt: 1, favorite: false, tags };
 }
 
 export function makeMedia(id = "media"): MediaRecord {

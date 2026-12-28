@@ -8,7 +8,7 @@ import { localTimeZone } from "../data/recurrence";
 import { BLOCK_TYPE_ADD_ICONS } from "../data/blockPresentation";
 import useBoardService from "../components/useBoardService";
 import BlockReorderDialog from "../components/BlockReorderDialog";
-import BoardRenameDialog from "../components/BoardRenameDialog";
+import BoardEditDialog from "../components/BoardEditDialog";
 import Icon from "../components/Icon";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { showToast } from "../components/toast";
@@ -51,7 +51,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
-  const [renaming, setRenaming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const revision = boardDataRevision();
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
@@ -111,12 +111,17 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
     setBoard(updated);
   }
 
-  async function saveRename(title: string) {
-    const updated = await service.updateBoardMeta(title);
-    if (updated) {
-      setBoard(updated);
-      setRenaming(false);
+  async function saveEdit(title: string, tags: string[]) {
+    if (!board) return;
+    let updated = board;
+    if (title !== board.title) {
+      updated = (await service.updateBoardMeta(title)) ?? updated;
     }
+    if (JSON.stringify(tags) !== JSON.stringify(board.tags)) {
+      updated = (await service.setTags(tags)) ?? updated;
+    }
+    setBoard(updated);
+    setEditing(false);
   }
 
   return (
@@ -126,15 +131,15 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
           <button
             type="button"
             class="action-bar-button"
-            aria-label="Rename board"
-            title="Rename board"
+            aria-label="Edit board"
+            title="Edit board"
             disabled={!board}
-            onClick={() => setRenaming(true)}
+            onClick={() => setEditing(true)}
           >
             <span class="action-bar-icon">
               <Icon name="pencil" />
             </span>
-            <span class="action-bar-label">Rename</span>
+            <span class="action-bar-label">Edit</span>
           </button>
           <button
             type="button"
@@ -205,11 +210,12 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
           onReorder={placeBlock}
         />
       )}
-      {renaming && board && (
-        <BoardRenameDialog
+      {editing && board && (
+        <BoardEditDialog
           initialTitle={board.title}
-          onSave={saveRename}
-          onClose={() => setRenaming(false)}
+          initialTags={board.tags}
+          onSave={saveEdit}
+          onClose={() => setEditing(false)}
         />
       )}
     </Fragment>

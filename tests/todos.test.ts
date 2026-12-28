@@ -88,6 +88,7 @@ test("patchTodoText updates only the target text on the latest board", () => {
     createdAt: 1,
     updatedAt: 1,
     favorite: true,
+    tags: [],
     blocks: [
       { id: "todo", type: "todo", items, hideCompleted: true },
       { id: "note", type: "note", text: "unchanged" },

@@ -7,7 +7,7 @@ import { searchBoards, searchSnippet } from "../src/data/search";
 import type { Board, Block } from "../src/data/models";
 
 function board(id: string, title: string, blocks: Block[] = []): Board {
-  return { id, title, blocks, createdAt: 100, updatedAt: 100, favorite: false };
+  return { id, title, blocks, createdAt: 100, updatedAt: 100, favorite: false, tags: [] };
 }
 
 test("searchBoards returns no results for an empty or whitespace query", () => {

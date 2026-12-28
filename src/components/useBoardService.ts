@@ -3,6 +3,7 @@ import { getBoardRepository } from "../data/boardRepository";
 import type { MaybePromise, NewBoard, Repository } from "../data/boardRepository";
 import type { Block, Board, MediaRecord } from "../data/models";
 import { moveItemToIndex } from "../data/reorder";
+import { normalizeTags } from "../data/tags";
 
 /**
  * Board use cases as exposed to components and islands by the useBoardService
@@ -37,6 +38,8 @@ export type BoardService = {
   updateBoardMeta(title: string): Promise<Board | undefined>;
   /** Set the favorite flag of the bound board. */
   setFavorite(favorite: boolean): Promise<Board | undefined>;
+  /** Replace the tag list of the bound board, normalized and deduplicated. */
+  setTags(tags: string[]): Promise<Board | undefined>;
   /** Save a media record. Not board-bound. */
   saveMedia(media: MediaRecord): Promise<boolean>;
   /** Delete a media record. Not board-bound. */
@@ -141,6 +144,7 @@ export function createBoardService(
     deleteBoard,
     updateBoardMeta: (title) => patchBoard((board) => ({ ...board, title })),
     setFavorite: (favorite) => patchBoard((board) => ({ ...board, favorite })),
+    setTags: (tags) => patchBoard((board) => ({ ...board, tags: normalizeTags(tags) })),
     saveMedia: (media) => getRepository().saveMedia(media),
     deleteMedia: (mediaId) => getRepository().deleteMedia(mediaId),
     schedule: (key, fn, delay) => getRepository().schedulePatch(requireBoardId(), key, fn, delay),
