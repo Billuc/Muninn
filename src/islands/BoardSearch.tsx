@@ -1,6 +1,6 @@
 import { h } from "preact";
-import { useEffect, useMemo, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import { useMemo, useState } from "preact/hooks";
+import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
 import { searchBoards } from "../data/search";
 import type { Board } from "../data/models";
@@ -13,25 +13,20 @@ export default function BoardSearch() {
   const [query, setQuery] = useState("");
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = boardDataRevision();
-
-  useEffect(() => {
-    let active = true;
+  // Unfiltered: search scans block content across all boards.
+  useBoardChanges((_, isCurrent) => {
     getBoards()
       .then((value) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setBoards(sortBoards(value));
         setLoading(false);
       })
       .catch(() => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setLoading(false);
         showToast("Could not load search. Please try again.");
       });
-    return () => {
-      active = false;
-    };
-  }, [revision.value]);
+  });
 
   const results = useMemo(() => searchBoards(boards, query), [boards, query]);
   const searching = query.trim().length > 0;

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from "preact/hooks";
 import { getBoardRepository } from "../data/boardRepository";
-import type { MaybePromise, NewBoard, Repository } from "../data/boardRepository";
+import type { BoardChangeInit, MaybePromise, NewBoard, Repository } from "../data/boardRepository";
 import type { Block, Board, MediaRecord } from "../data/models";
 import { moveItemToIndex } from "../data/reorder";
 import { normalizeTags } from "../data/tags";
@@ -11,7 +11,10 @@ import { normalizeTags } from "../data/tags";
  * hook; createBoard needs no existing board, so it works without one.
  *
  * Reads are not part of this API: islands re-read through src/data/storage
- * whenever the board data revision signal (src/data/boardSignals) changes.
+ * when matching change events arrive (see useBoardChanges). Each committed
+ * write emits a BoardChange event whose kind and block metadata (blockId,
+ * blockType) the use cases below declare; the repository adds the saved
+ * board's updatedAt.
  */
 export type BoardService = {
   /** Create a new board. Usable even when the hook was called without a board id. */
@@ -22,7 +25,8 @@ export type BoardService = {
   updateBlock(block: Block): Promise<Board | undefined>;
   /**
    * Patch one block of the bound board. The patch receives the freshly read
-   * block, so concurrent edits to other fields are preserved.
+   * block, so concurrent edits to other fields are preserved. The emitted
+   * event carries the block id.
    */
   patchBlock(blockId: string, patch: (block: Block) => Block): Promise<Board | undefined>;
   /** Move a block of the bound board to a new index. */
@@ -47,8 +51,10 @@ export type BoardService = {
   /**
    * Debounce a patch of the bound board: rapid calls with the same key are
    * coalesced and only the last patch runs, against the freshest saved row.
+   * `init` declares what the patch changes (kind, blockId, blockType) for the
+   * emitted event payload.
    */
-  schedule(key: string, fn: (board: Board) => Board, delay?: number): void;
+  schedule(key: string, fn: (board: Board) => Board, init?: BoardChangeInit, delay?: number): void;
   /** Run scheduled patches immediately (of the bound board, or of all boards when no board id was passed). */
   flush(): Promise<void>;
 };
@@ -106,24 +112,36 @@ export function createBoardService(
 
   function patchBoard(
     fn: (board: Board) => MaybePromise<Board | undefined>,
+    init: BoardChangeInit = {},
   ): Promise<Board | undefined> {
-    return getRepository().patchBoard(requireBoardId(), fn);
+    return getRepository().patchBoard(requireBoardId(), fn, init);
   }
 
-  function patchBlock(blockId: string, patch: (block: Block) => Block): Promise<Board | undefined> {
-    return patchBoard((board) => patchBlockRow(board, blockId, patch));
+  function patchBlock(
+    blockId: string,
+    patch: (block: Block) => Block,
+    init: BoardChangeInit = {},
+  ): Promise<Board | undefined> {
+    return patchBoard((board) => patchBlockRow(board, blockId, patch), {
+      kind: "content",
+      blockId,
+      ...init,
+    });
   }
 
   function deleteBlock(blockId: string): Promise<Board | undefined> {
-    return patchBoard(async (board) => {
-      const block = board.blocks.find((item) => item.id === blockId);
-      if (!block) return undefined;
-      if (block.type === "media") {
-        const deleted = await deleteMediaRecords(getRepository(), block.mediaIds);
-        if (!deleted) return undefined;
-      }
-      return { ...board, blocks: board.blocks.filter((item) => item.id !== blockId) };
-    });
+    return patchBoard(
+      async (board) => {
+        const block = board.blocks.find((item) => item.id === blockId);
+        if (!block) return undefined;
+        if (block.type === "media") {
+          const deleted = await deleteMediaRecords(getRepository(), block.mediaIds);
+          if (!deleted) return undefined;
+        }
+        return { ...board, blocks: board.blocks.filter((item) => item.id !== blockId) };
+      },
+      { kind: "structure", blockId },
+    );
   }
 
   function deleteBoard(): Promise<boolean> {
@@ -135,19 +153,29 @@ export function createBoardService(
 
   return {
     createBoard: (board) => getRepository().create(board),
-    addBlock: (block) => patchBoard((board) => ({ ...board, blocks: [...board.blocks, block] })),
-    updateBlock: (block) => patchBlock(block.id, () => block),
+    addBlock: (block) =>
+      patchBoard((board) => ({ ...board, blocks: [...board.blocks, block] }), {
+        kind: "structure",
+        blockId: block.id,
+        blockType: block.type,
+      }),
+    updateBlock: (block) => patchBlock(block.id, () => block, { blockType: block.type }),
     patchBlock,
     reorderBlock: (blockId, targetIndex) =>
-      patchBoard((board) => orderedBoard(board, blockId, targetIndex)),
+      patchBoard((board) => orderedBoard(board, blockId, targetIndex), {
+        kind: "structure",
+        blockId,
+      }),
     deleteBlock,
     deleteBoard,
-    updateBoardMeta: (title) => patchBoard((board) => ({ ...board, title })),
-    setFavorite: (favorite) => patchBoard((board) => ({ ...board, favorite })),
-    setTags: (tags) => patchBoard((board) => ({ ...board, tags: normalizeTags(tags) })),
+    updateBoardMeta: (title) => patchBoard((board) => ({ ...board, title }), { kind: "meta" }),
+    setFavorite: (favorite) => patchBoard((board) => ({ ...board, favorite }), { kind: "meta" }),
+    setTags: (tags) =>
+      patchBoard((board) => ({ ...board, tags: normalizeTags(tags) }), { kind: "meta" }),
     saveMedia: (media) => getRepository().saveMedia(media),
     deleteMedia: (mediaId) => getRepository().deleteMedia(mediaId),
-    schedule: (key, fn, delay) => getRepository().schedulePatch(requireBoardId(), key, fn, delay),
+    schedule: (key, fn, init, delay) =>
+      getRepository().schedulePatch(requireBoardId(), key, fn, delay, init),
     flush: () => flushPatches(getRepository(), boardId),
   };
 }

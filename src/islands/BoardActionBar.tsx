@@ -1,7 +1,7 @@
 import { h, Fragment } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
 import type { Block, Board } from "../data/models";
 import { localTimeZone } from "../data/recurrence";
@@ -52,34 +52,33 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const revision = boardDataRevision();
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
   const service = useBoardService(resolvedBoardId);
   const reorderScope = `blocks:${resolvedBoardId}`;
   const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
-  useEffect(() => {
-    if (!resolvedBoardId) {
-      setLoadedBoardId("");
-      return;
-    }
-    let active = true;
-    getBoard(resolvedBoardId)
-      .then((value) => {
-        if (!active) return;
-        setBoard(value);
-        setLoadedBoardId(resolvedBoardId);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoadedBoardId(resolvedBoardId);
-        showToast("Could not load board actions. Please try again.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [resolvedBoardId, revision.value]);
+  useBoardChanges(
+    (_, isCurrent) => {
+      if (!resolvedBoardId) {
+        setLoadedBoardId("");
+        return;
+      }
+      getBoard(resolvedBoardId)
+        .then((value) => {
+          if (!isCurrent()) return;
+          setBoard(value);
+          setLoadedBoardId(resolvedBoardId);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          setLoadedBoardId(resolvedBoardId);
+          showToast("Could not load board actions. Please try again.");
+        });
+    },
+    resolvedBoardId,
+    ["structure", "meta", "deleted"],
+  );
 
   if (resolvedBoardId !== loadedBoardId) {
     return (
@@ -99,8 +98,9 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   }
 
   async function remove() {
-    if (!board) return;
-    if (!window.confirm(boardDeletionMessage(board))) return;
+    const fresh = await freshBoard();
+    if (!fresh) return;
+    if (!window.confirm(boardDeletionMessage(fresh))) return;
     await service.deleteBoard();
     window.location.href = page("/boards");
   }
@@ -124,6 +124,30 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
     setEditing(false);
   }
 
+  /** Reads the board fresh from storage; dialogs open on fresh data, not possibly stale state. */
+  async function freshBoard(): Promise<Board | undefined> {
+    try {
+      return await getBoard(resolvedBoardId);
+    } catch {
+      showToast("Could not load board actions. Please try again.");
+      return undefined;
+    }
+  }
+
+  async function openEdit() {
+    const fresh = await freshBoard();
+    if (!fresh) return;
+    setBoard(fresh);
+    setEditing(true);
+  }
+
+  async function openReorder() {
+    const fresh = await freshBoard();
+    if (!fresh) return;
+    setBoard(fresh);
+    setReorderOpen(true);
+  }
+
   return (
     <Fragment>
       <nav class="action-bar" aria-label="Board actions">
@@ -134,7 +158,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             aria-label="Edit board"
             title="Edit board"
             disabled={!board}
-            onClick={() => setEditing(true)}
+            onClick={openEdit}
           >
             <span class="action-bar-icon">
               <Icon name="pencil" />
@@ -173,7 +197,7 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
             aria-label="Reorder blocks"
             title="Reorder blocks"
             disabled={!board || board.blocks.length === 0 || externalReorder}
-            onClick={() => setReorderOpen(true)}
+            onClick={openReorder}
           >
             <span class="action-bar-icon">
               <Icon name="arrow-up-down" />

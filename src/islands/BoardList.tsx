@@ -1,37 +1,63 @@
 import { h } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
 import { collectTags, filterByTag } from "../data/tags";
+import type { BoardChange } from "../data/boardRepository";
 import type { Board } from "../data/models";
 import BoardCard from "../components/BoardCard";
 import TagFilterBar from "../components/TagFilterBar";
 import SkeletonLoader from "../components/SkeletonLoader";
 import { showToast } from "../components/toast";
 
+/**
+ * Applies a change event to the listed boards without re-reading: content and
+ * structure events only bump updatedAt (the list shows no block data), and
+ * deleted removes the board. Meta and created events are handled with a full
+ * reload instead (title, favorite, tags and membership change).
+ */
+function applyChange(boards: Board[], change: BoardChange): Board[] {
+  if (change.kind === "deleted") return boards.filter((board) => board.id !== change.boardId);
+  const updatedAt = change.updatedAt;
+  if (updatedAt === undefined) return boards;
+  return sortBoards(
+    boards.map((board) => (board.id === change.boardId ? { ...board, updatedAt } : board)),
+  );
+}
+
 export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  const revision = boardDataRevision();
+  // Full reload on mount and on meta/created: title, favorite, tags, membership.
+  useBoardChanges(
+    (_, isCurrent) => {
+      getBoards()
+        .then((value) => {
+          if (!isCurrent()) return;
+          setBoards(sortBoards(value));
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          setLoading(false);
+          showToast("Could not load boards. Please try again.");
+        });
+    },
+    undefined,
+    ["meta", "created"],
+  );
 
-  useEffect(() => {
-    let active = true;
-    getBoards()
-      .then((value) => {
-        if (!active) return;
-        setBoards(sortBoards(value));
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoading(false);
-        showToast("Could not load boards. Please try again.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [revision.value]);
+  // Content, structure and deleted events update state incrementally from their
+  // payload; the mount call is a no-op (initial load handled above).
+  useBoardChanges(
+    (change) => {
+      if (!change) return;
+      setBoards((current) => applyChange(current, change));
+    },
+    undefined,
+    ["content", "structure", "deleted"],
+  );
 
   const allTags = useMemo(() => collectTags(boards), [boards]);
   const visible = useMemo(() => filterByTag(boards, filterTag), [boards, filterTag]);

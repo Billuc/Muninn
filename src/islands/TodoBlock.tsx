@@ -101,8 +101,10 @@ export default function TodoBlock({ boardId, block }: TodoBlockProps) {
     updateItems(
       itemsRef.current.map((item) => (item.id === next.id ? { ...item, text: next.text } : item)),
     );
-    service.schedule(`todo:${block.id}:${next.id}`, (board) =>
-      patchTodoText(board, block.id, next.id, next.text),
+    service.schedule(
+      `todo:${block.id}:${next.id}`,
+      (board) => patchTodoText(board, block.id, next.id, next.text),
+      { blockId: block.id, blockType: block.type },
     );
   }
 

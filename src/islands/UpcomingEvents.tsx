@@ -1,7 +1,7 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { useUtilsContext } from "noxt/runtime";
-import { boardDataRevision } from "../data/boardSignals";
+import useBoardChanges from "../components/useBoardChanges";
 import { getUpcomingEvents } from "../data/storage";
 import type { UpcomingEvent } from "../data/storage";
 import SkeletonLoader from "../components/SkeletonLoader";
@@ -23,26 +23,22 @@ function formatWhen(start: string): string {
 export default function UpcomingEvents() {
   const [events, setEvents] = useState<UpcomingEvent[]>([]);
   const [loading, setLoading] = useState(true);
-  const revision = boardDataRevision();
   const { page } = useUtilsContext();
 
-  useEffect(() => {
-    let active = true;
+  // Unfiltered: collects event occurrences across all boards.
+  useBoardChanges((_, isCurrent) => {
     getUpcomingEvents(MAX_EVENTS, WINDOW_DAYS)
       .then((value) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setEvents(value);
         setLoading(false);
       })
       .catch(() => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setLoading(false);
         showToast("Could not load upcoming events. Please try again.");
       });
-    return () => {
-      active = false;
-    };
-  }, [revision.value]);
+  });
 
   return (
     <section class="dashboard-widget">

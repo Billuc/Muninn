@@ -1,8 +1,9 @@
 /**
- * Read-side data access. Islands re-read through these helpers whenever the
- * board data revision signal (src/data/boardSignals.ts) changes; writes go
- * through the useBoardService hook (src/components/useBoardService.ts), which
- * publishes that revision after each commit via the board repository.
+ * Read-side data access. Islands re-read through these helpers when matching
+ * board change events arrive (see the useBoardChanges hook in
+ * src/components/useBoardChanges.ts); writes go through the useBoardService
+ * hook (src/components/useBoardService.ts), which emits those events after
+ * each commit via the board repository.
  */
 import { database } from "./database";
 import { expandEvent } from "./recurrence";

@@ -2,11 +2,12 @@ import { h } from "preact";
 import { useState } from "preact/hooks";
 import { useUtilsContext } from "noxt/runtime";
 import type { Board } from "../data/models";
-import { boardDeletionMessage } from "../data/storage";
+import { boardDeletionMessage, getBoard } from "../data/storage";
 import useBoardService from "./useBoardService";
 import Button from "./ui/Button";
 import IconButton from "./ui/IconButton";
 import Icon from "./Icon";
+import { showToast } from "./toast";
 import TagEditor from "./TagEditor";
 
 type BoardCardProps = {
@@ -19,8 +20,20 @@ export default function BoardCard({ board, onTagClick }: BoardCardProps) {
   const service = useBoardService(board.id);
   const [editingTags, setEditingTags] = useState(false);
 
+  /** Reads the board fresh so the delete confirm counts current media files. */
+  async function freshBoard(): Promise<Board | undefined> {
+    try {
+      return await getBoard(board.id);
+    } catch {
+      showToast("Could not load board. Please try again.");
+      return undefined;
+    }
+  }
+
   async function remove() {
-    if (!window.confirm(boardDeletionMessage(board))) return;
+    const fresh = await freshBoard();
+    if (!fresh) return;
+    if (!window.confirm(boardDeletionMessage(fresh))) return;
     await service.deleteBoard();
   }
 
