@@ -1,5 +1,5 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { useUtilsContext } from "noxt/runtime";
 import useBoardChanges from "../components/useBoardChanges";
 import { getBoards, sortBoards } from "../data/storage";
@@ -11,27 +11,22 @@ import { showToast } from "../components/toast";
 export default function FavoriteBoards() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
-  // Unfiltered: sorts by updatedAt, which every commit bumps.
-  const revision = useBoardChanges();
   const { page } = useUtilsContext();
 
-  useEffect(() => {
-    let active = true;
+  // Unfiltered: sorts by updatedAt, which every commit bumps.
+  useBoardChanges((_, isCurrent) => {
     getBoards()
       .then((value) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setBoards(sortBoards(value).filter((board) => board.favorite));
         setLoading(false);
       })
       .catch(() => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setLoading(false);
         showToast("Could not load favorite boards. Please try again.");
       });
-    return () => {
-      active = false;
-    };
-  }, [revision]);
+  });
 
   return (
     <section class="dashboard-widget">

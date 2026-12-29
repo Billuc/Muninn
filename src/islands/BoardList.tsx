@@ -29,30 +29,35 @@ export default function BoardList() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  // Full reload on meta/created: title, favorite, tags and membership change.
-  const revision = useBoardChanges(undefined, ["meta", "created"]);
-  // Content, structure and deleted events update state incrementally from their payload.
-  useBoardChanges(undefined, ["content", "structure", "deleted"], (change) => {
-    setBoards((current) => applyChange(current, change));
-  });
+  // Full reload on mount and on meta/created: title, favorite, tags, membership.
+  useBoardChanges(
+    (_, isCurrent) => {
+      getBoards()
+        .then((value) => {
+          if (!isCurrent()) return;
+          setBoards(sortBoards(value));
+          setLoading(false);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          setLoading(false);
+          showToast("Could not load boards. Please try again.");
+        });
+    },
+    undefined,
+    ["meta", "created"],
+  );
 
-  useEffect(() => {
-    let active = true;
-    getBoards()
-      .then((value) => {
-        if (!active) return;
-        setBoards(sortBoards(value));
-        setLoading(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoading(false);
-        showToast("Could not load boards. Please try again.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [revision]);
+  // Content, structure and deleted events update state incrementally from their
+  // payload; the mount call is a no-op (initial load handled above).
+  useBoardChanges(
+    (change) => {
+      if (!change) return;
+      setBoards((current) => applyChange(current, change));
+    },
+    undefined,
+    ["content", "structure", "deleted"],
+  );
 
   const allTags = useMemo(() => collectTags(boards), [boards]);
   const visible = useMemo(() => filterByTag(boards, filterTag), [boards, filterTag]);

@@ -36,29 +36,27 @@ export default function BlockList({ boardId }: { boardId: string }) {
   const [board, setBoard] = useState<Board>();
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const highlighted = useRef(false);
-  const revision = useBoardChanges(resolvedBoardId, ["content", "structure", "deleted"]);
-
-  useEffect(() => {
-    if (!resolvedBoardId) {
-      setLoadedBoardId("");
-      return;
-    }
-    let active = true;
-    getBoard(resolvedBoardId)
-      .then((value) => {
-        if (!active) return;
-        setBoard(value);
-        setLoadedBoardId(resolvedBoardId);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoadedBoardId(resolvedBoardId);
-        showToast("Could not load blocks. Please try again.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [resolvedBoardId, revision]);
+  useBoardChanges(
+    (_, isCurrent) => {
+      if (!resolvedBoardId) {
+        setLoadedBoardId("");
+        return;
+      }
+      getBoard(resolvedBoardId)
+        .then((value) => {
+          if (!isCurrent()) return;
+          setBoard(value);
+          setLoadedBoardId(resolvedBoardId);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          setLoadedBoardId(resolvedBoardId);
+          showToast("Could not load blocks. Please try again.");
+        });
+    },
+    resolvedBoardId,
+    ["content", "structure", "deleted"],
+  );
 
   useEffect(() => {
     if (!board || resolvedBoardId !== loadedBoardId || !highlightBlockId || highlighted.current) {

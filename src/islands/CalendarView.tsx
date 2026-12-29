@@ -1,5 +1,5 @@
 import { h } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import useBoardChanges from "../components/useBoardChanges";
 import type { Board } from "../data/models";
 import { getBoards } from "../data/storage";
@@ -59,27 +59,22 @@ export default function CalendarView() {
   const [boardId, setBoardId] = useState("all");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [creating, setCreating] = useState<{ dayKey?: string } | null>(null);
-  // Unfiltered: reads every board for the event view and the board picker.
-  const revision = useBoardChanges();
   const { gridRef, animate: animateGrid } = useCalendarGridAnimation(anchor, view);
 
-  useEffect(() => {
-    let active = true;
+  // Unfiltered: reads every board for the event view and the board picker.
+  useBoardChanges((_, isCurrent) => {
     getBoards()
       .then((value) => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setBoards(value);
         setLoading(false);
       })
       .catch(() => {
-        if (!active) return;
+        if (!isCurrent()) return;
         setLoading(false);
         showToast("Could not load calendar. Please try again.");
       });
-    return () => {
-      active = false;
-    };
-  }, [revision]);
+  });
 
   const anchorParts = parseDayKey(anchor);
   const grid = view === "month" ? monthGrid(anchorParts.year, anchorParts.month) : weekGrid(anchor);

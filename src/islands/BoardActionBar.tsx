@@ -1,5 +1,5 @@
 import { h, Fragment } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useState } from "preact/hooks";
 import { sharedSignal, useUtilsContext } from "noxt/runtime";
 import useBoardChanges from "../components/useBoardChanges";
 import { createId, boardDeletionMessage, getBoard } from "../data/storage";
@@ -52,34 +52,33 @@ export default function BoardActionBar({ boardId }: { boardId: string }) {
   const [loadedBoardId, setLoadedBoardId] = useState<string | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
   const [editing, setEditing] = useState(false);
-  const revision = useBoardChanges(resolvedBoardId, ["structure", "meta", "deleted"]);
   const activity = sharedSignal("muninn:reorderActivity", "");
   const { page } = useUtilsContext();
   const service = useBoardService(resolvedBoardId);
   const reorderScope = `blocks:${resolvedBoardId}`;
   const externalReorder = activity.value !== "" && activity.value !== reorderScope;
 
-  useEffect(() => {
-    if (!resolvedBoardId) {
-      setLoadedBoardId("");
-      return;
-    }
-    let active = true;
-    getBoard(resolvedBoardId)
-      .then((value) => {
-        if (!active) return;
-        setBoard(value);
-        setLoadedBoardId(resolvedBoardId);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoadedBoardId(resolvedBoardId);
-        showToast("Could not load board actions. Please try again.");
-      });
-    return () => {
-      active = false;
-    };
-  }, [resolvedBoardId, revision]);
+  useBoardChanges(
+    (_, isCurrent) => {
+      if (!resolvedBoardId) {
+        setLoadedBoardId("");
+        return;
+      }
+      getBoard(resolvedBoardId)
+        .then((value) => {
+          if (!isCurrent()) return;
+          setBoard(value);
+          setLoadedBoardId(resolvedBoardId);
+        })
+        .catch(() => {
+          if (!isCurrent()) return;
+          setLoadedBoardId(resolvedBoardId);
+          showToast("Could not load board actions. Please try again.");
+        });
+    },
+    resolvedBoardId,
+    ["structure", "meta", "deleted"],
+  );
 
   if (resolvedBoardId !== loadedBoardId) {
     return (
