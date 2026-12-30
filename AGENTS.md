@@ -69,6 +69,12 @@ serve.ts : the script that starts the dev server
 - Cross-island sync works through repository change subscriptions: the repository emits a change event (`{ boardId, kind, blockId?, blockType?, updatedAt? }`) after every committed write (`subscribe` in `src/data/boardRepository.ts`, wrapped by `useBoardChanges`) and islands re-read via `src/data/storage.ts` when matching events arrive. Subscribers can also update state incrementally from the event payload (e.g. re-sort by `updatedAt`) instead of re-reading; UI that opens dialogs or confirms on possibly stale state should read fresh on open. Debounced patches (`schedule`) are flushed on component unmount and when the page is hidden or closed.
 - Keep repository fields TypeScript `private`, not JavaScript `#private`, so an instance created by one bundle remains usable by another bundle sharing the same signal.
 
+## Platform services
+
+- Native-only capabilities (HTTP without CORS, credential storage) go through `src/services/platform/` only. Features like CalDAV sync or the assistant must import `httpClient`/`secureStorage` from there rather than calling `fetch` or handling secrets directly.
+- On native, secrets live in the OS credential store via the Rust commands in `src-tauri/` and never reach client-side JS: pass an `auth: { secretKey, header, scheme }` reference to `httpRequest` and the backend injects the header itself.
+- On web, `secureStorage` keeps secrets in memory only; never persist secrets to `localStorage`. The web build intentionally ships with limited features.
+
 Here are coding guidelines to follow:
 
 - Make sure every file is formatted by running `npm run fmt`.
