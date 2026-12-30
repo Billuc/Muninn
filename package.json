@@ -7,6 +7,9 @@
     "dev": "node --import tsx serve.ts",
     "build": "node --import tsx build.ts",
     "start": "node --import tsx serve.ts",
+    "dev:native": "tauri dev",
+    "build:native": "tauri build",
+    "tauri": "tauri",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "lint": "oxlint",
@@ -16,10 +19,12 @@
   },
   "dependencies": {
     "@preact/signals": "^2.11.2",
+    "@tauri-apps/api": "^2.13.0",
     "noxt": "github:Billuc/noxt#4f797eb71e24dec63f5f58088145ef6c3763fef5",
     "preact": "^10.29.8"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^24.10.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
