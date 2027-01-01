@@ -10,6 +10,35 @@
                 document.documentElement.setAttribute('data-theme', theme);
                 document.documentElement.setAttribute('data-color-mode', mode);
               })();
+            </script><script>
+              (function() {
+                // Capacitor's WebViewAssetLoader cannot resolve directory-style
+                // URLs (/boards -> boards/index.html). Intercept internal link
+                // clicks on native and rewrite them to the full file path.
+                // Also unregister the service worker: its precache of directory
+                // URLs fails on native and serves no purpose (assets are local).
+                if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+
+                if ('serviceWorker' in navigator) {
+                  navigator.serviceWorker.getRegistrations().then(function(regs) {
+                    regs.forEach(function(r) { r.unregister(); });
+                  });
+                }
+
+                document.addEventListener('click', function(e) {
+                  var a = e.target.closest('a[href]');
+                  if (!a) return;
+                  var href = a.getAttribute('href');
+                  if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+                  var url = new URL(href, location.origin);
+                  var path = url.pathname;
+                  // Skip root, file paths (with extension), and already-rewritten paths
+                  if (path === '/' || path.endsWith('.html') || /\.[a-z]+$/.test(path)) return;
+                  e.preventDefault();
+                  url.pathname = path + '/index.html';
+                  location.href = url.toString();
+                }, true);
+              })();
             </script><link rel="manifest" href="/Muninn/pr-77/manifest.webmanifest">
 <meta name="theme-color" content="#1a1714">
 <link rel="icon" href="/Muninn/pr-77/assets/icons/pwa-192.png">
