@@ -1,7 +1,9 @@
-import { caldavSettingsError } from "../data/caldavSettings";
+import { CALDAV_CREDENTIAL_KEYS, caldavSettingsError } from "../data/caldavSettings";
 import type { CalDAVSettings } from "../data/caldavSettings";
 import { serializeCalendar } from "../data/icalendar";
 import type { EventBlock } from "../data/models";
+import { httpRequest } from "./platform/httpClient";
+import type { HttpAuthRef } from "./platform/httpClient";
 
 const REPORT_BODY = `<?xml version="1.0" encoding="utf-8"?>
 <C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
@@ -14,18 +16,26 @@ function calendarUrl(serverUrl: string): string {
   return new URL(trimmed.endsWith("/") ? trimmed : `${trimmed}/`).toString();
 }
 
-function basicToken(username: string, password: string): string {
-  const bytes = new TextEncoder().encode(`${username}:${password}`);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-function authorization(settings: CalDAVSettings): string | undefined {
+/**
+ * Returns the auth reference for the configured method, pointing at the
+ * credential stored in secure storage. The HTTP layer resolves the actual
+ * header value at request time.
+ */
+function authRef(settings: CalDAVSettings): HttpAuthRef | undefined {
   if (settings.authMethod === "basic") {
-    return `Basic ${basicToken(settings.username.trim(), settings.password)}`;
+    return {
+      secretKey: CALDAV_CREDENTIAL_KEYS.basic,
+      header: "Authorization",
+      scheme: "Basic",
+    };
   }
-  if (settings.authMethod === "bearer") return `Bearer ${settings.token.trim()}`;
+  if (settings.authMethod === "bearer") {
+    return {
+      secretKey: CALDAV_CREDENTIAL_KEYS.bearer,
+      header: "Authorization",
+      scheme: "Bearer",
+    };
+  }
   return undefined;
 }
 
@@ -34,16 +44,15 @@ export function caldavEventUrl(serverUrl: string, eventId: string): string {
 }
 
 export class CalDAVClient {
-  private readonly fetcher: typeof fetch;
+  constructor(private readonly settings: CalDAVSettings) {}
 
-  constructor(
-    private readonly settings: CalDAVSettings,
-    fetcher?: typeof fetch,
-  ) {
-    this.fetcher = fetcher ?? globalThis.fetch.bind(globalThis);
+  private validate(): void {
+    const validationError = caldavSettingsError(this.settings);
+    if (validationError) throw new Error(validationError);
   }
 
   async putEvent(event: EventBlock): Promise<void> {
+    this.validate();
     await this.request("PUT", caldavEventUrl(this.settings.serverUrl, event.id), {
       body: serializeCalendar(event),
       headers: { "Content-Type": "text/calendar; charset=utf-8" },
@@ -51,17 +60,19 @@ export class CalDAVClient {
   }
 
   async deleteEvent(eventId: string): Promise<void> {
+    this.validate();
     await this.request("DELETE", caldavEventUrl(this.settings.serverUrl, eventId), {
       allowNotFound: true,
     });
   }
 
   async report(): Promise<string> {
+    this.validate();
     const response = await this.request("REPORT", calendarUrl(this.settings.serverUrl), {
       body: REPORT_BODY,
       headers: { "Content-Type": "application/xml; charset=utf-8", Depth: "1" },
     });
-    return response.text();
+    return response.data as string;
   }
 
   private async request(
@@ -72,17 +83,17 @@ export class CalDAVClient {
       headers?: Record<string, string>;
       allowNotFound?: boolean;
     } = {},
-  ): Promise<Response> {
-    const validationError = caldavSettingsError(this.settings);
-    if (validationError) throw new Error(validationError);
-    const auth = authorization(this.settings);
-    const response = await this.fetcher(url, {
+  ): Promise<{ status: number; data: unknown }> {
+    const response = await httpRequest({
       method,
+      url,
       body: options.body,
-      headers: { ...options.headers, ...(auth ? { Authorization: auth } : {}) },
+      headers: options.headers,
+      auth: authRef(this.settings),
+      responseType: "text",
     });
-    if (!response.ok && !(options.allowNotFound && response.status === 404)) {
-      throw new Error(`CalDAV ${method} failed: ${response.status} ${response.statusText}`.trim());
+    if (response.status >= 400 && !(options.allowNotFound && response.status === 404)) {
+      throw new Error(`CalDAV ${method} failed: ${response.status}`.trim());
     }
     return response;
   }

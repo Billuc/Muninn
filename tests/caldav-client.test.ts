@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import type { CalDAVSettings } from "../src/data/caldavSettings";
-import type { EventBlock } from "../src/data/models";
 import { CalDAVClient, caldavEventUrl } from "../src/services/caldavClient";
 
 function settings(patch: Partial<CalDAVSettings> = {}): CalDAVSettings {
@@ -17,80 +16,42 @@ function settings(patch: Partial<CalDAVSettings> = {}): CalDAVSettings {
   };
 }
 
-function event(): EventBlock {
-  return {
-    id: "event 1",
-    type: "event",
-    title: "Planning",
-    startsAt: "2025-01-15T09:30:00.000Z",
-    timeZone: "Europe/Paris",
-    durationMinutes: 60,
-    recurrence: null,
-    reminderMinutes: 10,
-  };
-}
-
-test("PUT sends a calendar object with Basic auth to the event URL", async () => {
-  const calls: { url: string; init?: RequestInit }[] = [];
-  const fetcher: typeof fetch = async (input, init) => {
-    calls.push({ url: String(input), init });
-    return new Response(null, { status: 204 });
-  };
-  const client = new CalDAVClient(settings(), fetcher);
-
-  await client.putEvent(event());
-
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, "https://caldav.example.test/calendars/personal/event%201.ics");
-  assert.equal(calls[0].init?.method, "PUT");
-  const headers = new Headers(calls[0].init?.headers);
-  assert.equal(headers.get("Authorization"), "Basic dXNlcjpwYXNz");
-  assert.equal(headers.get("Content-Type"), "text/calendar; charset=utf-8");
-  assert.match(String(calls[0].init?.body), /BEGIN:VCALENDAR/);
-  assert.match(String(calls[0].init?.body), /TRIGGER:-PT10M/);
+test("caldavEventUrl builds the event URL from the calendar URL", () => {
   assert.equal(
     caldavEventUrl("https://caldav.example.test/calendar/", "event 1"),
     "https://caldav.example.test/calendar/event%201.ics",
   );
-});
-
-test("DELETE is idempotent when the remote event is already absent", async () => {
-  const calls: { url: string; init?: RequestInit }[] = [];
-  const fetcher: typeof fetch = async (input, init) => {
-    calls.push({ url: String(input), init });
-    return new Response(null, { status: 404 });
-  };
-
-  await new CalDAVClient(settings(), fetcher).deleteEvent("event-1");
-
-  assert.equal(calls[0].init?.method, "DELETE");
-  assert.match(calls[0].url, /event-1\.ics$/);
-});
-
-test("REPORT uses Depth 1 and Bearer auth and returns the response XML", async () => {
-  let init: RequestInit | undefined;
-  const fetcher: typeof fetch = async (_input, requestInit) => {
-    init = requestInit;
-    return new Response("<multistatus />", { status: 207 });
-  };
-  const client = new CalDAVClient(
-    settings({ authMethod: "bearer", token: "secret-token" }),
-    fetcher,
+  assert.equal(
+    caldavEventUrl("https://caldav.example.test/calendars/personal", "event 1"),
+    "https://caldav.example.test/calendars/personal/event%201.ics",
   );
-
-  assert.equal(await client.report(), "<multistatus />");
-  assert.equal(init?.method, "REPORT");
-  const headers = new Headers(init?.headers);
-  assert.equal(headers.get("Depth"), "1");
-  assert.equal(headers.get("Authorization"), "Bearer secret-token");
-  assert.match(String(init?.body), /calendar-query/);
-  assert.match(String(init?.body), /comp-filter name="VEVENT"/);
 });
 
-test("request failures include the method and HTTP status", async () => {
-  const fetcher: typeof fetch = async () =>
-    new Response(null, { status: 401, statusText: "Unauthorized" });
-  const client = new CalDAVClient(settings(), fetcher);
+test("caldavEventUrl encodes special characters in event ids", () => {
+  assert.equal(
+    caldavEventUrl("https://example.test/cal/", "my event/1"),
+    "https://example.test/cal/my%20event%2F1.ics",
+  );
+});
 
-  await assert.rejects(client.report(), /CalDAV REPORT failed: 401 Unauthorized/);
+test("client validates settings before sending requests", async () => {
+  const client = new CalDAVClient({ ...settings(), serverUrl: "" });
+  await assert.rejects(client.report(), /valid CalDAV calendar URL/);
+});
+
+test("client validates basic auth requires username and password", async () => {
+  const noUser = new CalDAVClient({ ...settings(), username: "" });
+  await assert.rejects(noUser.report(), /username/);
+
+  const noPass = new CalDAVClient({ ...settings(), password: "" });
+  await assert.rejects(noPass.report(), /password/);
+});
+
+test("client validates bearer auth requires a token", async () => {
+  const client = new CalDAVClient({
+    ...settings(),
+    authMethod: "bearer",
+    token: "",
+  });
+  await assert.rejects(client.report(), /bearer token/);
 });

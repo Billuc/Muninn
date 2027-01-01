@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { caldavSettingsError, emptyCalDAVSettings } from "../src/data/caldavSettings";
+import {
+  CALDAV_CREDENTIAL_KEYS,
+  caldavSettingsError,
+  emptyCalDAVSettings,
+} from "../src/data/caldavSettings";
 import { createCalDAVSettingsService } from "../src/services/caldavSettingsService";
-import { FakeDatabase } from "./helpers/fakeDatabase";
+import { clearSecureStorage, getSecureItem } from "../src/services/platform/secureStorage";
 
-test("stores, normalizes, loads and clears CalDAV credentials", async () => {
-  const db = new FakeDatabase();
-  const service = createCalDAVSettingsService(db);
+test("stores, normalizes, loads and clears CalDAV settings via secure storage", async () => {
+  await clearSecureStorage();
+  const service = createCalDAVSettingsService();
   assert.deepEqual(await service.get(), emptyCalDAVSettings());
 
   await service.save({
@@ -23,11 +27,55 @@ test("stores, normalizes, loads and clears CalDAV credentials", async () => {
   assert.equal(saved.username, "user");
   assert.equal(saved.password, "pass");
   assert.equal(saved.token, "token");
-  assert.equal(db.settings.size, 1);
+
+  // The derived Basic auth credential is stored under its well-known key.
+  const credential = await getSecureItem(CALDAV_CREDENTIAL_KEYS.basic);
+  assert.equal(credential, btoa("user:pass"));
 
   await service.clear();
   assert.deepEqual(await service.get(), emptyCalDAVSettings());
-  assert.equal(db.settings.size, 0);
+  assert.equal(await getSecureItem(CALDAV_CREDENTIAL_KEYS.basic), undefined);
+  assert.equal(await getSecureItem(CALDAV_CREDENTIAL_KEYS.bearer), undefined);
+});
+
+test("stores bearer token credential under the bearer key", async () => {
+  await clearSecureStorage();
+  const service = createCalDAVSettingsService();
+
+  await service.save({
+    ...emptyCalDAVSettings(),
+    serverUrl: "https://caldav.example.test/calendar/",
+    authMethod: "bearer",
+    token: "  secret-token  ",
+  });
+
+  assert.equal(await getSecureItem(CALDAV_CREDENTIAL_KEYS.bearer), "secret-token");
+  assert.equal(await getSecureItem(CALDAV_CREDENTIAL_KEYS.basic), undefined);
+  await clearSecureStorage();
+});
+
+test("clears stale credentials when auth method changes", async () => {
+  await clearSecureStorage();
+  const service = createCalDAVSettingsService();
+
+  await service.save({
+    ...emptyCalDAVSettings(),
+    serverUrl: "https://caldav.example.test/calendar/",
+    authMethod: "basic",
+    username: "user",
+    password: "pass",
+  });
+  assert.ok(await getSecureItem(CALDAV_CREDENTIAL_KEYS.basic));
+
+  await service.save({
+    ...emptyCalDAVSettings(),
+    serverUrl: "https://caldav.example.test/calendar/",
+    authMethod: "bearer",
+    token: "token",
+  });
+  assert.equal(await getSecureItem(CALDAV_CREDENTIAL_KEYS.basic), undefined);
+  assert.ok(await getSecureItem(CALDAV_CREDENTIAL_KEYS.bearer));
+  await clearSecureStorage();
 });
 
 test("validates calendar URLs and the selected authentication method", () => {

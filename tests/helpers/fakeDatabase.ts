@@ -1,18 +1,16 @@
 import type { Database, TableName, Tables } from "../../src/data/database";
 import type { Block, Board, MediaRecord } from "../../src/data/models";
-import type { CalDAVSettings } from "../../src/data/caldavSettings";
 
 export class FakeDatabase implements Database {
   readonly boards = new Map<string, Board>();
   readonly media = new Map<string, MediaRecord>();
-  readonly settings = new Map<string, CalDAVSettings>();
   readonly events: string[] = [];
   boardSaves = 0;
   saveError: Error | null = null;
   deleteError: Error | null = null;
 
   private table<K extends TableName>(store: K): Map<string, Tables[K]> {
-    const tables = { boards: this.boards, media: this.media, settings: this.settings };
+    const tables = { boards: this.boards, media: this.media };
     return tables[store] as Map<string, Tables[K]>;
   }
 

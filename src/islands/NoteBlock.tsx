@@ -75,12 +75,7 @@ export default function NoteBlock({ boardId, block }: NoteBlockProps) {
       />
       {editing ? (
         <div>
-          <WikiLinkTextarea
-            value={text}
-            boards={boards}
-            ariaLabel="Note text"
-            onInput={setText}
-          />
+          <WikiLinkTextarea value={text} boards={boards} ariaLabel="Note text" onInput={setText} />
           <div class="row" style={{ marginTop: "var(--space-3)" }}>
             <Button variant="primary" size="sm" onClick={save}>
               Save
