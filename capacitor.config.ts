@@ -6,7 +6,11 @@ const config: CapacitorConfig = {
   webDir: "dist",
   plugins: {
     CapacitorHttp: {
-      enabled: true,
+      // Do NOT enable the global fetch patch — it routes ALL fetch() calls
+      // (including service worker and local asset requests) through the
+      // native HTTP stack, which breaks WebView asset loading and SW caching.
+      // Our httpClient.ts calls CapacitorHttp.request() directly instead.
+      enabled: false,
     },
   },
 };
