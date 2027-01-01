@@ -73,31 +73,7 @@ export default function AppShell({
             `,
           }}
         />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                // Capacitor's WebViewAssetLoader cannot resolve directory-style
-                // URLs (/boards -> boards/index.html). Intercept internal link
-                // clicks on native and rewrite them to the full file path.
-                if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
-                document.addEventListener('click', function(e) {
-                  var a = e.target.closest('a[href]');
-                  if (!a) return;
-                  var href = a.getAttribute('href');
-                  if (!href || !href.startsWith('/') || href.startsWith('//')) return;
-                  var url = new URL(href, location.origin);
-                  var path = url.pathname;
-                  // Skip root, file paths (with extension), and already-rewritten paths
-                  if (path === '/' || path.endsWith('.html') || /\\.[a-z]+$/.test(path)) return;
-                  e.preventDefault();
-                  url.pathname = path + '/index.html';
-                  location.href = url.toString();
-                }, true);
-              })();
-            `,
-          }}
-        />
+        <script src={asset("/assets/capacitor-nav.js")}></script>
       </head>
       <body>
         <Island component={Toast} props={{}} />
