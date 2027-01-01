@@ -73,6 +73,7 @@ export default function AppShell({
             `,
           }}
         />
+        <script src={asset("/assets/capacitor-nav.js")}></script>
       </head>
       <body>
         <Island component={Toast} props={{}} />
