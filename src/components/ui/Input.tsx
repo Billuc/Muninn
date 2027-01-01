@@ -19,6 +19,7 @@ export type InputProps = {
   list?: string;
   accept?: string;
   multiple?: boolean;
+  autoComplete?: string;
 } & Pick<JSX.HTMLAttributes<HTMLInputElement>, "aria-invalid" | "aria-label">;
 
 export default function Input({

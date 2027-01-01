@@ -40,6 +40,7 @@ export interface Draft extends EventTimingDraft {
   until: string;
   count: string;
   exceptions: string[];
+  reminderMinutes: string;
 }
 
 const PREVIEW_WINDOW_MS = 400 * 86_400_000;
@@ -52,6 +53,7 @@ function draftOf(block: EventBlockData): Draft {
   const rule = block.recurrence;
   return {
     title: block.title,
+    reminderMinutes: block.reminderMinutes === undefined ? "" : String(block.reminderMinutes),
     ...timing,
     timeZone,
     frequency: rule?.frequency ?? "none",
@@ -95,6 +97,9 @@ export function blockOf(draft: Draft, block: EventBlockData): EventBlockData {
     timeZone,
     durationMinutes,
     recurrence,
+    reminderMinutes: draft.reminderMinutes.trim()
+      ? Math.max(0, Math.floor(Number(draft.reminderMinutes) || 0))
+      : undefined,
   };
 }
 

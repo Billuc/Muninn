@@ -1,9 +1,11 @@
 import { useEffect, useMemo } from "preact/hooks";
 import { getBoardRepository } from "../data/boardRepository";
 import type { BoardChangeInit, MaybePromise, NewBoard, Repository } from "../data/boardRepository";
-import type { Block, Board, MediaRecord } from "../data/models";
+import type { Block, Board, EventBlock, MediaRecord } from "../data/models";
 import { moveItemToIndex } from "../data/reorder";
 import { normalizeTags } from "../data/tags";
+import { caldavSyncService } from "../services/caldavSyncService";
+import type { EventSync } from "../services/caldavSyncService";
 
 /**
  * Board use cases as exposed to components and islands by the useBoardService
@@ -15,6 +17,10 @@ import { normalizeTags } from "../data/tags";
  * write emits a BoardChange event whose kind and block metadata (blockId,
  * blockType) the use cases below declare; the repository adds the saved
  * board's updatedAt.
+ *
+ * Event blocks are synced to CalDAV after every committed write: the service
+ * diffs the event blocks before and after each mutation and pushes or removes
+ * the changed events through the configured EventSync.
  */
 export type BoardService = {
   /** Create a new board. Usable even when the hook was called without a board id. */
@@ -59,6 +65,8 @@ export type BoardService = {
   flush(): Promise<void>;
 };
 
+type SyncChange = { type: "push"; event: EventBlock } | { type: "remove"; eventId: string };
+
 function orderedBoard(board: Board, blockId: string, targetIndex: number): Board | undefined {
   if (!board.blocks.some((block) => block.id === blockId)) return undefined;
   const blocks = moveItemToIndex(board.blocks, blockId, targetIndex);
@@ -67,6 +75,27 @@ function orderedBoard(board: Board, blockId: string, targetIndex: number): Board
 
 function mediaIdsOf(board: Board): string[] {
   return board.blocks.flatMap((block) => (block.type === "media" ? block.mediaIds : []));
+}
+
+function eventsOf(board: Board | undefined): Map<string, EventBlock> {
+  const events = new Map<string, EventBlock>();
+  for (const block of board?.blocks ?? []) {
+    if (block.type === "event") events.set(block.id, block);
+  }
+  return events;
+}
+
+function syncChangesFor(before: Board | undefined, after: Board): SyncChange[] {
+  const previous = eventsOf(before);
+  const current = eventsOf(after);
+  const changes: SyncChange[] = [];
+  for (const [eventId, event] of current) {
+    if (previous.get(eventId) !== event) changes.push({ type: "push", event });
+  }
+  for (const eventId of previous.keys()) {
+    if (!current.has(eventId)) changes.push({ type: "remove", eventId });
+  }
+  return changes;
 }
 
 function patchBlockRow(
@@ -102,6 +131,7 @@ async function flushPatches(repository: Repository, boardId?: string): Promise<v
 export function createBoardService(
   getRepository: () => Repository,
   boardId?: string,
+  sync: EventSync = caldavSyncService,
 ): BoardService {
   function requireBoardId(): string {
     if (!boardId) {
@@ -110,11 +140,35 @@ export function createBoardService(
     return boardId;
   }
 
+  function syncChanges(before: Board | undefined, after: Board): void {
+    for (const change of syncChangesFor(before, after)) {
+      const pending =
+        change.type === "push" ? sync.push(change.event) : sync.remove(change.eventId);
+      void pending.catch((error) => getRepository().reportError(error));
+    }
+  }
+
   function patchBoard(
     fn: (board: Board) => MaybePromise<Board | undefined>,
     init: BoardChangeInit = {},
   ): Promise<Board | undefined> {
-    return getRepository().patchBoard(requireBoardId(), fn, init);
+    const id = requireBoardId();
+    let previous: Board | undefined;
+    return getRepository()
+      .patch(
+        id,
+        async (board) => {
+          previous = board;
+          const next = await fn(board);
+          return next ? { board: next, result: undefined, save: next !== board } : undefined;
+        },
+        init,
+      )
+      .then((mutation) => {
+        const saved = mutation?.board;
+        if (saved && previous) syncChanges(previous, saved);
+        return saved;
+      });
   }
 
   function patchBlock(
@@ -145,14 +199,30 @@ export function createBoardService(
   }
 
   function deleteBoard(): Promise<boolean> {
+    const id = requireBoardId();
     const repository = getRepository();
-    return repository.delete(requireBoardId(), (board) =>
-      deleteMediaRecords(repository, mediaIdsOf(board)),
-    );
+    let deletedBoard: Board | undefined;
+    return repository
+      .delete(id, async (board) => {
+        deletedBoard = board;
+        return deleteMediaRecords(repository, mediaIdsOf(board));
+      })
+      .then((deleted) => {
+        if (deleted && deletedBoard) {
+          syncChanges(deletedBoard, { ...deletedBoard, blocks: [] });
+        }
+        return deleted;
+      });
+  }
+
+  async function createBoard(board: NewBoard): Promise<Board | undefined> {
+    const saved = await getRepository().create(board);
+    if (saved) syncChanges(undefined, saved);
+    return saved;
   }
 
   return {
-    createBoard: (board) => getRepository().create(board),
+    createBoard,
     addBlock: (block) =>
       patchBoard((board) => ({ ...board, blocks: [...board.blocks, block] }), {
         kind: "structure",
@@ -175,7 +245,9 @@ export function createBoardService(
     saveMedia: (media) => getRepository().saveMedia(media),
     deleteMedia: (mediaId) => getRepository().deleteMedia(mediaId),
     schedule: (key, fn, init, delay) =>
-      getRepository().schedulePatch(requireBoardId(), key, fn, delay, init),
+      getRepository().schedulePatch(requireBoardId(), key, fn, delay, init, (before, after) => {
+        syncChanges(before, after);
+      }),
     flush: () => flushPatches(getRepository(), boardId),
   };
 }

@@ -1158,6 +1158,15 @@ body.reorder-dragging {
   margin: 0;
 }
 
+.event-reminder-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.event-reminder-field .event-hint {
+  margin: 0;
+}
+
 .event-recurrence-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -1961,6 +1970,14 @@ body.reorder-dragging {
   color: var(--color-star);
 }
 
+.settings-section {
+  margin-bottom: var(--space-7);
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
 .settings-intro {
   margin-bottom: var(--space-5);
 }
@@ -1972,6 +1989,47 @@ body.reorder-dragging {
 .settings-intro p {
   max-width: 52ch;
   color: var(--color-text-muted);
+}
+
+.caldav-settings {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.caldav-settings-fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.caldav-settings-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.caldav-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.caldav-settings-help,
+.caldav-settings-notice,
+.caldav-settings-error {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.caldav-settings-help {
+  color: var(--color-text-muted);
+}
+
+.caldav-settings-notice {
+  color: var(--color-primary);
+}
+
+.caldav-settings-error {
+  color: var(--color-danger);
 }
 
 .theme-settings {
@@ -2622,6 +2680,10 @@ body.reorder-dragging {
 
   .block-header-action-label {
     display: none;
+  }
+
+  .caldav-settings-row {
+    grid-template-columns: 1fr;
   }
 
   .theme-picker {

@@ -263,11 +263,24 @@ class BoardRepository {
     fn: (board: Board) => Board,
     delay = this.debounceMs,
     init: BoardChangeInit = {},
+    onSaved?: (before: Board, after: Board) => void,
   ): void {
     const id = pendingKey(boardId, key);
     const previous = this.pending.get(id);
     if (previous) clearTimeout(previous.timer);
-    const run = () => this.patchBoard(boardId, fn, init);
+    const run = async () => {
+      let before: Board | undefined;
+      const saved = await this.patchBoard(
+        boardId,
+        (board) => {
+          before = board;
+          return fn(board);
+        },
+        init,
+      );
+      if (saved && before) onSaved?.(before, saved);
+      return saved;
+    };
     const timer = setTimeout(() => {
       const current = this.pending.get(id);
       if (current?.timer === timer) void this.runPending(id, current);

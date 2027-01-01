@@ -47,13 +47,13 @@ jobs:
             const prNumber = context.payload.pull_request.number;
             const url = `https://${context.repo.owner.toLowerCase()}.github.io/${context.repo.repo}/pr-${prNumber}/`;
             const body = `🚀 Preview deployed: ${url}`;
-            
+
             const { data: comments } = await github.rest.issues.listComments({
               issue_number: prNumber,
               owner: context.repo.owner,
               repo: context.repo.repo,
             });
-            
+
             const existing = comments.find(c => c.body?.includes('🚀 Preview deployed'));
             if (existing) {
               await github.rest.issues.updateComment({

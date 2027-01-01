@@ -18,6 +18,7 @@ interface EventBlock {
   timeZone: string; // IANA zone, e.g. "Europe/Paris"
   durationMinutes: number;
   recurrence: RecurrenceRule | null;
+  reminderMinutes?: number;
 }
 ```
 
@@ -79,7 +80,7 @@ grid or a week grid, expanding every event block into the visible range.
 ## Not in scope
 
 - All-day events (a date with no time).
-- Reminders and notifications: the build is a static client-side app with no server, so this
-  would only fire while a tab is open.
+- Local notification scheduling. Optional reminders are exported through
+  [CalDAV sync](caldav-sync.md) and displayed by the user's external calendar app.
 - Tab-local vs. cross-time-zone display preferences; the calendar always renders in the
   viewer's zone.

@@ -75,6 +75,7 @@ export interface EventBlock {
   timeZone: string;
   durationMinutes: number;
   recurrence: RecurrenceRule | null;
+  reminderMinutes?: number;
 }
 
 export interface CodeBlock {

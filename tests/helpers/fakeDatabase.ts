@@ -10,7 +10,8 @@ export class FakeDatabase implements Database {
   deleteError: Error | null = null;
 
   private table<K extends TableName>(store: K): Map<string, Tables[K]> {
-    return (store === "boards" ? this.boards : this.media) as Map<string, Tables[K]>;
+    const tables = { boards: this.boards, media: this.media };
+    return tables[store] as Map<string, Tables[K]>;
   }
 
   async get<K extends TableName>(store: K, key: string): Promise<Tables[K] | undefined> {

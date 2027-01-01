@@ -3,6 +3,7 @@ import type { Occurrence } from "../data/recurrence";
 import { formatZoneDateTime, supportedTimeZones } from "../data/recurrence";
 import type { Draft } from "../islands/EventBlock";
 import EventRecurrenceEditor from "./EventRecurrenceEditor";
+import EventReminderField from "./EventReminderField";
 import EventTimeEditor from "./EventTimeEditor";
 import Field from "./ui/Field";
 import Input from "./ui/Input";
@@ -52,6 +53,12 @@ export default function EventEditor({
             <option key={zone} value={zone} />
           ))}
         </datalist>
+      </section>
+      <section class="event-editor-section" aria-label="Reminder">
+        <EventReminderField
+          value={draft.reminderMinutes}
+          onChange={(reminderMinutes) => onUpdate({ reminderMinutes })}
+        />
       </section>
       <EventRecurrenceEditor draft={draft} onUpdate={onUpdate} />
       {upcoming.length > 0 ? (
