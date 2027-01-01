@@ -1,6 +1,7 @@
 import { h } from "preact";
 import { Island } from "noxt";
 import AppShell from "../components/AppShell";
+import AssistantPanel from "../islands/AssistantPanel";
 import BoardList from "../islands/BoardList";
 import BoardSearch from "../islands/BoardSearch";
 import CreateBoard from "../islands/CreateBoard";
@@ -14,6 +15,7 @@ export default function BoardsPage() {
       </header>
       <Island component={BoardSearch} props={{}} />
       <Island component={BoardList} props={{}} />
+      <Island component={AssistantPanel} props={{}} />
     </AppShell>
   );
 }

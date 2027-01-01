@@ -48,6 +48,19 @@ native platforms:
 Use these abstractions instead of calling `fetch()` or `localStorage` directly so the
 same code works on both platforms.
 
+## Optional AI assistant
+
+On the native app, enter your Mistral API key in **Settings** to enable the assistant on
+the Boards and Board pages. The key is stored in encrypted native storage (Keystore/Keychain)
+and sent directly to `api.mistral.ai` via the native HTTP layer — it never touches client-side
+JS and bypasses browser CORS restrictions.
+
+The app sends only the request, selected board ID/title, current instant, and time zone to
+Mistral. Mistral Custom Structured Outputs return validated actions that are checked again
+in the app before being executed through the board service. Board content remains in
+IndexedDB. On web (PWA), the assistant is unavailable since `api.mistral.ai` sends no CORS
+headers and the API key cannot safely live in client-side JS.
+
 ## Project structure
 
 ```
