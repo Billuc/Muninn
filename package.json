@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --import tsx serve.ts",
     "build": "node --import tsx build.ts",
+    "build:pwa": "node --import tsx build.ts",
     "build:native": "npm run build && npx cap sync",
     "build:android": "npm run build:native && npx cap open android",
     "start": "node --import tsx serve.ts",
