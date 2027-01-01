@@ -9,9 +9,12 @@ import BoardBacklinks from "../islands/BoardBacklinks";
 export default function BoardPage() {
   return (
     <AppShell title="Board" currentPath="/boards" hideHeader>
-      <Island component={BoardHeader} props={{ boardId: "" }} />
-      <Island component={BlockList} props={{ boardId: "" }} />
-      <Island component={BoardBacklinks} props={{ boardId: "" }} />
+      <div class="board-page-flex">
+        <Island component={BoardHeader} props={{ boardId: "" }} />
+        <Island component={BlockList} props={{ boardId: "" }} />
+        <div class="board-page-spacer" />
+        <Island component={BoardBacklinks} props={{ boardId: "" }} />
+      </div>
       <Island component={BoardActionBar} props={{ boardId: "" }} />
     </AppShell>
   );

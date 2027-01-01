@@ -47,7 +47,7 @@ export default function BoardBacklinks({ boardId }: { boardId: string }) {
 
   return (
     <section class="board-backlinks" aria-label="Linked from">
-      <div class="board-backlinks-card">
+      <div class="card board-backlinks-card">
         <h2 class="board-backlinks-title">Linked from</h2>
         <ul class="board-backlinks-list">
           {backlinks.map((board) => (

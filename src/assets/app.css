@@ -726,15 +726,34 @@ dialog[open]::backdrop {
 }
 
 /* ---- Board backlinks ---- */
+.board-page-flex {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.board-page-spacer {
+  flex: 1 0 auto;
+  min-height: var(--space-4);
+}
+
+/* Flex items don't collapse margins; compensate for the header's
+   margin-bottom so the header-to-blocks gap stays the same as block layout. */
+.board-page-flex .block-list {
+  margin-top: var(--space-2);
+}
+
+/* Spacer provides the minimum gap; no extra margin needed in flex context. */
+.board-page-flex .board-backlinks {
+  margin-top: 0;
+}
+
 .board-backlinks {
   margin-top: var(--space-4);
 }
 
 .board-backlinks-card {
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  padding: var(--space-3) var(--card-padding);
 }
 
 .board-backlinks-title {
