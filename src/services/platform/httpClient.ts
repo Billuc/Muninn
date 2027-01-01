@@ -2,12 +2,12 @@
  * HTTP client abstraction that works on both web (PWA) and native (Capacitor).
  *
  * On web, this uses the standard `fetch()` API.
- * On native (Android/iOS), this uses the `@capacitor-community/http` plugin
- * which makes requests from the native layer (OkHttp on Android), bypassing
- * browser CORS restrictions entirely.
+ * On native (Android/iOS), this uses the official `CapacitorHttp` plugin
+ * from `@capacitor/core` which makes requests from the native layer
+ * (OkHttp on Android), bypassing browser CORS restrictions entirely.
  */
 
-import { Http, type HttpOptions, type HttpResponse } from "@capacitor-community/http";
+import { CapacitorHttp, type HttpOptions, type HttpResponse } from "@capacitor/core";
 import { isNative } from "./platform";
 
 export interface HttpRequestOptions {
@@ -57,7 +57,7 @@ async function nativeRequest<T>(options: HttpRequestOptions): Promise<HttpClient
       typeof options.body === "string" ? options.body : JSON.stringify(options.body);
   }
 
-  const response: HttpResponse = await Http.request(httpOptions);
+  const response: HttpResponse = await CapacitorHttp.request(httpOptions);
 
   return {
     status: response.status,
