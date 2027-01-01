@@ -70,17 +70,32 @@ docs/         feature docs and screenshots
 
 See [AGENTS.md](AGENTS.md) for coding guidelines and conventions.
 
-## Building the native app
+## Building the APK
 
-1. Install [Android Studio](https://developer.android.com/studio) and configure the
-   Android SDK.
-2. Run `npm run build:native` to build the web app and sync it to the Android project.
-3. Run `npm run cap:open:android` to open the project in Android Studio.
-4. Build and run the app from Android Studio, or use `./gradlew assembleDebug` in the
-   `android/` directory to produce an APK.
+APKs are built in CI via GitHub Actions — no local Android SDK required.
+The workflow (`.github/workflows/build-apk.yml`) runs on every push:
 
-The native app uses the same `dist/` output as the PWA. The Capacitor configuration is in
-`capacitor.config.ts`.
+1. Sets up Node.js 24 + Java 21 on a Ubuntu runner
+2. Accepts Android SDK licenses and installs `platforms;android-36`
+3. Runs `npm ci && npm run build && npx cap sync android`
+4. Builds with `./gradlew assembleDebug`
+5. Uploads the APK as a workflow artifact (7-day retention)
+
+Download the APK from the **Actions** tab → select the workflow run → **Artifacts** →
+`app-debug.zip`.
+
+For local builds, you need [Android Studio](https://developer.android.com/studio) with
+the Android SDK, then:
+
+```bash
+npm run build:native        # build web assets + sync to android/
+cd android && ./gradlew assembleDebug
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+The native app uses the same `dist/` output as the web build. The Capacitor configuration
+is in `capacitor.config.ts`.
 
 ## Recommended IDE setup
 
