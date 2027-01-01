@@ -1,1 +1,0 @@
-import{b as f}from"./chunk-2I3RBJNG.js";import{d as c,e as n}from"./chunk-OOLWFGCH.js";function C(r,o,t){let a=n(r);a.current=r;let i=n({});i.current={boardId:o,kinds:t};let g=t?.join(",")??"";c(()=>{let d=!0,s=0,u=e=>{let B=++s;a.current(e,()=>d&&B===s)},h=f().subscribe(e=>u(e),i.current);return u(void 0),()=>{d=!1,h()}},[o,g])}export{C as a};
