@@ -80,16 +80,7 @@ export default function AppShell({
                 // Capacitor's WebViewAssetLoader cannot resolve directory-style
                 // URLs (/boards -> boards/index.html). Intercept internal link
                 // clicks on native and rewrite them to the full file path.
-                // Also unregister the service worker: its precache of directory
-                // URLs fails on native and serves no purpose (assets are local).
                 if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
-
-                if ('serviceWorker' in navigator) {
-                  navigator.serviceWorker.getRegistrations().then(function(regs) {
-                    regs.forEach(function(r) { r.unregister(); });
-                  });
-                }
-
                 document.addEventListener('click', function(e) {
                   var a = e.target.closest('a[href]');
                   if (!a) return;
